@@ -41,7 +41,7 @@ class ProjectDocumentLibrary
         return route('project-narrative-reports.photos.view', [$report, $photoIndex, 'preview' => 1]);
     }
 
-    /** @return array{categories: Collection<int, array{key: string, label: string, description: string, count: int}>, documents: Collection<int, array<string, mixed>>, total: int} */
+    /** @return array{categories: Collection, documents: Collection, total: int, final_deliverables: ?array} */
     public function build(TopicProposal $topic, User $viewer): array
     {
         $topic->loadMissing([
@@ -178,7 +178,51 @@ class ProjectDocumentLibrary
             'categories' => $categories,
             'documents' => $documents,
             'total' => $documents->count(),
+            'final_deliverables' => $topic->hasIssuedNoticeToProceed() ? $this->finalDeliverables($topic, $documents) : null,
         ];
+    }
+
+    /** @param Collection<int, array<string, mixed>> $documents */
+    private function finalDeliverables(TopicProposal $topic, Collection $documents): array
+    {
+        $terminal = $topic->narrativeReports->where('report_type', 'terminal')->where('submission_status', ProjectNarrativeReport::SUBMISSION_STATUS_SUBMITTED)->sortByDesc('id')->first();
+        $signed = $terminal ? $documents->firstWhere('key', 'signed-narrative-report-'.$terminal->id) : null;
+        $terminalFile = $terminal ? $documents->firstWhere('key', 'narrative-report-'.$terminal->id) : null;
+        $rows = [[
+            'type' => 'terminal',
+            'label' => 'Signed Terminal Report',
+            'status' => $signed ? 'Signed' : ($terminalFile ? 'Awaiting signed copy' : 'Not submitted'),
+            'document' => $signed,
+            'report_url' => $terminalFile ? route('project-narrative-reports.show', $terminal) : route('topics.show', $topic).'#terminal-reports',
+        ]];
+        $latestUploads = $topic->projectDocuments
+            ->where('category', ProjectDocument::CATEGORY_FINAL_DELIVERABLES)
+            ->sortByDesc('id')
+            ->groupBy('deliverable_type');
+
+        foreach (ProjectDocument::FINAL_DELIVERABLE_TYPES as $type => $label) {
+            $upload = $latestUploads->get($type)?->first();
+            $file = $upload ? $documents->firstWhere('key', 'project-document-'.$upload->id) : null;
+            $rows[] = [
+                'type' => $type,
+                'label' => $label,
+                'status' => match ($file ? $upload->review_status : null) {
+                    ProjectDocument::REVIEW_PENDING => 'Awaiting review',
+                    ProjectDocument::REVIEW_ACCEPTED => 'Accepted',
+                    ProjectDocument::REVIEW_CORRECTIONS => 'Corrections requested',
+                    default => $upload ? 'File unavailable' : 'Not submitted',
+                },
+                'document' => $file,
+                'similarity_percentage' => $file ? $upload->similarity_percentage : null,
+                'remarks' => $file ? $upload->review_remarks : null,
+                'can_upload' => ! $file || $upload->review_status === ProjectDocument::REVIEW_CORRECTIONS,
+                'review_url' => $file && $upload->review_status === ProjectDocument::REVIEW_PENDING
+                    ? route('topics.final-deliverables.review', [$topic, $upload])
+                    : null,
+            ];
+        }
+
+        return $rows;
     }
 
     /** @param Collection<int, array<string, mixed>> $documents */
@@ -507,13 +551,14 @@ class ProjectDocumentLibrary
     {
         return match ($category) {
             ProjectDocument::CATEGORY_PROPOSAL_PAPERS => 'Submitted proposal papers across versions.',
-            ProjectDocument::CATEGORY_ASSESSMENT_FORMS => 'Auto-generated GAD and screening templates, kept separate from papers for revision.',
+            ProjectDocument::CATEGORY_ASSESSMENT_FORMS => 'Submitted GAD checklists and screening forms.',
             ProjectDocument::CATEGORY_SIGNED_PAPERS => 'Signed PDFs, including accepted copies from GAD and initial screening reviews.',
             ProjectDocument::CATEGORY_REVIEWS_RESPONSES => 'Assessments, evaluations, and comment-response papers.',
             ProjectDocument::CATEGORY_NOTICE_TO_PROCEED => 'The project’s official authority to begin.',
             ProjectDocument::CATEGORY_MONITORING_REPORTS => 'Monitoring Tools, Progress Reports, and terminal reports, with their project posters.',
             ProjectDocument::CATEGORY_SUPPORTING_FILES => 'References and attachments kept with the project.',
             ProjectDocument::CATEGORY_ACCOMPLISHMENT_EVIDENCE => 'Proof submitted with faculty reports and college quarterly accomplishment activities.',
+            ProjectDocument::CATEGORY_FINAL_DELIVERABLES => 'Final reports and manuscripts for project closeout.',
             default => 'Additional PDFs kept for the project record.',
         };
     }

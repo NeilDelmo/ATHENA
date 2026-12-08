@@ -71,7 +71,7 @@ test('REVISE: Head highlights a paper and faculty submits a corrected version', 
         topic = await submitDraft(page, fixtures().drafts.revision);
     });
     const feedback = 'Clarify the research agenda to include community coastal resilience.';
-    const agenda = 'Community coastal resilience and evidence-based habitat restoration';
+    const agenda = 'Agriculture, Aquatic and Natural Resources';
     await asActor(browser, 'head', testInfo, async page => {
         await page.goto(`topics/${topic}?decision=revision_requested#proposal-review`);
         await page.locator('#proposal-review-tab-button').click();
@@ -116,7 +116,7 @@ test('REVISE: Head highlights a paper and faculty submits a corrected version', 
         const editor = card.frameLocator('[data-revision-editor-frame]');
         await expect(editor.locator('[data-revision-editor-context][data-revision-editor-ready="true"]')).toBeAttached({ timeout: 60_000 });
         await editor.locator('[name="specific_method_objectives[0][heading]"]').fill('Field data collection');
-        await editor.locator('#research-agenda').fill(agenda);
+        await editor.locator('#research-agenda').selectOption(agenda);
         await expect(editor.locator('[data-proposal-autosave-message]')).toHaveText('Saved just now.');
         await card.locator('[data-revision-response-key] textarea').fill('Updated the research agenda to explicitly include community coastal resilience.');
         await card.locator('[data-revision-close]').click();

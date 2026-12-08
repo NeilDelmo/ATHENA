@@ -123,7 +123,7 @@ class ProposalDraftSubmissionController extends Controller
         return redirect()
             ->route('faculty.proposal-drafts.show', $proposalDraft)
             ->with('proposal_tab', 'attachments')
-            ->with('success', 'Seven PDFs prepared. Review the five proposal papers; the two assessment forms are included automatically.');
+            ->with('success', 'Seven PDFs are ready. Review the full proposal package before turning it in.');
     }
 
     public function download(

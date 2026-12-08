@@ -13,7 +13,7 @@ class RemoveProposalDraftPaperRequest extends FormRequest
         $proposalDraft = $this->route('proposalDraft');
 
         return $proposalDraft instanceof ProposalDraft
-            && ($this->user()?->can('update', $proposalDraft) ?? false);
+            && ($this->user()?->can($this->route('paper') === 'gad-checklist' ? 'prepare' : 'update', $proposalDraft) ?? false);
     }
 
     /**

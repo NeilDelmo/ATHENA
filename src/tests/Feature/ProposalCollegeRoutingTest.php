@@ -167,12 +167,12 @@ test('coordinator activity links are validated against the proposal college rath
 
 test('LREC queues and access use the same submitted college as implementation reports', function () {
     $this->topic->update(['status' => TopicProposal::STATUS_LREC_QUEUED, 'review_stage' => 'lrec', 'notice_to_proceed_issued_at' => null]);
-    $this->actingAs($this->proposalCoordinator)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_OFFICE]);
+    $this->actingAs($this->proposalSecretary)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_SECRETARY]);
     $this->get(route('topics.show', $this->topic))->assertOk()->assertSee($this->topic->title);
-    expect($this->proposalCoordinator->can('view', $this->topic))->toBeTrue();
-    $this->actingAs($this->profileCoordinator);
-    $this->get(route('research_coordinator.dashboard'))->assertOk()->assertDontSee($this->topic->title);
-    expect($this->profileCoordinator->can('view', $this->topic))->toBeFalse();
+    expect($this->proposalSecretary->can('view', $this->topic))->toBeTrue();
+    $this->actingAs($this->profileSecretary);
+    $this->get(route('research_secretary.proposals.index'))->assertOk()->assertDontSee($this->topic->title);
+    expect($this->profileSecretary->can('view', $this->topic))->toBeFalse();
 });
 
 test('repeated project college checks share one lookup without dirtying the model and refresh reads a new submission', function () {

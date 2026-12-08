@@ -1,13 +1,13 @@
-@props(['proposals', 'coordinator', 'compact' => false])
-<section id="office-lrec-proposals" data-coordinator-lrec-queue class="{{ $compact ? 'dashboard-panel scroll-mt-40' : 'secretary-panel' }}" aria-labelledby="office-lrec-heading">
+@props(['proposals', 'secretary', 'compact' => false])
+<section id="office-lrec-proposals" data-secretary-lrec-queue class="{{ $compact ? 'dashboard-panel scroll-mt-40' : 'secretary-panel' }}" aria-labelledby="office-lrec-heading">
     <header class="{{ $compact ? 'dashboard-panel-heading' : 'secretary-section-heading' }}">
         <div>@unless ($compact)<p class="secretary-eyebrow">College review queue</p>@endunless<h2 id="office-lrec-heading" @class(['dashboard-section-title' => $compact])>LREC proposals</h2></div>
-        @if ($compact)<a href="{{ route('research_coordinator.proposals.index') }}" class="secondary-action">View all {{ $proposals->total() }} <span aria-hidden="true">→</span></a>@else<span class="secretary-count">{{ $proposals->total() }} in your college</span>@endif
+        @if ($compact)<a href="{{ route('research_secretary.proposals.index') }}" class="secondary-action">View all {{ $proposals->total() }} <span aria-hidden="true">→</span></a>@else<span class="secretary-count">{{ $proposals->total() }} in your college</span>@endif
     </header>
-    @if (! $coordinator->college)
+    @if (! $secretary->college)
         <div class="{{ $compact ? 'dashboard-empty' : 'secretary-empty' }}"><h3 @class(['break-words font-semibold' => $compact])>Your account needs an assigned college</h3><p>Set your college in your account profile to see its LREC proposals.</p></div>
     @else
-        <div data-coordinator-priority-list>
+        <div data-secretary-priority-list>
             @forelse ($compact ? $proposals->take(4) : $proposals as $proposal)
                 @php
                     $waitingSince = $proposal->status_started_at;

@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header title="Review and Turn In" subtitle="Review the five proposal papers and project team. Two assessment forms are included automatically, for a total of seven PDFs.">
+        <x-page-header title="Review and Turn In" subtitle="Review the project team and all seven PDFs, including the completed GAD Checklist.">
             <x-slot name="actions">
                 <x-back-link fixed href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}">Back to project</x-back-link>
             </x-slot>

@@ -191,7 +191,7 @@
         <section id="required-pdf-attachments-tab" x-show="activeProposalTab === 'attachments'" x-cloak role="tabpanel" aria-labelledby="required-pdf-attachments-tab-button">
             <div class="mb-4">
                 <h3 id="required-papers-heading" class="text-lg font-black text-gray-950 dark:text-white">Required PDF attachments</h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-slate-400">Complete the five proposal papers here. The GAD Checklist and Initial Screening Form are added automatically from Project Details.</p>
+                <p class="mt-1 text-sm text-gray-500 dark:text-slate-400">Complete the proposal papers here. The Project Leader uploads the GAD Checklist. ATHENA adds the Initial Screening Form from Project Details.</p>
             </div>
 
             <div data-editable-proposal-papers x-data="proposalAssessmentPreview()" @resize.window.debounce.150ms="resizeProposalPaperPreview()" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -210,7 +210,6 @@
                             'line-item-budget' => route('faculty.proposal-drafts.line-item-budget.edit', $proposalDraft),
                             'expense-breakdown' => route('faculty.proposal-drafts.expense-breakdown.edit', $proposalDraft),
                             'curriculum-vitae' => route('faculty.proposal-drafts.curriculum-vitae.edit', $proposalDraft),
-                            'gad-checklist' => route('faculty.proposal-drafts.gad-checklist.show', $proposalDraft),
                             'initial-screening-form' => route('faculty.proposal-drafts.initial-screening-form.show', $proposalDraft),
                             default => route('faculty.proposal-drafts.papers.edit', [$proposalDraft, $paper['slug']]),
                         };
@@ -273,8 +272,8 @@
             <section data-automatic-assessment-forms data-automatic-assessment-preview x-data="proposalAssessmentPreview()" @resize.window.debounce.150ms="resizeProposalPaperPreview()" class="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="automatic-assessment-forms-heading">
                 <div :inert="previewFullscreen">
                 <div class="border-b border-gray-100 px-5 py-4 dark:border-slate-800 sm:px-6">
-                    <h4 id="automatic-assessment-forms-heading" class="text-base font-bold text-gray-950 dark:text-white">Assessment forms added automatically</h4>
-                    <p class="mt-1 text-sm leading-6 text-gray-500 dark:text-slate-400">No faculty answers or file uploads are needed. These two blank forms are generated from Project Details and included when the proposal is turned in.</p>
+                    <h4 id="automatic-assessment-forms-heading" class="text-base font-bold text-gray-950 dark:text-white">Initial Screening Form</h4>
+                    <p class="mt-1 text-sm leading-6 text-gray-500 dark:text-slate-400">ATHENA includes the blank screening form for the reviewer.</p>
                 </div>
                 <div class="divide-y divide-gray-100 dark:divide-slate-800">
                     @foreach ($automaticChecklist as $item)
@@ -582,7 +581,7 @@
             <div class="flex shrink-0 items-start justify-between gap-4 border-b border-gray-200 bg-white px-5 py-4 sm:px-6">
                 <div>
                     <h2 class="text-lg font-black text-gray-900">Review and Turn In</h2>
-                    <p class="mt-1 text-xs text-gray-500">Review your proposal papers before submitting. The assessment forms are included automatically.</p>
+                    <p class="mt-1 text-xs text-gray-500">Review your proposal papers before submitting. The Initial Screening Form is included automatically.</p>
                 </div>
                 <button type="button" x-on:click="$dispatch('close-modal', 'proposal-review')" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-600" aria-label="Close review and turn in" title="Close review and turn in">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" /></svg>

@@ -8,24 +8,24 @@ export const journeys = {
     faculty: ['faculty-dashboard', 'calls', 'call-details', 'proposal-drafts', 'proposal-detail', 'submitted-proposals', 'faculty-proposal'],
     faculty_researcher: ['faculty-dashboard', 'researcher-projects', 'researcher-project', 'project-document', 'outcomes'],
     research_head: ['head-dashboard', 'head-analytics', 'head-analytics-refresh', 'head-submissions', 'head-projects', 'head-project', 'project-document', 'report-reviews', 'head-budgets', 'rms-reports'],
-    research_office: ['coordinator-dashboard', 'coordinator-proposals', 'review-proposal', 'college-reports'],
-    research_secretary: ['secretary-dashboard', 'secretary-reports', 'secretary-project', 'monitoring-document', 'secretary-budgets'],
+    research_office: ['coordinator-dashboard', 'targets-research_office', 'college-reports'],
+    research_secretary: ['secretary-dashboard', 'secretary-lrec-proposals', 'secretary-reports', 'secretary-project', 'monitoring-document', 'secretary-budgets'],
     vcrdes: ['vcrdes-dashboard'],
 };
 export const majorJourneys = {
     faculty: ['calls', 'proposal-drafts', 'proposal-detail', 'submitted-proposals'],
     faculty_researcher: ['researcher-projects', 'researcher-project', 'project-document'],
     research_head: ['head-projects', 'head-project', 'report-reviews', 'head-budgets'],
-    research_office: ['coordinator-proposals', 'review-proposal'],
-    research_secretary: ['secretary-reports', 'secretary-project', 'monitoring-document'],
+    research_office: ['targets-research_office', 'college-reports'],
+    research_secretary: ['secretary-lrec-proposals', 'secretary-reports', 'secretary-project', 'monitoring-document'],
     vcrdes: ['vcrdes-dashboard'],
 };
 const allocation = [25, 35, 15, 10, 10, 5];
 export const reducedJourneys = {
     faculty: ['calls', 'proposal-drafts', 'proposal-detail', 'submitted-proposals'],
     research_head: ['head-projects', 'head-project', 'report-reviews', 'head-budgets'],
-    research_secretary: ['secretary-dashboard', 'secretary-reports', 'secretary-project', 'secretary-budgets'],
-    research_office: ['coordinator-dashboard', 'coordinator-proposals', 'college-reports'],
+    research_secretary: ['secretary-dashboard', 'secretary-lrec-proposals', 'secretary-reports', 'secretary-project', 'secretary-budgets'],
+    research_office: ['coordinator-dashboard', 'targets-research_office', 'college-reports'],
 };
 
 export function roleCounts(threads, profile = 'full') {

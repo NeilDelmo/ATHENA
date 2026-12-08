@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <x-page-header variant="hero" eyebrow="Research Office Secretary" title="Secretary dashboard"
-            subtitle="Review reports, release cleared documents, and track project budgets.">
+            subtitle="Record LREC feedback, review reports, and release signed documents.">
             <x-slot name="actions">
                 <a href="{{ route('research_secretary.reports.index') }}" class="dashboard-action">
                     <x-report-library-icon name="list" class="!h-5 !w-5" /> Review reports
@@ -56,6 +56,8 @@
                 </div>
             </section>
         </div>
+
+        <x-secretary-lrec-queue :proposals="$lrecProposals" :secretary="auth()->user()" compact />
 
         <div class="grid gap-5 lg:grid-cols-2" aria-label="Office work">
             <x-dashboard-shortcut title="Budget monitoring" description="View project budgets and reported disbursements."

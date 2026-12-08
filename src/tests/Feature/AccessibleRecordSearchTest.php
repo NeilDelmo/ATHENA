@@ -192,13 +192,15 @@ test('report metadata respects secretary forwarding college and terminal visibil
     expect(app(AccessibleRecordSearch::class)->search($secretary, 'SEARCH-NARRATIVE', 'reports')->total())->toBe(1);
 });
 
-test('office search observes college and review routing even for users with faculty roles', function () {
+test('secretary search observes college and review routing even for users with faculty roles', function () {
     $office = User::factory()->create(['college' => 'CICS']);
-    $office->assignRole(['research_coordinator', 'faculty']);
+    $office->assignRole(['research_coordinator', 'research_office_secretary', 'faculty']);
     searchProject($this->owner, ['title' => 'Mangrove LREC', 'status' => 'lrec_queued', 'review_stage' => 'lrec', 'notice_to_proceed_issued_at' => null]);
     searchProject($this->owner, ['title' => 'Mangrove pending', 'status' => 'pending', 'notice_to_proceed_issued_at' => null]);
     searchProject(User::factory()->create(['college' => 'CTE']), ['title' => 'Mangrove other college', 'status' => 'lrec_queued', 'review_stage' => 'lrec', 'notice_to_proceed_issued_at' => null]);
     $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_OFFICE]);
+    expect(app(AccessibleRecordSearch::class)->search($office, 'Mangrove')->total())->toBe(0);
+    $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_SECRETARY]);
     expect(app(AccessibleRecordSearch::class)->search($office, 'Mangrove')->pluck('context')->all())->toBe(['Mangrove LREC']);
 });
 

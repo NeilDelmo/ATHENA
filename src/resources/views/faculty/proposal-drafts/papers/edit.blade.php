@@ -1,8 +1,13 @@
+@php
+    $isGadChecklist = $paper['slug'] === 'gad-checklist';
+    $canManageUpload = ! $isGadChecklist || auth()->user()->can('prepare', $proposalDraft);
+    $needsGadUpload = $isGadChecklist && isset($documents->first()?->source_data['project_leader']);
+@endphp
 <x-app-layout>
     <x-slot name="header">
         <x-page-header :title="$paper['label']" :subtitle="$proposalDraft->project_title">
             <x-slot name="actions">
-                <span class="rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider {{ $documents->count() >= $paper['min_files'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">{{ $documents->count() >= $paper['min_files'] ? 'Uploaded' : 'Upload required' }}</span>
+                <span class="rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider {{ ! $needsGadUpload && $documents->count() >= $paper['min_files'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">{{ ! $needsGadUpload && $documents->count() >= $paper['min_files'] ? 'Uploaded' : 'Upload required' }}</span>
                 <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
             </x-slot>
         </x-page-header>
@@ -58,7 +63,14 @@
 
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
             <div class="space-y-6">
-                @if ($documents->isNotEmpty())
+                @if ($isGadChecklist)
+                    <section class="rounded-xl border border-gray-200 p-5 dark:border-slate-700">
+                        <p class="text-sm text-slate-700 dark:text-slate-200">The Project Leader fills in Box 7a and uploads the completed form as a PDF. Leave the verification and signature to the GAD verifier.</p>
+                        <a class="secondary-action mt-3" href="{{ route('faculty.proposal-drafts.gad-checklist.download', $proposalDraft) }}">Download editable Box 7a</a>
+                        <a class="secondary-action mt-3" href="{{ route('faculty.proposal-drafts.gad-checklist.show', $proposalDraft) }}">Preview template</a>
+                    </section>
+                @endif
+                @if ($documents->isNotEmpty() && ! $needsGadUpload)
                     <section aria-labelledby="uploaded-files-heading" class="rounded-2xl border border-green-200 bg-white p-5 shadow-sm sm:p-6">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
@@ -76,6 +88,7 @@
                                     </div>
                                     <div class="grid shrink-0 grid-cols-2 gap-2">
                                         <a href="{{ route('faculty.proposal-drafts.papers.download', [$proposalDraft, $paper['slug'], $document]) }}" class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-600 focus:ring-offset-2">Download</a>
+                                        @if ($canManageUpload)
                                         <form
                                             action="{{ route('faculty.proposal-drafts.papers.remove', [$proposalDraft, $paper['slug'], $document]) }}"
                                             method="POST"
@@ -89,6 +102,7 @@
                                             <input type="hidden" name="document_version" value="{{ old('document_version', $currentVersions->get($document->position, $document->lock_version)) }}">
                                             <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Remove</button>
                                         </form>
+                                        @endif
                                     </div>
                                 </div>
                             @endforeach
@@ -96,6 +110,7 @@
                     </section>
                 @endif
 
+                @if ($canManageUpload)
                 <section aria-labelledby="upload-paper-heading" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
                     <h3 id="upload-paper-heading" class="text-lg font-black text-gray-900">{{ $uploadHeading }}</h3>
                     <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
@@ -133,6 +148,7 @@
                         </form>
                     @endif
                 </section>
+                @endif
             </div>
 
             <aside aria-labelledby="upload-guidance-heading" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
@@ -146,7 +162,7 @@
                     </li>
                     <li class="flex gap-3">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-xs font-black text-white">2</span>
-                        <div><p class="text-sm font-bold text-gray-900">Complete and export it</p><p class="mt-1 text-xs leading-5 text-gray-500">Fill in the official spreadsheet using the appropriate desktop application, then export the finished copy as PDF.</p></div>
+                        <div><p class="text-sm font-bold text-gray-900">Complete and export it</p><p class="mt-1 text-xs leading-5 text-gray-500">Complete the official {{ $isGadChecklist ? 'checklist' : 'form' }}, then export the finished copy as PDF.</p></div>
                     </li>
                     <li class="flex gap-3">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-xs font-black text-white">3</span>

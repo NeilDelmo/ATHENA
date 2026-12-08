@@ -96,11 +96,11 @@ test('reduced deployed preparation keeps four roles and rejects copied accounts 
         assert.equal(coverage.profile, 'reduced');
         assert.equal(coverage.accountCount, 4);
         assert.deepEqual(coverage.minimumTopics, { faculty: 0, research_head: 1, research_secretary: 1, research_office: 0 });
-        const csv = 'timeStamp,elapsed,label,success,workspace,actor_index,project_key\n1000,20,PERF | coordinator-proposals | List,true,research_office,1,\n';
-        const reducedSummary = summarize(csv, { roleCounts: { research_office: 1 }, journeys: { research_office: ['coordinator-proposals'] }, minimumTopics: coverage.minimumTopics });
+        const csv = 'timeStamp,elapsed,label,success,workspace,actor_index,project_key\n1000,20,PERF | targets-research_office | List,true,research_office,1,\n';
+        const reducedSummary = summarize(csv, { roleCounts: { research_office: 1 }, journeys: { research_office: ['targets-research_office'] }, minimumTopics: coverage.minimumTopics });
         assert.equal(reducedSummary.actualJourneys.research_office.minimumTopics, 0);
         assert.deepEqual(reducedSummary.actualJourneys.research_office.missingOperations, []);
-        assert.equal(summarize(csv, { roleCounts: { research_office: 1 }, journeys: { research_office: ['coordinator-proposals'] } }).actualJourneys.research_office.minimumTopics, 2);
+        assert.equal(summarize(csv, { roleCounts: { research_office: 1 }, journeys: { research_office: ['targets-research_office'] } }).actualJourneys.research_office.minimumTopics, 2);
         assert.ok(config.operations.every(op => !op.write && !op.external));
         assert.ok(!config.users.some(user => ['vcrdes', 'faculty_researcher'].includes(user.workspace)));
         const duplicate = structuredClone(pool);

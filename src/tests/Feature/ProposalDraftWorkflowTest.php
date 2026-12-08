@@ -1120,13 +1120,12 @@ test('the proposal hub separates editable papers from automatically included ass
         ->assertSee('>Open Expense Breakdown</a>', false)
         ->assertSee('>Open Curriculum Vitae</a>', false)
         ->assertSee('data-automatic-assessment-forms', false)
-        ->assertSee('Assessment forms added automatically')
-        ->assertSee('No faculty answers or file uploads are needed.')
+        ->assertSee('ATHENA includes the blank screening form for the reviewer.')
         ->assertSee('Preview form')
         ->assertSee('proposalAssessmentPreview()', false)
         ->assertSee('assessment-form-preview-panel')
         ->assertDontSee('Optional preview')
-        ->assertDontSee('>Open GAD Checklist</a>', false)
+        ->assertSee('>Open GAD Checklist</a>', false)
         ->assertDontSee('>Open Initial Screening Form</a>', false)
         ->assertDontSee('>Edit paper</a>', false)
         ->assertDontSee('>Preview paper</a>', false)
@@ -1146,9 +1145,9 @@ test('the proposal hub separates editable papers from automatically included ass
     $dom = new DOMDocument;
     @$dom->loadHTML($response->getContent());
     $xpath = new DOMXPath($dom);
-    expect($xpath->query('//*[@id="required-pdf-attachments-tab"]//article')->length)->toBe(5)
+    expect($xpath->query('//*[@id="required-pdf-attachments-tab"]//article')->length)->toBe(6)
         ->and($xpath->query('//*[@id="required-pdf-attachments-tab"]//a[normalize-space(.)="Open paper"]')->length)->toBe(0)
-        ->and($xpath->query('//*[@data-automatic-assessment-forms]//button[@data-assessment-preview-trigger]')->length)->toBe(2)
+        ->and($xpath->query('//*[@data-automatic-assessment-forms]//button[@data-assessment-preview-trigger]')->length)->toBe(1)
         ->and($xpath->query('//*[@id="review-papers-heading"]/ancestor::section[1]//article')->length)->toBe(0)
         ->and($xpath->query('//*[@data-review-assessment-forms]//li')->length)->toBe(0);
 
@@ -1787,14 +1786,14 @@ test('review previews all seven proposal papers in the shared viewer without ope
     expect($xpath->query('//*[@data-proposal-review-package and @x-data="proposalAssessmentPreview()"]')->length)->toBe(1)
         ->and($xpath->query('//*[@id="review-paper-preview-panel"]')->length)->toBe(1)
         ->and($xpath->query('//*[@data-proposal-review-package]//form[@target="_blank"]')->length)->toBe(0)
-        ->and($xpath->query('//*[@data-review-assessment-forms]//button[@data-assessment-preview-trigger]')->length)->toBe(2);
+        ->and($xpath->query('//*[@data-review-assessment-forms]//button[@data-assessment-preview-trigger]')->length)->toBe(1);
     if ($prepared) {
-        expect($xpath->query('//*[@data-proposal-review-package]//button[normalize-space(.)="Preview prepared PDF"]')->length)->toBe(5);
+        expect($xpath->query('//*[@data-proposal-review-package]//button[normalize-space(.)="Preview prepared PDF"]')->length)->toBe(6);
     } else {
         expect($xpath->query('//*[@data-proposal-review-package]//form[@data-preview-label]')->length)->toBe(5);
         expect(substr_count($response->getContent(), '@submit.prevent="openPaperPreview($el, $event.submitter)"'))->toBe(5);
     }
-    $response->assertSee('Preview GAD Generic Checklist')->assertSee('Preview Initial Screening Form');
+    $response->assertSee('GAD Generic Checklist')->assertSee('Preview Initial Screening Form');
 })->with(['saved forms' => false, 'prepared PDFs' => true]);
 
 test('draft attachment previews use stored prepared PDFs without changing required paper actions', function (string $state) {
@@ -1988,7 +1987,7 @@ test('project details are validated once and reused by the Work Plan workflow', 
         ->assertDontSee('Prepared by');
 });
 
-test('the GAD checklist is automatic and preserves every page of the supplied Box 7a document', function () {
+test('the GAD checklist template preserves every page and its completed PDF is required', function () {
     $draft = ($this->createDraft)();
 
     $waitingItem = app(ProposalDraftReadiness::class)
@@ -1996,23 +1995,23 @@ test('the GAD checklist is automatic and preserves every page of the supplied Bo
         ->get('gad-checklist');
 
     expect($waitingItem['complete'])->toBeFalse()
-        ->and($waitingItem['status'])->toBe('Waiting for project details')
+        ->and($waitingItem['status'])->toBe('Not started')
         ->and($waitingItem['documents'])->toBeEmpty();
 
     $draft->update(($this->projectDetails)());
 
-    $automaticItem = app(ProposalDraftReadiness::class)
+    $checklistItem = app(ProposalDraftReadiness::class)
         ->checklist($draft->fresh())
         ->get('gad-checklist');
 
-    expect($automaticItem['complete'])->toBeTrue()
-        ->and($automaticItem['documents'])->toBeEmpty();
+    expect($checklistItem['complete'])->toBeFalse()
+        ->and($checklistItem['documents'])->toBeEmpty();
 
     $this->actingAs($this->faculty)
         ->get(route('faculty.proposal-drafts.gad-checklist.show', $draft))
         ->assertOk()
         ->assertSee('Coastal Habitat Restoration')
-        ->assertSee('Added automatically to your submission.')
+        ->assertSee('complete it as Project Leader')
         ->assertSee('proposalAssessmentPreview(', false)
         ->assertSee('gad-checklist-preview-panel')
         ->assertSee('Download Word')
@@ -3061,7 +3060,7 @@ test('faculty reviews five proposal papers while two generated assessment forms 
         ->post(route('faculty.proposal-drafts.submission-files.prepare', $draft))
         ->assertRedirect(route('faculty.proposal-drafts.show', $draft))
         ->assertSessionHasNoErrors()
-        ->assertSessionHas('success', 'Seven PDFs prepared. Review the five proposal papers; the two assessment forms are included automatically.');
+        ->assertSessionHas('success', 'Seven PDFs are ready. Review the full proposal package before turning it in.');
 
     $refreshedLineItemBudget = $draft->documents()
         ->where('document_type', ProposalVersionFile::TYPE_LINE_ITEM_BUDGET)
@@ -3651,11 +3650,11 @@ test('a proposal completes repeated highlighted revisions co evaluator and LREC 
 
         return Process::result(output: $output);
     });
-    Role::firstOrCreate(['name' => 'research_coordinator']);
+    Role::firstOrCreate(['name' => 'research_office_secretary']);
     $college = User::COLLEGES['CAS'];
     $this->faculty->update(['college' => $college]);
     $office = User::factory()->create(['college' => $college]);
-    $office->assignRole('research_coordinator');
+    $office->assignRole('research_office_secretary');
     $draft = ($this->completeDraft)(($this->createDraft)());
     $as = fn (User $user, string $workspace) => $this->actingAs($user)->withSession([
         User::ACTIVE_WORKSPACE_SESSION_KEY => $workspace,
@@ -3818,9 +3817,9 @@ test('a proposal completes repeated highlighted revisions co evaluator and LREC 
         ->patch(route('research_head.topics.updateStatus', $topic), [
             'status' => TopicProposal::STATUS_LREC_QUEUED, 'initial_clearance_confirmed' => true,
         ])->assertSessionHasNoErrors();
-    $as($office, User::WORKSPACE_RESEARCH_OFFICE)->post(route('research_coordinator.topics.lrec-review.start', $topic))->assertSessionHasNoErrors();
+    $as($office, User::WORKSPACE_RESEARCH_SECRETARY)->post(route('research_secretary.topics.lrec-review.start', $topic))->assertSessionHasNoErrors();
     expect($topic->fresh()->status)->toBe(TopicProposal::STATUS_LREC_REVIEW);
-    $this->post(route('research_coordinator.topics.lrec-feedback.store', $topic), [
+    $this->post(route('research_secretary.topics.lrec-feedback.store', $topic), [
         'committee_comments' => [['location' => 'Detailed Proposal, Summary', 'comment' => 'Clarify the expected community benefits.']],
     ])->assertSessionHasNoErrors();
     $submitRevision(4, TopicProposal::STATUS_LREC_REVIEW);
@@ -3831,8 +3830,6 @@ test('a proposal completes repeated highlighted revisions co evaluator and LREC 
             'status' => TopicProposal::STATUS_READY_FOR_SIGNATURE, 'lrec_clearance_confirmed' => true,
         ])->assertSessionHasNoErrors();
     expect($topic->fresh()->isMonitoringAvailable())->toBeFalse();
-    Role::firstOrCreate(['name' => 'research_office_secretary']);
-    $office->assignRole('research_office_secretary');
     $as($office, User::WORKSPACE_RESEARCH_SECRETARY)->get(route('topics.show', $topic))->assertOk()->assertSee('Upload the required signed PDFs');
     foreach (['detailed_proposal', 'work_plan', 'line_item_budget'] as $type) {
         $extractedText = 'Research Project Title: '.$topic->title.' '.match ($type) {
@@ -3905,4 +3902,41 @@ test('submitted managed references remain available when a returned detailed pro
     expect($paper->fresh()->source_data['references'])->toContain($reference);
     $this->get(route('faculty.proposal-drafts.detailed-proposal.edit', $revision))->assertSuccessful()
         ->assertViewHas('sourceData', fn (array $data): bool => str_contains($data['references'], $reference));
+});
+
+test('the Project Leader stages the completed GAD PDF and keeps those exact bytes for submission', function () {
+    $draft = ($this->completeDraft)(($this->createDraft)(), false);
+    $draft->documents()->where('document_type', ProposalVersionFile::TYPE_GAD_CHECKLIST)->delete();
+    expect(app(ProposalDraftReadiness::class)->errors($draft->fresh()))->toHaveKey('papers.gad-checklist');
+    $url = route('faculty.proposal-drafts.papers.update', [$draft, 'gad-checklist']);
+    $contents = "%PDF-1.7\nCompleted Box 7a prepared by Faculty Owner";
+
+    $this->actingAs($this->otherFaculty)->put($url, [
+        'document_version' => 0,
+        'documents' => [UploadedFile::fake()->createWithContent('box-7a.pdf', $contents)],
+    ])->assertForbidden();
+    $this->actingAs($this->faculty)->put($url, [
+        'document_version' => 0,
+        'documents' => [UploadedFile::fake()->createWithContent('box-7a.pdf', $contents)],
+    ])->assertRedirect();
+
+    $draft->refresh();
+    app(SubmitProposalDraft::class)->prepare($draft, $this->faculty);
+    $topic = app(SubmitProposalDraft::class)->handle($draft->fresh(), $this->faculty);
+    $gad = $topic->latestVersion->files()->where('document_type', ProposalVersionFile::TYPE_GAD_CHECKLIST)->sole();
+    expect(Storage::disk('local')->get($gad->file_path))->toBe($contents);
+});
+
+test('the research agenda dropdown shows official choices and preserves a saved legacy choice', function () {
+    $draft = ($this->completeDraft)(($this->createDraft)(), false);
+    $response = $this->actingAs($this->faculty)
+        ->get(route('faculty.proposal-drafts.detailed-proposal.edit', $draft))
+        ->assertSuccessful();
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//select[@name="research_agenda"]/option[@disabled]')->length)->toBe(1)
+        ->and($xpath->query('//select[@name="research_agenda"]/option[@value="Agriculture, Aquatic and Natural Resources"]')->length)->toBe(1)
+        ->and($xpath->query('//select[@name="research_agenda"]/option[@value="Environment and Climate Change"][@selected]')->length)->toBe(1);
 });

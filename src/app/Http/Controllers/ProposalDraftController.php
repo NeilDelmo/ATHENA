@@ -395,7 +395,7 @@ class ProposalDraftController extends Controller
             'line-item-budget' => $this->revisionEditorUrl('faculty.proposal-drafts.line-item-budget.edit', $proposalDraft, $editorTarget),
             'expense-breakdown' => $this->revisionEditorUrl('faculty.proposal-drafts.expense-breakdown.edit', $proposalDraft, $editorTarget),
             'curriculum-vitae' => $this->revisionEditorUrl('faculty.proposal-drafts.curriculum-vitae.edit', $proposalDraft, $editorTarget),
-            'gad-checklist' => route('faculty.proposal-drafts.gad-checklist.show', $proposalDraft),
+            'gad-checklist' => route('faculty.proposal-drafts.papers.edit', [$proposalDraft, 'gad-checklist']),
             'initial-screening-form' => route('faculty.proposal-drafts.initial-screening-form.show', $proposalDraft),
             default => ($paper['mode'] ?? null) === 'upload'
                 ? route('faculty.proposal-drafts.papers.edit', [$proposalDraft, $paper['slug']])

@@ -60,19 +60,19 @@ test('office and secretary dashboards show accessible notices oldest first with 
     ['research_office_secretary', User::WORKSPACE_RESEARCH_SECRETARY, 'research_secretary.dashboard', 'secretary'],
 ]);
 
-test('office review queue distinguishes actionable LREC reviews from proposals waiting on others', function () {
-    Role::firstOrCreate(['name' => 'research_coordinator']);
+test('secretary review queue distinguishes actionable LREC reviews from proposals waiting on others', function () {
+    Role::firstOrCreate(['name' => 'research_office_secretary']);
     $operator = User::factory()->create(['college' => 'CICS']);
-    $operator->assignRole('research_coordinator');
+    $operator->assignRole('research_office_secretary');
     $owner = User::factory()->create(['college' => 'CICS']);
     $review = TopicProposal::create(['user_id' => $owner->id, 'title' => 'Committee comments required', 'status' => TopicProposal::STATUS_LREC_REVIEW, 'review_stage' => 'lrec']);
     $review->forceFill(['status_started_at' => now()->subDays(4)])->saveQuietly();
     TopicProposal::create(['user_id' => $owner->id, 'title' => 'Faculty correction pending', 'status' => 'revision_requested', 'review_stage' => 'lrec']);
 
-    $this->actingAs($operator)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_OFFICE])
-        ->get(route('research_coordinator.dashboard'))->assertOk()
+    $this->actingAs($operator)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->get(route('research_secretary.dashboard'))->assertOk()
         ->assertSeeInOrder(['LREC proposals', 'Committee comments required', '4 days in this stage', 'Record comments', 'Faculty correction pending', 'View review status'])
-        ->assertSee(route('research_coordinator.proposals.index'), false);
+        ->assertSee(route('research_secretary.proposals.index'), false);
 });
 
 test('office secretary dashboard links to budget monitoring without assigning budget entry tasks', function () {

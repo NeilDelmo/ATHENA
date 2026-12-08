@@ -66,7 +66,12 @@
                         @endphp
                         <article data-project-id="{{ $project->id }}" class="grid min-w-0 gap-3 bg-white px-4 py-3 hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/50 sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_160px_170px_220px_160px_196px] 2xl:items-center 2xl:gap-4">
                             <div class="min-w-0 sm:col-span-2 2xl:col-span-1">
-                                <h4 class="break-words text-base font-semibold leading-6 text-gray-900 dark:text-white">{{ $project->title }}</h4>
+                                <h4 class="flex items-start gap-3 break-words text-base font-semibold leading-6 text-gray-900 dark:text-white">
+                                    @unless ($completedOnly)
+                                        <span class="shrink-0 text-sm tabular-nums text-slate-500 dark:text-slate-400" data-project-row-number>{{ $projects->firstItem() + $loop->index }}.</span>
+                                    @endunless
+                                    <span class="min-w-0">{{ $project->title }}</span>
+                                </h4>
                                 <p class="mt-1 text-sm text-gray-500 dark:text-slate-400">{{ $project->user->name }}</p>
                                 <p class="mt-1 text-sm text-gray-500 dark:text-slate-400">{{ $project->researchCall?->title ?? 'Independent submission' }}</p>
                             </div>

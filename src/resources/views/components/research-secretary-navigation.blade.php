@@ -4,6 +4,7 @@
             ['Dashboard', 'research_secretary.dashboard', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
         ],
         'Research workflow' => [
+            ['LREC proposals', 'research_secretary.proposals.index', 'M9 12l2 2 4-4M7 3h10l3 3v15H4V3h3m7 0v5h6'],
             ['Report reviews', 'research_secretary.reports.index', 'M9 12l2 2 4-4M7 3h10l3 3v15H4V3h3m7 0v5h6'],
             ['Notices to Proceed', 'research_secretary.notices.index', 'M14 3v5h5M6 3h8l5 5v13H5V3h1m3 10h7m-7 4h4'],
         ],

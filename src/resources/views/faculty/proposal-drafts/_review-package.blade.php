@@ -40,7 +40,7 @@
 <x-budget-consistency-warning :comparison="$budgetConsistency" :proposal-draft="$proposalDraft" />
 
 <section aria-labelledby="review-papers-heading" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <div><h3 id="review-papers-heading" class="text-lg font-black text-gray-900">Proposal papers to review</h3><p class="mt-1 text-xs text-gray-500">Review the five faculty papers below. You can replace a prepared PDF if needed before Turn in.</p></div>
+    <div><h3 id="review-papers-heading" class="text-lg font-black text-gray-900">Proposal papers to review</h3><p class="mt-1 text-xs text-gray-500">Review the proposal PDFs, including the completed GAD Checklist.</p></div>
 
     <div class="mt-5 divide-y divide-gray-100 rounded-xl border border-gray-200">
         @foreach ($reviewPapers as $item)
@@ -48,7 +48,7 @@
                 $paper = $item['paper'];
                 $submissionExtension = Str::upper(pathinfo($item['submission_filename'], PATHINFO_EXTENSION));
                 $submissionFormat = 'PDF';
-                $preparedDocument = $item['documents']->first(fn ($document) => $document->hasCurrentPreparedPdf($proposalDraft));
+                $preparedDocument = $item['complete'] ? $item['documents']->first(fn ($document) => $document->hasCurrentPreparedPdf($proposalDraft)) : null;
             @endphp
             <article class="p-4 sm:p-5">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -151,10 +151,9 @@
 <section data-review-assessment-forms aria-labelledby="review-assessment-forms-heading" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h3 id="review-assessment-forms-heading" class="text-base font-black text-gray-900">Assessment forms included automatically</h3>
-            <p class="mt-1 max-w-2xl text-xs leading-5 text-gray-500">ATHENA creates these two blank forms from Project Details. You can preview them here; no faculty answers or replacement uploads are needed. Completed assessments are recorded later in the review workflow.</p>
+            <h3 id="review-assessment-forms-heading" class="text-base font-black text-gray-900">Initial Screening Form</h3>
+            <p class="mt-1 max-w-2xl text-xs leading-5 text-gray-500">ATHENA creates the blank screening form from Project Details for the reviewer.</p>
         </div>
-        <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-600">2 forms</span>
     </div>
     <ul class="mt-4 divide-y divide-gray-100 rounded-xl border border-gray-200">
         @foreach ($assessmentForms as $item)
@@ -204,14 +203,14 @@
     <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h3 class="text-base font-black {{ $readyToSubmit ? 'text-green-900' : 'text-gray-900' }}">{{ $canSubmitProposal ? ($submissionFilesPrepared ? $submitLabel : 'Submission PDFs update automatically') : 'Submission status' }}</h3>
-            <p class="mt-1 max-w-2xl text-sm leading-6 {{ $readyToSubmit ? 'text-green-800' : 'text-gray-600' }}">{{ $canSubmitProposal ? ($readyToSubmit ? ($proposalDraft->topic_id !== null ? 'This sends a new numbered version to the Research Head and preserves every earlier submission.' : 'Five proposal papers and two automatic assessment forms are ready. Turn in sends all seven PDFs to the Research Head.') : ($readyToPrepare ? 'Your saved content is complete. ATHENA prepares the PDFs automatically; review them before turning in.' : 'Complete the required content. ATHENA prepares the submission PDFs after your changes save.')) : 'Earlier submitted versions remain available. Requested revisions are submitted through the proposal revision page.' }}</p>
+            <p class="mt-1 max-w-2xl text-sm leading-6 {{ $readyToSubmit ? 'text-green-800' : 'text-gray-600' }}">{{ $canSubmitProposal ? ($readyToSubmit ? ($proposalDraft->topic_id !== null ? 'This sends a new numbered version to the Research Head and preserves every earlier submission.' : 'All seven PDFs are ready to send to the Research Head.') : ($readyToPrepare ? 'Your saved content is complete. ATHENA prepares the PDFs automatically; review them before turning in.' : 'Complete the required content. ATHENA prepares the submission PDFs after your changes save.')) : 'Earlier submitted versions remain available. Requested revisions are submitted through the proposal revision page.' }}</p>
         </div>
         <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto">
             @if ($pendingDeletionRequest)
                 <a class="secondary-action" href="{{ route('faculty.proposal-drafts.deletion.show', [$proposalDraft, $pendingDeletionRequest]) }}">Review deletion request</a>
             @endif
             @if ($canSubmitProposal && $submissionFilesPrepared)
-                <form action="{{ route('faculty.proposal-drafts.submit', $proposalDraft) }}" method="POST" class="w-full shrink-0 sm:w-auto" data-proposal-confirm data-proposal-package-submit data-proposal-livewire-action="turnIn" data-confirm-title="{{ $submitLabel }}?" data-confirm-text="{{ $proposalDraft->topic_id !== null ? 'This creates Version '.$nextSubmissionNumber.' and keeps the earlier submitted PDFs in Versions.' : 'This sends five proposal papers and two auto-generated assessment forms to the Research Head.' }}" data-confirm-button="{{ $submitLabel }}" data-confirm-icon="question">
+                <form action="{{ route('faculty.proposal-drafts.submit', $proposalDraft) }}" method="POST" class="w-full shrink-0 sm:w-auto" data-proposal-confirm data-proposal-package-submit data-proposal-livewire-action="turnIn" data-confirm-title="{{ $submitLabel }}?" data-confirm-text="{{ $proposalDraft->topic_id !== null ? 'This creates Version '.$nextSubmissionNumber.' and keeps the earlier submitted PDFs in Versions.' : 'This sends all seven PDFs to the Research Head.' }}" data-confirm-button="{{ $submitLabel }}" data-confirm-icon="question">
                     @csrf
                     <button type="submit" wire:loading.attr="disabled" wire:target="turnIn" @disabled(! $readyToSubmit) class="inline-flex w-full items-center justify-center rounded-xl bg-red-600 px-6 py-3 text-sm font-black text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-300 sm:w-auto">{{ $submitLabel }}</button>
                     <x-proposal-submission-loading-screen livewire-target="turnIn" />

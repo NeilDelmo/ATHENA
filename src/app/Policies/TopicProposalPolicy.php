@@ -8,6 +8,18 @@ use App\Models\User;
 
 class TopicProposalPolicy
 {
+    public function submitFinalDeliverables(User $user, TopicProposal $topic): bool
+    {
+        return $topic->hasIssuedNoticeToProceed()
+            && $topic->user_id === $user->id
+            && $user->isUsingWorkspace(User::WORKSPACE_FACULTY_RESEARCHER);
+    }
+
+    public function reviewFinalDeliverables(User $user, TopicProposal $topic): bool
+    {
+        return $topic->hasIssuedNoticeToProceed() && $this->viewAny($user);
+    }
+
     public function updatePackage(User $user, TopicProposal $topicProposal): bool
     {
         return $user->isUsingWorkspace(User::WORKSPACE_FACULTY)
@@ -38,7 +50,7 @@ class TopicProposalPolicy
             return true;
         }
 
-        if ($this->isResearchOfficeLrecProposal($user, $topicProposal)) {
+        if ($this->viewLrecProposal($user, $topicProposal)) {
             return true;
         }
 
@@ -57,7 +69,7 @@ class TopicProposalPolicy
 
     public function generateCommentResponseForm(User $user, TopicProposal $topicProposal): bool
     {
-        if ($this->isResearchOfficeLrecProposal($user, $topicProposal) || $this->viewSigningDocuments($user, $topicProposal)) {
+        if ($this->viewLrecProposal($user, $topicProposal) || $this->viewSigningDocuments($user, $topicProposal)) {
             return true;
         }
 
@@ -67,7 +79,7 @@ class TopicProposalPolicy
 
     public function recordLrecFeedback(User $user, TopicProposal $topicProposal): bool
     {
-        return $this->isResearchOfficeLrecProposal($user, $topicProposal)
+        return $this->viewLrecProposal($user, $topicProposal)
             && $topicProposal->status === TopicProposal::STATUS_LREC_REVIEW;
     }
 
@@ -87,23 +99,15 @@ class TopicProposalPolicy
 
     public function startLrecReview(User $user, TopicProposal $topicProposal): bool
     {
-        return $this->isResearchOfficeLrecProposal($user, $topicProposal)
+        return $this->viewLrecProposal($user, $topicProposal)
             && $topicProposal->status === TopicProposal::STATUS_LREC_QUEUED;
     }
 
-    private function isResearchOfficeLrecProposal(User $user, TopicProposal $topicProposal): bool
+    public function viewLrecProposal(User $user, TopicProposal $topicProposal): bool
     {
-        return $user->isUsingWorkspace(User::WORKSPACE_RESEARCH_OFFICE)
+        return $user->isUsingWorkspace(User::WORKSPACE_RESEARCH_SECRETARY)
             && $topicProposal->belongsToCollege($user->college)
             && $topicProposal->review_stage === 'lrec'
-            && in_array($topicProposal->status, [
-                TopicProposal::STATUS_LREC_QUEUED,
-                TopicProposal::STATUS_LREC_REVIEW,
-                'revision_requested',
-                'resubmitted',
-                'pending',
-                'expert_review',
-                'for_final_decision',
-            ], true);
+            && in_array($topicProposal->status, TopicProposal::LREC_COLLEGE_STATUSES, true);
     }
 }

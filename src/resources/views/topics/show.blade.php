@@ -22,6 +22,7 @@
             $statusLabel = 'Completed - archived';
         }
         $isResearchOffice = Auth::user()->isUsingWorkspace(\App\Models\User::WORKSPACE_RESEARCH_OFFICE);
+        $canViewLrecProposal = Auth::user()->can('viewLrecProposal', $topic);
         $canDecide = Auth::user()->isUsingWorkspace('research_head') && in_array($topic->status, ['pending', 'resubmitted', 'expert_review', 'for_final_decision', \App\Models\TopicProposal::STATUS_GAD_REVIEW, 'lrec_review'], true);
         $isResearchHead = Auth::user()->isUsingWorkspace('research_head');
         $isAssessmentStage = $isResearchHead && $topic->status === \App\Models\TopicProposal::STATUS_GAD_REVIEW;
@@ -125,7 +126,7 @@
         data-live-snapshot="{{ json_encode($liveSnapshot) }}"
         x-data="{
             activeTopicTab: @js($initialTopicTab) || (
-                window.location.hash === '#project-files' ? 'files' :
+                ['#project-files', '#final-deliverables'].includes(window.location.hash) ? 'files' :
                 ['#proposal-review', '#submit-revision', '#review-and-submit', '#initial-review-workflow'].includes(window.location.hash) || window.location.hash.startsWith('#file-review-card-')
                     ? 'review'
                     : window.location.hash === '#notice-to-proceed'
@@ -136,7 +137,7 @@
                         ? 'details'
                         : window.location.hash === '#version-history'
                         ? 'history'
-                        : @js($canViewMonitoring ? 'monitoring' : ($isResearchOffice || $canDecide || ($isResearchHead && $topic->status === 'revision_requested') ? 'review' : 'details'))
+                        : @js($canViewMonitoring ? 'monitoring' : ($canViewLrecProposal || $canDecide || ($isResearchHead && $topic->status === 'revision_requested') ? 'review' : 'details'))
             ),
             decisionHistoryOpen: false,
             setTopicTab(tab, hash) {
@@ -144,7 +145,7 @@
                 window.location.hash = hash;
             },
             syncTopicTab() {
-                if (window.location.hash === '#project-files') {
+                if (['#project-files', '#final-deliverables'].includes(window.location.hash)) {
                     this.activeTopicTab = 'files';
                 } else if (['#proposal-review', '#submit-revision', '#review-and-submit', '#initial-review-workflow'].includes(window.location.hash) || window.location.hash.startsWith('#file-review-card-')) {
                     this.activeTopicTab = 'review';
@@ -291,7 +292,7 @@
                 </button>
                 <button id="proposal-review-tab-button" type="button" role="tab" aria-controls="proposal-review-tab" :aria-selected="activeTopicTab === 'review'" @click="setTopicTab('review', '{{ $reviewTabHash }}')" :class="activeTopicTab === 'review' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3.75h10.5A2.25 2.25 0 0 1 19.5 6v14.25H4.5V6a2.25 2.25 0 0 1 2.25-2.25Z" /><path stroke-linecap="round" d="M8.25 9.5h7.5M8.25 13h5.25" /></svg>
-                    {{ $isResearchHead ? (($canReturnToRevision || $topic->status === 'approved') ? 'Review history' : 'Review & decision') : ($isResearchOffice ? 'LREC comments' : 'Review status') }}
+                    {{ $isResearchHead ? (($canReturnToRevision || $topic->status === 'approved') ? 'Review history' : 'Review & decision') : ($canViewLrecProposal ? 'LREC comments' : 'Review status') }}
                 </button>
                 @if ($canViewNoticeToProceed)
                     <button id="notice-to-proceed-tab-button" type="button" role="tab" aria-controls="notice-to-proceed-tab" :aria-selected="activeTopicTab === 'notice'" @click="setTopicTab('notice', 'notice-to-proceed')" :class="activeTopicTab === 'notice' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition">
@@ -502,7 +503,7 @@
                     @error('revision_file_ids')<p class="mt-4 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
                 </section>
             @endif
-            @if ($isResearchOffice)
+            @if ($canViewLrecProposal)
                 <section data-lrec-office-feedback class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
@@ -513,7 +514,7 @@
                     </div>
                     @if ($topic->status === \App\Models\TopicProposal::STATUS_LREC_REVIEW)
                         <p class="mt-3 max-w-3xl text-sm leading-6 text-gray-600 dark:text-slate-300">Record each LREC comment below. Sending feedback opens a faculty revision round and places these comments in the Comment Response paper. Only the Research Head can clear, reject, or sign the proposal.</p>
-                        <form method="POST" action="{{ route('research_coordinator.topics.lrec-feedback.store', $topic) }}" x-data="{ decision: 'revision_requested' }" class="mt-5 space-y-5">
+                        <form method="POST" action="{{ route('research_secretary.topics.lrec-feedback.store', $topic) }}" x-data="{ decision: 'revision_requested' }" class="mt-5 space-y-5">
                             @csrf
                             @php
                                 $lrecRevisionPapers = $submittedFiles->whereNotIn('document_type', [
@@ -542,7 +543,7 @@
                         </form>
                     @elseif ($topic->status === \App\Models\TopicProposal::STATUS_LREC_QUEUED)
                         <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-slate-300">This proposal is awaiting its LREC presentation. After the presentation, open the review stage to record committee comments.</p>
-                        <form method="POST" action="{{ route('research_coordinator.topics.lrec-review.start', $topic) }}" class="mt-4">
+                        <form method="POST" action="{{ route('research_secretary.topics.lrec-review.start', $topic) }}" class="mt-4">
                             @csrf
                             <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800">Presentation complete — record comments</button>
                         </form>
@@ -553,7 +554,7 @@
                     @endif
                 </section>
             @endif
-            @if (! $isResearchHead && ! $isResearchOffice && ! $isFacultyRevision)
+            @if (! $isResearchHead && ! $canViewLrecProposal && ! $isFacultyRevision)
                 <div class="rounded-2xl border border-red-200 bg-red-50 p-5 sm:p-6">
                     <h3 class="text-lg font-black text-gray-900">What happens next</h3>
                     <p class="mt-2 max-w-4xl text-sm leading-6 text-gray-700">

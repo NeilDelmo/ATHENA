@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\LineItemBudgetData;
 use App\Support\ProposalDraftReadiness;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class SampleProposalDraftsSeeder extends Seeder
@@ -375,6 +376,20 @@ class SampleProposalDraftsSeeder extends Seeder
                 'source_data' => $sources[$documentType],
                 'completed_at' => now(),
                 'lock_version' => 0,
+            ]);
+        }
+
+        $sample = (string) config('proposal_samples.gad-checklist.path');
+        if (Storage::disk('local')->exists($sample)) {
+            $path = $draft->storageDirectory().'/gad-checklist/sample-box-7a.pdf';
+            Storage::disk('local')->copy($sample, $path);
+            $draft->documents()->create([
+                'document_type' => 'gad_checklist',
+                'position' => 0,
+                'file_path' => $path,
+                'original_filename' => 'sample-box-7a.pdf',
+                'mime_type' => 'application/pdf',
+                'completed_at' => now(),
             ]);
         }
 

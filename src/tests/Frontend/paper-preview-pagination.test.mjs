@@ -201,6 +201,19 @@ test('real proposal and report layouts paginate with their paper size and retain
                 });
                 assert.equal(overlap, false, 'Signatures must not overlap the report table');
             }
+            if (paper === 'coordinator-report') {
+                for (const [section, prefix] of [['presentation', 'Presentation'], ['seminar', 'Seminar'], ['research', 'Research project']]) {
+                    const selector = '.report-' + section + ' tbody td:first-child';
+                    const renderedPages = page.locator('[data-paper-rendered]').filter({ has: page.locator(selector) });
+                    assert.ok(await renderedPages.count() > 1, section + ' should span multiple pages');
+                    const rows = (await renderedPages.locator(selector).allTextContents()).map(text => text.trim().replace(/\s+/g, ' ')).filter(Boolean);
+                    assert.deepEqual(rows, Array.from({ length: 50 }, (_, index) => {
+                        const number = index + 1;
+                        return number + '. ' + prefix + ' ' + number;
+                    }), section + ' must keep its numbering across pages');
+                }
+                assert.equal((await page.locator('[data-paper-rendered] .report-publication tbody td:first-child').innerText()).trim(), 'University Research Journal');
+            }
             if (paper === 'gad-checklist') assert.equal(count, 7, 'The seven original checklist pages stay intact');
             if (paper === 'initial-screening') {
                 assert.equal(count, 1);

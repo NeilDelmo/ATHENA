@@ -156,6 +156,22 @@
                     <div>
                         <p x-show="documentsLoading" role="status" class="py-20 text-center text-base text-slate-500 dark:text-slate-400">Loading project documents…</p>
                         <div x-show="documentsError" role="alert" class="rounded-lg bg-red-50 p-5 text-base text-red-800 dark:bg-red-950/30 dark:text-red-300"><p x-text="documentsError"></p><button type="button" class="workspace-secondary mt-3" @click="retryDocuments()">Try again</button></div>
+                        <template x-if="finalDeliverables.length && !query">
+                            <section class="mb-6 rounded-xl border border-slate-200 p-4 dark:border-slate-700" aria-label="Final deliverables">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <h3 class="font-semibold text-slate-950 dark:text-white">Final deliverables</h3>
+                                    <a class="workspace-secondary" :href="activeProject.url.split('#')[0] + '#final-deliverables'">Open deliverables folder</a>
+                                </div>
+                                <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+                                    <template x-for="deliverable in finalDeliverables" :key="deliverable.type">
+                                        <div>
+                                            <dt class="font-medium" x-text="deliverable.label"></dt>
+                                            <dd class="text-slate-600 dark:text-slate-300" x-text="deliverable.status + (deliverable.similarity_percentage != null ? ' · ' + deliverable.similarity_percentage + '% similarity' : '')"></dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </section>
+                        </template>
                         <template x-for="group in documentGroups" :key="group.key">
                             <section class="mb-7 last:mb-0">
                                 <h3 class="mb-3 border-b border-slate-100 pb-2 text-base font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200" x-text="group.label"></h3>
@@ -170,7 +186,7 @@
                                 </div>
                             </section>
                         </template>
-                        <div x-show="!documentsLoading && !documentsError && !documentGroups.length" class="flex min-h-[260px] flex-col items-center justify-center gap-3 text-center"><svg class="h-16 w-14 opacity-60" aria-hidden="true"><use href="#workspace-file-art" /></svg><p class="text-lg font-semibold text-slate-700 dark:text-slate-200" x-text="query ? 'No matching documents' : 'No documents available'"></p><p class="text-base text-slate-500 dark:text-slate-400">Available project papers and reports appear here.</p></div>
+                        <div x-show="!documentsLoading && !documentsError && !documentGroups.length && (query || !finalDeliverables.length)" class="flex min-h-[260px] flex-col items-center justify-center gap-3 text-center"><svg class="h-16 w-14 opacity-60" aria-hidden="true"><use href="#workspace-file-art" /></svg><p class="text-lg font-semibold text-slate-700 dark:text-slate-200" x-text="query ? 'No matching documents' : 'No documents available'"></p><p class="text-base text-slate-500 dark:text-slate-400">Available project papers and reports appear here.</p></div>
                     </div>
                 </template>
             </div>

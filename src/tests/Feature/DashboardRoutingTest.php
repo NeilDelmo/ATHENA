@@ -50,7 +50,7 @@ test('role dashboards share the research head layout and render their own primar
     'faculty' => ['faculty', 'faculty.dashboard', 'New proposal', 'faculty.proposal-drafts.create'],
     'faculty researcher' => ['faculty_researcher', 'faculty.dashboard', 'Projects', 'research.index'],
     'research head' => ['research_head', 'research_head.dashboard', 'Research targets', '#research-targets'],
-    'research coordinator' => ['research_coordinator', 'research_coordinator.dashboard', 'Open LREC queue', 'research_coordinator.proposals.index'],
+    'research coordinator' => ['research_coordinator', 'research_coordinator.dashboard', 'Open quarterly reporting', 'research_coordinator.reports.index'],
     'research secretary' => ['research_office_secretary', 'research_secretary.dashboard', 'Review reports', 'research_secretary.reports.index'],
     'VCRDES' => ['vcrdes', 'vcrdes.dashboard', 'View research projects', '#projects'],
 ]);

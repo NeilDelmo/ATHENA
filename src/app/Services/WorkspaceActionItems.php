@@ -61,23 +61,21 @@ class WorkspaceActionItems
             }
         }
 
-        if (in_array($workspace, [User::WORKSPACE_RESEARCH_OFFICE, User::WORKSPACE_RESEARCH_SECRETARY], true)) {
-            $topics = TopicProposal::query()->where(function (Builder $query) use ($user, $workspace): void {
+        if ($workspace === User::WORKSPACE_RESEARCH_SECRETARY) {
+            $topics = TopicProposal::query()->where(function (Builder $query) use ($user): void {
                 $query->accessibleForDocumentRelease($user)->awaitingDocumentRelease();
-                if ($workspace === User::WORKSPACE_RESEARCH_OFFICE && filled($user->college)) {
-                    $query->orWhere(fn (Builder $lrec): Builder => $lrec->forCollege($user->college)
-                        ->where('review_stage', 'lrec')->whereIn('status', [TopicProposal::STATUS_LREC_QUEUED, TopicProposal::STATUS_LREC_REVIEW]));
-                }
+                $query->orWhere(fn (Builder $lrec): Builder => $lrec->forLrecCollege($user->college)
+                    ->whereIn('status', [TopicProposal::STATUS_LREC_QUEUED, TopicProposal::STATUS_LREC_REVIEW]));
             })->withProjectCollege()->with('user')->oldest('status_started_at')->get();
             foreach ($topics as $topic) {
-                $label = match (true) {
-                    Gate::forUser($user)->allows('startLrecReview', $topic) => 'Start the queued LREC review',
-                    Gate::forUser($user)->allows('recordLrecFeedback', $topic) => 'Record LREC feedback or outcome',
-                    Gate::forUser($user)->allows('manageNoticeToProceed', $topic) => 'Prepare the Notice to Proceed and signed papers',
-                    default => null,
+                [$label, $anchor] = match (true) {
+                    Gate::forUser($user)->allows('startLrecReview', $topic) => ['Start the queued LREC review', '#proposal-review'],
+                    Gate::forUser($user)->allows('recordLrecFeedback', $topic) => ['Record LREC feedback', '#proposal-review'],
+                    Gate::forUser($user)->allows('manageNoticeToProceed', $topic) => ['Prepare the Notice to Proceed and signed papers', '#notice-to-proceed'],
+                    default => [null, null],
                 };
                 if ($label !== null) {
-                    $items[] = $this->item('proposal:'.$topic->id, $label, $topic->title, route('topics.show', $topic).($workspace === User::WORKSPACE_RESEARCH_SECRETARY ? '#notice-to-proceed' : '#proposal-review'));
+                    $items[] = $this->item('proposal:'.$topic->id, $label, $topic->title, route('topics.show', $topic).$anchor);
                 }
             }
         }

@@ -165,7 +165,17 @@
                 <h3 class="text-base font-black text-gray-900">Research alignment</h3>
                 <div class="mt-5">
                     <label for="research-agenda" class="block text-xs font-black uppercase tracking-wider text-gray-600">{{ $sectionHeadings['research-agenda'] }} <x-required-mark /></label>
-                    <input id="research-agenda" name="research_agenda" type="text" required maxlength="500" x-model="researchAgenda" placeholder="Type the applicable BatStateU research agenda" class="mt-2 block w-full rounded-xl border-gray-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600">
+                    @php($researchAgendas = config('detailed_proposal.research_agendas'))
+                    @php($savedAgenda = $sourceData['research_agenda'] ?? '')
+                    <select id="research-agenda" name="research_agenda" required x-model="researchAgenda" class="mt-2 block w-full rounded-xl border-gray-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600">
+                        <option value="" disabled @selected($savedAgenda === '')>Select a research agenda</option>
+                        @if ($savedAgenda !== '' && ! in_array($savedAgenda, $researchAgendas, true))
+                            <option value="{{ $savedAgenda }}" selected>{{ $savedAgenda }} (previously saved)</option>
+                        @endif
+                        @foreach ($researchAgendas as $agenda)
+                            <option value="{{ $agenda }}" @selected($savedAgenda === $agenda)>{{ $agenda }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <fieldset data-revision-section="section-sdgs" data-detailed-proposal-validation-group="sdgs" tabindex="-1" class="mt-6">
                     <legend class="text-xs font-black uppercase tracking-wider text-gray-600">{{ $sectionHeadings['sdgs'] }} <x-required-mark /> <span class="font-normal normal-case text-gray-500">(Check all applicable SDG)</span></legend>

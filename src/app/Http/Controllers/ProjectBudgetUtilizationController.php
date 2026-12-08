@@ -85,7 +85,13 @@ class ProjectBudgetUtilizationController extends Controller
             })->values();
         }
 
-        return view($view, compact('projects', 'signingProjects', 'reportReviewTasks', 'budgetMonitoring', 'projectCount'));
+        $lrecProposals = $request->routeIs('research_secretary.dashboard')
+            ? TopicProposal::query()->forLrecCollege($request->user()->college)
+                ->with(['user:id,name,college', 'latestVersion'])
+                ->orderByRaw('COALESCE(status_started_at, created_at)')->orderBy('id')->paginate(4, ['*'], 'lrec_page')
+            : null;
+
+        return view($view, compact('projects', 'signingProjects', 'reportReviewTasks', 'budgetMonitoring', 'projectCount', 'lrecProposals'));
     }
 
     public function budgets(Request $request, ProjectMonitoringHealth $monitoringHealth): View

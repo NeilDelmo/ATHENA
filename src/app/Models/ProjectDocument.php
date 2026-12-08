@@ -25,6 +25,21 @@ class ProjectDocument extends Model
 
     public const CATEGORY_ACCOMPLISHMENT_EVIDENCE = 'accomplishment_evidence';
 
+    public const CATEGORY_FINAL_DELIVERABLES = 'final_deliverables';
+
+    public const DELIVERABLE_TURNITIN = 'turnitin';
+
+    public const FINAL_DELIVERABLE_TYPES = [
+        self::DELIVERABLE_TURNITIN => 'Turnitin Similarity Report',
+        'manuscript' => 'Publishable manuscript',
+    ];
+
+    public const REVIEW_PENDING = 'pending';
+
+    public const REVIEW_ACCEPTED = 'accepted';
+
+    public const REVIEW_CORRECTIONS = 'corrections_requested';
+
     public const CATEGORY_OTHER = 'other';
 
     /** @use HasFactory<ProjectDocumentFactory> */
@@ -41,12 +56,20 @@ class ProjectDocument extends Model
         'mime_type',
         'file_size',
         'checksum',
+        'deliverable_type',
+        'similarity_percentage',
+        'review_status',
+        'review_remarks',
+        'reviewed_by',
+        'reviewed_at',
     ];
 
     protected function casts(): array
     {
         return [
             'file_size' => 'integer',
+            'similarity_percentage' => 'decimal:2',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -62,6 +85,7 @@ class ProjectDocument extends Model
             self::CATEGORY_MONITORING_REPORTS => 'Monitoring reports',
             self::CATEGORY_SUPPORTING_FILES => 'Supporting files',
             self::CATEGORY_ACCOMPLISHMENT_EVIDENCE => 'Quarterly accomplishment evidence',
+            self::CATEGORY_FINAL_DELIVERABLES => 'Final deliverables',
             self::CATEGORY_OTHER => 'Other files',
         ];
     }

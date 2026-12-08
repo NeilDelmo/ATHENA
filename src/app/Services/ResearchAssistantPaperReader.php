@@ -188,7 +188,11 @@ class ResearchAssistantPaperReader
                 $data = [...$data, ...Arr::only($budget, ['mooe_total', 'co_total', 'level_of_call'])];
             }
         } elseif ($type === ProposalVersionFile::TYPE_GAD_CHECKLIST) {
-            $data = ['project_title' => $draft->project_title, 'project_leader' => $draft->project_leader, 'assessment_status' => 'Generated blank GAD checklist. Evaluator answers, scores, and signatures are not supplied by this form.'];
+            $checklist = $documents->firstWhere('document_type', ProposalVersionFile::TYPE_GAD_CHECKLIST);
+            $uploaded = $checklist?->hasStagedFile() && ! isset($checklist->source_data['project_leader']);
+            $data = ['project_title' => $draft->project_title, 'project_leader' => $draft->project_leader, 'assessment_status' => $uploaded
+                ? 'The Project Leader uploaded the GAD Checklist for verification. Results must come from the attached PDF.'
+                : 'Generated blank GAD checklist template. Answers, scores, and signatures are not supplied by this form.'];
         } elseif ($type === ProposalVersionFile::TYPE_INITIAL_SCREENING_FORM) {
             $data = ['project_title' => $draft->project_title, 'project_leader' => $draft->project_leader,
                 'order_of_submission' => $this->submissionOrder->forDraft($draft),

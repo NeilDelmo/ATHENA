@@ -17,7 +17,6 @@ use App\Services\CurriculumVitaeDocumentService;
 use App\Services\DetailedProposalDocumentService;
 use App\Services\ExpenseBreakdownDocumentService;
 use App\Services\FacultyProjectCapacityService;
-use App\Services\GADChecklistDocumentService;
 use App\Services\InitialScreeningFormDocumentService;
 use App\Services\LineItemBudgetDocumentService;
 use App\Services\ProposalPackageService;
@@ -29,7 +28,6 @@ use App\Support\DetailedProposalData;
 use App\Support\DetailedProposalRules;
 use App\Support\ExpenseBreakdownData;
 use App\Support\ExpenseBreakdownRules;
-use App\Support\GADChecklistData;
 use App\Support\InitialScreeningSubmissionOrder;
 use App\Support\LineItemBudgetData;
 use App\Support\LineItemBudgetRules;
@@ -59,7 +57,6 @@ class SubmitProposalDraft
         private readonly ExpenseBreakdownDocumentService $expenseBreakdownDocumentService,
         private readonly FacultyProjectCapacityService $facultyProjectCapacityService,
         private readonly CurriculumVitaeDocumentService $curriculumVitaeDocumentService,
-        private readonly GADChecklistDocumentService $gadChecklistDocumentService,
         private readonly InitialScreeningFormDocumentService $initialScreeningFormDocumentService,
         private readonly InitialScreeningSubmissionOrder $initialScreeningSubmissionOrder,
         private readonly ArchiveProposalDraftDocumentHistory $archiveDocumentHistory,
@@ -123,7 +120,6 @@ class SubmitProposalDraft
                     'line-item-budget' => $this->generateLineItemBudget($draft, $document),
                     'expense-breakdown' => $this->generateExpenseBreakdown($draft, $document),
                     'curriculum-vitae' => $this->generateCurriculumVitae($draft, $document),
-                    'gad-checklist' => $this->generateGADChecklist($draft),
                     'initial-screening-form' => $this->generateInitialScreeningForm($draft),
                     default => throw ValidationException::withMessages([
                         'papers.'.$paper['slug'] => $paper['label'].' does not have a document generator.',
@@ -628,20 +624,6 @@ class SubmitProposalDraft
         $curriculumVitae = CurriculumVitaeData::fromValidated($validated);
 
         return ['contents' => $this->curriculumVitaeDocumentService->generate($curriculumVitae), 'source_data' => $validated];
-    }
-
-    /** @return array<string, mixed> */
-    private function generateGADChecklist(
-        ProposalDraft $draft,
-    ): array {
-        $sourceData = [
-            'project_title' => $draft->project_title,
-            'project_leader' => $draft->project_leader,
-        ];
-        $sourceData = [...$sourceData, ...$draft->signatoryFields('gad_checklist')];
-        $checklist = GADChecklistData::fromValidated($sourceData);
-
-        return ['contents' => $this->gadChecklistDocumentService->generate($checklist), 'source_data' => $sourceData];
     }
 
     /** @return array<string, mixed> */

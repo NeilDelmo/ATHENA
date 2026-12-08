@@ -51,11 +51,11 @@ test('research coordinators still see their dashboard when their college has no 
         ->assertSee('College members')
         ->assertSee('Quarterly Reports')
         ->assertSee('data-dashboard-layout="office-overview"', false)
-        ->assertSee('Ready for comments')
+        ->assertDontSee('Ready for comments')
         ->assertDontSee('Prepare Notice to Proceed')
-        ->assertSee('LREC proposals')
+        ->assertDontSee('LREC proposals')
         ->assertSee('Dashboard')
-        ->assertSee(route('research_coordinator.proposals.index'), false)
+        ->assertDontSee('Open LREC queue')
         ->assertSee(route('research_coordinator.targets.index'), false)
         ->assertDontSee('No faculty members found yet');
 });

@@ -60,7 +60,7 @@ class ProposalDraftReviewPackage extends Component
         }
 
         $this->proposalDraft->refresh();
-        $this->statusMessage = 'Seven PDFs prepared. Review the five proposal papers; the two assessment forms are included automatically.';
+        $this->statusMessage = 'Seven PDFs are ready. Review the full proposal package before turning it in.';
     }
 
     public function turnIn(SubmitProposalDraft $submitProposalDraft): void

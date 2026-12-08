@@ -7,7 +7,7 @@ export function projectDocumentDrawer(config = {}) {
         ...display,
         inline: Boolean(config.inline),
         open: Boolean(config.inline),
-        activeCategory: 'all',
+        activeCategory: config.finalDeliverables && window.location.hash === '#final-deliverables' ? 'final_deliverables' : 'all',
         selectedItem: null,
         menuLabel: 'File actions',
         get menuActions() {

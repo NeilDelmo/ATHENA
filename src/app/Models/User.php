@@ -125,12 +125,12 @@ class User extends Authenticatable
             ],
             self::WORKSPACE_RESEARCH_OFFICE => [
                 'label' => 'Research Coordinator',
-                'description' => 'Record LREC feedback and prepare Notices to Proceed for your college.',
+                'description' => 'Prepare college quarterly reports and track research targets.',
                 'route' => 'research_coordinator.dashboard',
             ],
             self::WORKSPACE_RESEARCH_SECRETARY => [
                 'label' => 'Research Office Secretary',
-                'description' => 'Review implementation reports, prepare Notices to Proceed, and release signed documents.',
+                'description' => 'Record LREC feedback, review project reports, and release signed documents.',
                 'route' => 'research_secretary.dashboard',
             ],
             self::WORKSPACE_FACULTY_RESEARCHER => [

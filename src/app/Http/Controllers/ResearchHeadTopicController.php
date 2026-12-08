@@ -392,17 +392,17 @@ class ResearchHeadTopicController extends Controller
         }
 
         if ($validated['status'] === TopicProposal::STATUS_LREC_QUEUED) {
-            $coordinators = User::assignedToRole('research_coordinator')
+            $secretaries = User::assignedToRole(User::ROLE_RESEARCH_OFFICE_SECRETARY)
                 ->whereIn('college', TopicProposal::collegeAliases($topic->projectCollege()))->get();
             $notice = new ProposalActivityNotification(
                 title: 'Proposal queued for LREC presentation',
                 message: 'The Research Head cleared “'.$topic->title.'” for LREC. Open the proposal to start the committee review.',
                 url: route('topics.show', $topic).'#proposal-review',
                 topicId: $topic->id,
-                workspace: User::WORKSPACE_RESEARCH_OFFICE,
+                workspace: User::WORKSPACE_RESEARCH_SECRETARY,
             );
-            foreach ($coordinators as $coordinator) {
-                rescue(fn () => $coordinator->notify($notice));
+            foreach ($secretaries as $secretary) {
+                rescue(fn () => $secretary->notify($notice));
             }
         }
 

@@ -5,6 +5,12 @@ return [
     'proponent_agency' => '',
     'default_campus' => 'BatStateU The NEU ARASOF-Nasugbu Campus',
     'maximum_narrative_length' => 100000,
+    'research_agendas' => [
+        'Integrated Basic and Applied Research',
+        'Health and Disaster Risk Reduction and Climate Change Adaptation',
+        'Agriculture, Aquatic and Natural Resources',
+        'Industry, Energy and Emerging Technology',
+    ],
     'section_headings' => [
         'project-information' => 'I. Research Project Title:',
         'research-agenda' => 'II. BatStateU Research Agenda:',

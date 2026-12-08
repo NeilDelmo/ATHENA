@@ -3,10 +3,20 @@
 @php
     $categories = $library['categories'];
     $documents = $library['documents'];
+    $finalDeliverables = $library['final_deliverables'] ?? null;
+    $finalCategory = \App\Models\ProjectDocument::CATEGORY_FINAL_DELIVERABLES;
+    if ($finalDeliverables !== null) {
+        $categories = $categories->reject(fn (array $category): bool => $category['key'] === $finalCategory)->prepend([
+            'key' => $finalCategory,
+            'label' => 'Final deliverables',
+            'description' => 'Signed Terminal Report, Turnitin Similarity Report, and publishable manuscript.',
+            'count' => collect($finalDeliverables)->whereNotNull('document')->count(),
+        ]);
+    }
 @endphp
 
 <div
-    x-data="projectDocumentDrawer({ topicId: @js($topic->id), documents: @js($documents->map(fn (array $document) => \Illuminate\Support\Arr::only($document, ['key', 'filename', 'view_url', 'download_url']))->values()), inline: @js($inline), displayStorageKey: @js('athena-report-library:'.auth()->id()) })"
+    x-data="projectDocumentDrawer({ topicId: @js($topic->id), documents: @js($documents->map(fn (array $document) => \Illuminate\Support\Arr::only($document, ['key', 'filename', 'view_url', 'download_url']))->values()), inline: @js($inline), finalDeliverables: @js($finalDeliverables !== null), displayStorageKey: @js('athena-report-library:'.auth()->id()) })"
     data-workspace-sizing data-size="medium" :data-size="size"
     @open-project-documents.window="openDrawer($event.detail?.category || 'all')"
     @keydown.escape.window="if (open && !document.querySelector('[data-project-document-preview-content]')) closeDrawer()"
@@ -89,7 +99,7 @@
             </header>
 
             <div @class(['px-4 py-5 sm:px-6', 'min-h-0 flex-1 overflow-y-auto overscroll-contain' => ! $inline])>
-                @if ($documents->isEmpty())
+                @if ($categories->isEmpty())
                     <div x-ref="browserHeading" data-library-view-surface tabindex="0" aria-label="Project folders and files" @wheel="resizeWithWheel($event)" @contextmenu="openViewMenu($event)" class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-900">
                         <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300" aria-hidden="true">
                             <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75A2.25 2.25 0 0 1 6 4.5h3.19c.597 0 1.17.237 1.591.659l1.06 1.06c.422.422.994.659 1.591.659H18A2.25 2.25 0 0 1 20.25 9.13v7.62A2.25 2.25 0 0 1 18 19H6a2.25 2.25 0 0 1-2.25-2.25v-10Z" /></svg>
@@ -122,7 +132,12 @@
                                 </button>
                             @endforeach
                         </div>
-                        @foreach ($categories as $category)
+                        @if ($finalDeliverables !== null)
+                            <div x-show="activeCategory === 'final_deliverables'">
+                                <x-final-project-deliverables :topic="$topic" :rows="$finalDeliverables" />
+                            </div>
+                        @endif
+                        @foreach ($categories->reject(fn (array $category): bool => $finalDeliverables !== null && $category['key'] === $finalCategory) as $category)
                             <section x-show="activeCategory === '{{ $category['key'] }}'" aria-labelledby="project-file-category-{{ $category['key'] }}">
                                 <h3 id="project-file-category-{{ $category['key'] }}" class="text-lg font-semibold text-slate-950 dark:text-white">{{ $category['label'] }}</h3>
                                 <p class="mb-4 mt-1 text-base text-slate-500 dark:text-slate-400">{{ $category['description'] }}</p>

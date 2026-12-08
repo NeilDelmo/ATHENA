@@ -304,6 +304,10 @@ Route::middleware(['auth', 'workspace:research_office|research_secretary'])->gro
     Route::post('/topics/{topic}/notice-to-proceed/signed', [NoticeToProceedController::class, 'uploadSigned'])->name('topics.notice-to-proceed.upload-signed');
 });
 Route::scopeBindings()->middleware('auth')->group(function () {
+    Route::post('/topics/{topic}/final-deliverables', [ProjectDocumentController::class, 'storeFinalDeliverable'])
+        ->name('topics.final-deliverables.store');
+    Route::patch('/topics/{topic}/final-deliverables/{projectDocument}', [ProjectDocumentController::class, 'reviewFinalDeliverable'])
+        ->name('topics.final-deliverables.review');
     Route::get('/topics/{topic}/documents/{projectDocument}/view', [ProjectDocumentController::class, 'view'])
         ->name('topics.documents.view');
     Route::get('/topics/{topic}/documents/{projectDocument}/download', [ProjectDocumentController::class, 'download'])
@@ -417,6 +421,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'workspace:research_secretary'])->prefix('research-secretary')->name('research_secretary.')->group(function () {
+    Route::get('/proposals', [ResearchOfficeLrecFeedbackController::class, 'index'])->name('proposals.index');
+    Route::post('/topics/{topic}/lrec-review', [ResearchOfficeLrecFeedbackController::class, 'start'])->name('topics.lrec-review.start');
+    Route::post('/topics/{topic}/lrec-feedback', [ResearchOfficeLrecFeedbackController::class, 'store'])->name('topics.lrec-feedback.store');
     Route::patch('/monitoring-reports/{report}/review', [ProjectMonitoringController::class, 'secretaryReview'])->name('monitoring-reports.review');
     Route::patch('/narrative-reports/{report}/review', [ProjectNarrativeReportController::class, 'secretaryReview'])->name('narrative-reports.review');
     Route::get('/topics/{topic}/comment-response-form/pdf', [TopicCommentResponseFormController::class, 'downloadPdf'])->name('topics.comment-response-form.pdf');
@@ -617,7 +624,6 @@ Route::middleware(['auth', 'workspace:research_head'])->group(function () {
 
 Route::middleware(['auth', 'workspace:research_office'])->prefix('research-coordinator')->name('research_coordinator.')->group(function () {
     Route::get('/dashboard', [ResearchCoordinatorController::class, 'index'])->name('dashboard');
-    Route::get('/proposals', [ResearchCoordinatorController::class, 'proposals'])->name('proposals.index');
     Route::get('/notices', fn () => to_route('research_coordinator.dashboard'))->name('notices.index');
     Route::view('/targets', 'research_coordinator.targets')->name('targets.index');
     Route::get('/faculty-members', [ResearchCoordinatorController::class, 'members'])->name('members.index');
@@ -628,8 +634,6 @@ Route::middleware(['auth', 'workspace:research_office'])->prefix('research-coord
     Route::post('/reports/preview', [ResearchCoordinatorReportController::class, 'preview'])->name('reports.preview');
     Route::get('/reports/download', [ResearchCoordinatorReportController::class, 'download'])->name('reports.download');
     Route::get('/reports/{report}/evidence/{index}', [ResearchCoordinatorReportController::class, 'evidence'])->whereNumber('index')->name('reports.evidence');
-    Route::post('/topics/{topic}/lrec-review', [ResearchOfficeLrecFeedbackController::class, 'start'])->name('topics.lrec-review.start');
-    Route::post('/topics/{topic}/lrec-feedback', [ResearchOfficeLrecFeedbackController::class, 'store'])->name('topics.lrec-feedback.store');
     Route::get('/topics/{topic}/comment-response-form/pdf', [TopicCommentResponseFormController::class, 'downloadPdf'])->name('topics.comment-response-form.pdf');
 });
 

@@ -8,8 +8,8 @@ const pages = {
     research_head: ['research-head/dashboard', 'research-head/proposal-submissions', 'research-head/projects',
         'research-head/report-reviews', 'research-head/budgets', 'research-head/quarterly-accomplishment-reports',
         'research-head/completed-projects', 'research-outcomes'],
-    research_office: ['research-coordinator/dashboard', 'research-coordinator/proposals', 'research-coordinator/reports', 'research-outcomes'],
-    research_secretary: ['research-secretary/dashboard', 'research-secretary/reports', 'research-secretary/budgets'],
+    research_office: ['research-coordinator/dashboard', 'research-coordinator/reports', 'research-outcomes'],
+    research_secretary: ['research-secretary/dashboard', 'research-secretary/proposals', 'research-secretary/reports', 'research-secretary/budgets'],
     vcrdes: ['vcrdes/dashboard'],
 };
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];

@@ -248,6 +248,16 @@ foreach (['main' => 'Coastal Habitat Restoration', 'rejection' => 'Rejection Sce
     foreach ($sources as $documentType => $sourceData) {
         $draft->documents()->create(['document_type' => $documentType, 'position' => 0, 'source_data' => $sourceData, 'completed_at' => now()]);
     }
+    $path = $draft->storageDirectory().'/gad-checklist/test-box-7a.pdf';
+    \Illuminate\Support\Facades\Storage::disk('local')->put($path, lifecyclePdf([
+        'Synthetic Box 7a Generic Checklist', 'Project Title: '.$draft->project_title,
+        'Prepared by: '.$users['faculty']->name, 'Capstone test data only.',
+    ]));
+    $draft->documents()->create([
+        'document_type' => ProposalVersionFile::TYPE_GAD_CHECKLIST, 'position' => 0,
+        'file_path' => $path, 'original_filename' => 'test-box-7a.pdf', 'mime_type' => 'application/pdf',
+        'completed_at' => now(),
+    ]);
     $drafts[$key] = ['id' => $draft->id, 'title' => $draft->project_title, 'callId' => $call->id];
 }
 

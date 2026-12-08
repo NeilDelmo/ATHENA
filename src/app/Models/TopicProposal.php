@@ -22,6 +22,16 @@ class TopicProposal extends Model
 
     public const STATUS_READY_FOR_SIGNATURE = 'ready_for_signature';
 
+    public const LREC_COLLEGE_STATUSES = [
+        self::STATUS_LREC_QUEUED,
+        self::STATUS_LREC_REVIEW,
+        'revision_requested',
+        'resubmitted',
+        'pending',
+        'expert_review',
+        'for_final_decision',
+    ];
+
     public const AWAITING_APPROVAL_STATUSES = [
         'pending',
         'expert_review',
@@ -421,6 +431,13 @@ class TopicProposal extends Model
             ->whereRaw($college.' IS NOT NULL')
             ->orderByDesc($versions->qualifyColumn('version_number'))->orderByDesc($versions->qualifyColumn('id'))
             ->orderBy($files->qualifyColumn('position'))->orderBy($files->qualifyColumn('id'))->limit(1);
+    }
+
+    public function scopeForLrecCollege(Builder $query, ?string $college): Builder
+    {
+        return $query->forCollege($college)
+            ->where('review_stage', 'lrec')
+            ->whereIn('status', self::LREC_COLLEGE_STATUSES);
     }
 
     public function scopeAccessibleForDocumentRelease(Builder $query, User $user): Builder

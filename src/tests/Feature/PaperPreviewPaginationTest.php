@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CollegeQuarterlyReport;
 use App\Models\ProjectNarrativeReport;
 use App\Models\ProjectProgressReport;
 use App\Models\TopicProposal;
@@ -33,7 +34,18 @@ test('paper previews expose their sheets for shared pagination', function (strin
             'issuing_officer_name' => 'Officer', 'issuing_officer_title' => 'Vice Chancellor', 'issuing_officer_committee_role' => 'Member, LREC',
             'verifying_officer_name' => 'Reviewer', 'verifying_officer_title' => 'Vice President', 'verifying_officer_committee_role' => 'Chair, LREC',
         ])]],
-        'coordinator-report' => ['research_coordinator.report-print', ['embedded' => true, 'year' => 2026, 'quarter' => 1, 'report' => null, 'coordinator' => $person, 'period' => ['start' => now()->startOfYear(), 'end' => now()->startOfYear()->addMonths(2)], 'reportData' => ['presentations' => [], 'publications' => [], 'research' => []]]],
+        'coordinator-report' => ['research_coordinator.report-print', [
+            'embedded' => true, 'year' => 2026, 'quarter' => 1, 'coordinator' => $person,
+            'period' => ['start' => now()->startOfYear(), 'end' => now()->startOfYear()->addMonths(2)],
+            'report' => new CollegeQuarterlyReport(['seminars' => array_map(fn (int $row): array => [
+                'event' => "Seminar {$row}", 'date' => '2026-01-15', 'place' => 'Campus', 'personnel' => 'Faculty team',
+            ], range(1, 50))]),
+            'reportData' => [
+                'presentations' => array_map(fn (int $row): array => ["Presentation {$row}", 'Project results', 'January 15', 'Campus', 'Faculty team'], range(1, 50)),
+                'publications' => [['University Research Journal', 'Project results', 'January 15', 'Faculty team']],
+                'research' => array_map(fn (int $row): array => ["Research project {$row}", 'January to March', 'Faculty team', 'Ongoing'], range(1, 50)),
+            ],
+        ]],
         'detailed-proposal' => ['faculty.detailed-proposals.preview', ['detailedProposal' => DetailedProposalData::fromValidated([...$base, 'related_literature' => $paragraphs])]],
         'work-plan' => ['faculty.work-plans.preview', ['workPlan' => WorkPlanData::fromValidated([...$base, 'total_duration_months' => 36])]],
         'line-item-budget' => ['faculty.line-item-budgets.preview', ['lineItemBudget' => LineItemBudgetData::fromValidated($base)]],

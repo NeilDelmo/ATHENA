@@ -113,6 +113,7 @@ export function projectWorkspace(config = {}) {
         get activeProject() { return this.projects.find((project) => `project:${project.id}` === this.location) || null; },
         get projectDocuments() { return this.documentsByProject[this.activeProject?.id]?.documents || []; },
         get documentCategories() { return this.documentsByProject[this.activeProject?.id]?.categories || []; },
+        get finalDeliverables() { return this.documentsByProject[this.activeProject?.id]?.final_deliverables || []; },
         get documentGroups() {
             const query = this.query.trim().toLocaleLowerCase();
             const documents = this.projectDocuments.filter((document) => !query || [document.title, document.filename, document.note, document.source, document.uploaded_by]

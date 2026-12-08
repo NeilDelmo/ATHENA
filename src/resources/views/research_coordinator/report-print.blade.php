@@ -55,9 +55,7 @@
             .report-research th:nth-child(2) { width: 14.447%; }
             .report-research th:nth-child(3) { width: 40.6321%; }
             .report-research th:nth-child(4) { width: 15.5756%; }
-            .numbered-rows tbody { counter-reset: report-row; }
             .numbered-rows td:first-child { padding-left: 36pt; text-indent: -18pt; }
-            .numbered-rows td:first-child::before { counter-increment: report-row; content: counter(report-row) ". "; display: inline-block; width: 18pt; text-indent: 0; }
             thead { display: table-header-group; }
             tr, figure { break-inside: avoid; }
             .signatories { font-size: 12pt; line-height: 14.9pt; }
@@ -105,10 +103,10 @@
             <h1>ACCOMPLISHMENT REPORT IN RESEARCH</h1>
             <p class="period">{{ $period['start']->format('F') }} to {{ $period['end']->format('F Y') }} ({{ [1 => '1st', 2 => '2nd', 3 => '3rd', 4 => '4th'][$quarter] }} Quarter)</p>
             <h2>I. Participation in Research Activities</h2>
-            <x-college-quarterly-report-table class="report-table report-presentation numbered-rows" title="a. Presentation" :columns="['Event/Activity', 'Research Title', 'Date', 'Place', 'Personnel(s) involved']" :rows="$reportData['presentations'] ?: [array_fill(0, 5, '')]" />
+            <x-college-quarterly-report-table class="report-table report-presentation numbered-rows" numbered title="a. Presentation" :columns="['Event/Activity', 'Research Title', 'Date', 'Place', 'Personnel(s) involved']" :rows="$reportData['presentations'] ?: [array_fill(0, 5, '')]" />
             <x-college-quarterly-report-table class="report-table report-publication" title="b. Publication" :columns='["Journal Name/\nConference", "Research Title", "Date", "Personnel(s) involved"]' :rows="$reportData['publications'] ?: [array_fill(0, 4, '')]" />
-            <x-college-quarterly-report-table class="report-table report-seminar numbered-rows" title="c. Seminar/Training" :columns="['Event/Activity', 'Date', 'Place', 'Personnel(s) involved']" :rows="$report?->activityRows('seminars') ?: [array_fill(0, 4, '')]" />
-            <x-college-quarterly-report-table class="report-table report-research numbered-rows" title="II. Research of Faculty Members" :columns="['Title', 'Duration', 'Personnel(s) involved', 'Status']" :rows="$reportData['research'] ?: [array_fill(0, 4, '')]" />
+            <x-college-quarterly-report-table class="report-table report-seminar numbered-rows" numbered title="c. Seminar/Training" :columns="['Event/Activity', 'Date', 'Place', 'Personnel(s) involved']" :rows="$report?->activityRows('seminars') ?: [array_fill(0, 4, '')]" />
+            <x-college-quarterly-report-table class="report-table report-research numbered-rows" numbered title="II. Research of Faculty Members" :columns="['Title', 'Duration', 'Personnel(s) involved', 'Status']" :rows="$reportData['research'] ?: [array_fill(0, 4, '')]" />
             <h2>III. Other Accomplishments</h2>
             <div class="narrative">{!! app(\App\Support\ProposalRichText::class)->sanitize($report?->other_accomplishments ?? '') !!}</div>
             @if ($report?->activityRows('ip_assets'))

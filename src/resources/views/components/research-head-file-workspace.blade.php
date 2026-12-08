@@ -94,8 +94,11 @@
                 @if ($gadNeedsSignatureConfirmation || $gadNeedsRevision)
                     <p class="mt-2 text-sm font-semibold text-amber-800 dark:text-amber-200">{{ $gadNeedsRevision ? 'Return for revision' : 'Signature check required' }}</p>
                 @endif
-                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">{{ $gadPassed ? 'The signed checklist and passing score are recorded. Continue with co-evaluator review below.' : 'Upload the completed, signed GAD Checklist to read its score.' }}</p>
+                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">{{ $gadPassed ? 'The signed checklist and passing score are recorded. Continue with co-evaluator review below.' : 'Review the submitted checklist and record the copy signed by the GAD verifier.' }}</p>
             @if ($gadChecklistFile)
+                @if ($viewableFileIds->contains($gadChecklistFile->id))
+                    <a class="secondary-action mt-3" target="_blank" rel="noopener" href="{{ route('topics.versions.files.view', [$topic, $latestVersion, $gadChecklistFile]) }}">Open submitted GAD Checklist</a>
+                @endif
                 <div x-data="{ replacing: @js(! $gadAssessment || ($errors->headUpload->any() && old('purpose') === \App\Models\ProposalVersionFile::HEAD_UPLOAD_PURPOSE_GAD_ASSESSMENT)) }" class="mt-4">
                     @if ($gadAssessment)
                         <div data-gad-score-summary role="status" class="grid gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900/60 md:grid-cols-[9rem_minmax(0,1fr)]">

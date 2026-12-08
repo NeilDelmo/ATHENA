@@ -217,10 +217,7 @@ class AccessibleRecordSearch
             $visible->accessibleForDocumentRelease($user)->whereIn('status', [TopicProposal::STATUS_READY_FOR_SIGNATURE, 'approved']);
             if ($user->isUsingWorkspace(User::WORKSPACE_RESEARCH_SECRETARY)) {
                 $visible->orWhere(fn (Builder $reports): Builder => $reports->withIssuedNotice()->forImplementationReportReview($user));
-            }
-            if ($user->isUsingWorkspace(User::WORKSPACE_RESEARCH_OFFICE) && filled($user->college)) {
-                $visible->orWhere(fn (Builder $lrec): Builder => $lrec->forCollege($user->college)
-                    ->where('review_stage', 'lrec')->whereIn('status', [TopicProposal::STATUS_LREC_QUEUED, TopicProposal::STATUS_LREC_REVIEW, 'revision_requested', 'resubmitted', 'pending', 'expert_review', 'for_final_decision']));
+                $visible->orWhere(fn (Builder $lrec): Builder => $lrec->forLrecCollege($user->college));
             }
         });
     }

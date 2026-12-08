@@ -182,7 +182,9 @@ class ProposalDraftReadiness
 
         foreach ($checklist ?? $this->checklist($draft) as $slug => $item) {
             if (! $item['complete']) {
-                $errors['papers.'.$slug] = $item['paper']['label'].' is incomplete or its staged file is unavailable.';
+                $errors['papers.'.$slug] = $slug === 'gad-checklist'
+                    ? 'The Project Leader must upload the completed GAD Checklist PDF.'
+                    : $item['paper']['label'].' is incomplete or its staged file is unavailable.';
             }
         }
 
@@ -433,6 +435,7 @@ class ProposalDraftReadiness
 
         return $documents->every(function (ProposalDraftDocument $document) use ($paper): bool {
             if ($document->completed_at === null
+                || ($paper['slug'] === 'gad-checklist' && isset($document->source_data['project_leader']))
                 || ! $document->hasStagedFile()
                 || ! Storage::disk('local')->exists($document->file_path)) {
                 return false;

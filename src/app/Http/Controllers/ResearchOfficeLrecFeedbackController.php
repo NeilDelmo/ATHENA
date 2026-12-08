@@ -7,14 +7,39 @@ use App\Models\ProposalVersionFile;
 use App\Models\TopicProposal;
 use App\Models\User;
 use App\Notifications\ProposalActivityNotification;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class ResearchOfficeLrecFeedbackController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:200'], 'status' => ['nullable', 'in:review,queued,revision']]);
+        $secretary = $request->user();
+        $query = TopicProposal::query()->forLrecCollege($secretary->college)
+            ->with(['user:id,name,college', 'latestVersion'])
+            ->orderByRaw('COALESCE(status_started_at, created_at)')->orderBy('id');
+        if (filled($filters['status'] ?? null)) {
+            $query->where('status', match ($filters['status']) {
+                'review' => TopicProposal::STATUS_LREC_REVIEW,
+                'queued' => TopicProposal::STATUS_LREC_QUEUED,
+                'revision' => 'revision_requested',
+            });
+        }
+        if (filled($filters['q'] ?? null)) {
+            $search = '%'.trim($filters['q']).'%';
+            $query->where(fn (Builder $query): Builder => $query->where('title', 'like', $search)
+                ->orWhereHas('user', fn (Builder $user): Builder => $user->where('name', 'like', $search)));
+        }
+
+        return view('research_secretary.proposals', ['secretary' => $secretary, 'lrecProposals' => $query->paginate(12)->withQueryString()]);
+    }
+
     public function start(Request $request, TopicProposal $topic): RedirectResponse
     {
         DB::transaction(function () use ($request, $topic): void {

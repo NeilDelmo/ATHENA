@@ -25,8 +25,8 @@ add('proposal-drafts', '03 Proposals and approval', 'Proposal draft list', 'facu
 add('proposal-detail', '03 Proposals and approval', 'Proposal draft workspace', 'faculty', '/faculty/proposal-drafts/${draft_id}', { records: ['draft_id'] });
 add('submitted-proposals', '03 Proposals and approval', 'Submitted proposal list', 'faculty', '/faculty/submissions');
 add('head-submissions', '03 Proposals and approval', 'Proposal review list', 'research_head', '/research-head/proposal-submissions');
-add('coordinator-proposals', '03 Proposals and approval', 'College proposal list', 'research_office', '/research-coordinator/proposals');
-add('review-proposal', '03 Proposals and approval', 'Proposal review details', 'research_head,research_office', '/topics/${topic_id}', { records: ['topic_id'] });
+add('secretary-lrec-proposals', '03 Proposals and approval', 'LREC proposal list', 'research_secretary', '/research-secretary/proposals');
+add('review-proposal', '03 Proposals and approval', 'Proposal review details', 'research_head,research_secretary', '/topics/${topic_id}', { records: ['topic_id'] });
 add('create-draft', '03 Proposals and approval', 'Create a proposal draft', 'faculty', '/faculty/proposal-drafts', { method: 'POST', write: true, status: [302,303], location: '/faculty/proposal-drafts/[0-9]+', payload: true });
 add('submit-proposal', '03 Proposals and approval', 'Submit an already complete proposal', 'faculty', '/faculty/proposal-drafts/${draft_id}/submit', { method: 'POST', write: true, records: ['draft_id'], payload: true, status: [302,303], location:'/faculty/dashboard', note: 'Requires a complete, eligible proposal package belonging to this test account. One submission per fixture.' });
 add('head-projects', '04 Project monitoring', 'Ongoing project list', 'research_head', '/research-head/projects');

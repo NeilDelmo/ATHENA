@@ -12,7 +12,7 @@ test('coordinator work pages match the office design and navigate in one tab acr
         encoding: 'utf8', maxBuffer: 2 * 1024 * 1024,
         env: { ...process.env, ATHENA_TEST_PRESERVE_DATABASE: '1', ATHENA_EXPORT_COORDINATOR_WORKSPACE: '1' },
     });
-    const paths = { dashboard: 'dashboard', proposals: 'proposals', targets: 'targets', members: 'faculty-members' };
+    const paths = { dashboard: 'dashboard', targets: 'targets', members: 'faculty-members' };
     const sources = Object.fromEntries(Object.keys(paths).map(name => [name, read(`storage/framework/testing/coordinator-${name}.html`)]));
     const manifest = JSON.parse(read('public/build/manifest.json'));
     const styles = [manifest['resources/css/app.css'].file, ...manifest['resources/js/app.js'].css].map(file => read(`public/build/${file}`)).join('\n');
@@ -47,21 +47,7 @@ test('coordinator work pages match the office design and navigate in one tab acr
                     assert.equal(await page.locator('[data-coordinator-workspace] a[target="_blank"]').count(), 0);
                     if (name === 'dashboard') {
                         assert.equal(await page.locator('[data-research-target-board], [data-notice-to-proceed-queue]').count(), 0);
-                        assert.ok(await page.locator('[data-coordinator-priority-list] article').count() <= 4);
-                        await page.getByRole('link', { name: 'Open LREC queue', exact: false }).click();
-                        await expect(page.locator('[data-coordinator-workspace]')).toHaveAttribute('data-coordinator-workspace', 'proposals');
-                        await page.goto('http://localhost/research-coordinator/dashboard');
-                    }
-                    if (name === 'proposals') {
-                        await page.getByRole('searchbox', { name: 'Search LREC proposals', exact: true }).fill('Community');
-                        await page.getByLabel('Review status', { exact: true }).selectOption('review');
-                        await page.getByRole('button', { name: 'Find proposals', exact: true }).click();
-                        const url = new URL(page.url());
-                        assert.equal(url.searchParams.get('q'), 'Community');
-                        assert.equal(url.searchParams.get('status'), 'review');
-                        const comments = page.getByRole('link', { name: 'Record comments', exact: false });
-                        await expect(comments).toHaveCount(1);
-                        assert.ok((await comments.getAttribute('href')).endsWith('#proposal-review'));
+                        await expect(page.getByRole('link', { name: 'LREC proposals', exact: true })).toHaveCount(0);
                     }
                     if (name === 'members') {
                         await page.getByRole('searchbox', { name: 'Search faculty members', exact: true }).fill('Gabriel');
@@ -80,7 +66,7 @@ test('coordinator work pages match the office design and navigate in one tab acr
                                 && ((parseFloat(style.borderTopWidth) < 1 && ["rgba(0, 0, 0, 0)", "transparent"].includes(style.backgroundColor)) || parseFloat(style.borderRadius) < 4 || parseFloat(style.paddingLeft) < 8 || element.getBoundingClientRect().height < 44);
                         }).map(element => element.textContent.trim()));
                     assert.deepEqual(actionsWithoutButtonShape, [], `${name}: actions must have a visible button boundary and usable padding`);
-                    if (['dashboard', 'proposals', 'members'].includes(name)) await page.screenshot({ path: resolve(`storage/framework/testing/coordinator-${name}-${width}-${dark ? 'dark' : 'light'}.png`), fullPage: true });
+                    if (['dashboard', 'members'].includes(name)) await page.screenshot({ path: resolve(`storage/framework/testing/coordinator-${name}-${width}-${dark ? 'dark' : 'light'}.png`), fullPage: true });
                 }
                 await page.close();
             }

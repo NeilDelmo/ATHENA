@@ -16,12 +16,12 @@ use Spatie\Permission\Models\Role;
 beforeEach(function () {
     $this->withoutVite();
 
-    foreach (['faculty', 'research_coordinator', 'research_head'] as $role) {
+    foreach (['faculty', 'research_office_secretary', 'research_coordinator', 'research_head'] as $role) {
         Role::firstOrCreate(['name' => $role]);
     }
 
     $this->office = User::factory()->create(['college' => User::COLLEGES['CICS']]);
-    $this->office->assignRole(['faculty', 'research_coordinator']);
+    $this->office->assignRole(['faculty', 'research_office_secretary']);
     $this->faculty = User::factory()->create(['college' => User::COLLEGES['CICS']]);
     $this->faculty->assignRole('faculty');
 
@@ -66,22 +66,22 @@ test('Research Office records LREC comments into a faculty revision and Comment 
     Notification::fake();
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
-        ->get(route('research_coordinator.dashboard'))
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->get(route('research_secretary.dashboard'))
         ->assertOk()
         ->assertSee('LREC office proposal')
         ->assertSee('Record comments');
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->get(route('topics.show', $this->topic))
         ->assertOk()
         ->assertSee('data-lrec-office-feedback', false)
         ->assertDontSee('LREC reviewer / panelist name')->assertSee('Send LREC comments to faculty');
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
-        ->post(route('research_coordinator.topics.lrec-feedback.store', $this->topic), [
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->post(route('research_secretary.topics.lrec-feedback.store', $this->topic), [
             'committee_comments' => [[
                 'reviewer' => $panelist,
                 'location' => 'Detailed Proposal, Methodology',
@@ -101,7 +101,7 @@ test('Research Office records LREC comments into a faculty revision and Comment 
     Notification::assertSentTo($this->faculty, ProposalActivityNotification::class);
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->get(route('topics.show', $this->topic))
         ->assertOk()
         ->assertSee('LREC Comment Response Paper');
@@ -124,8 +124,8 @@ test('LREC feedback opens the selected paper for revision and preserves the repl
         'checksum' => hash('sha256', '%PDF-1.7 original'),
     ]);
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
-        ->post(route('research_coordinator.topics.lrec-feedback.store', $this->topic), [
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->post(route('research_secretary.topics.lrec-feedback.store', $this->topic), [
             'committee_comments' => [['comment' => 'Clarify the submitted paper.']],
             ...($selectFile ? ['revision_file_ids' => [$file->id]] : []),
         ])->assertSessionHasNoErrors();
@@ -164,8 +164,8 @@ test('LREC feedback cannot request a paper from another proposal', function () {
         'file_path' => 'other.pdf', 'original_filename' => 'other.pdf', 'mime_type' => 'application/pdf',
     ]);
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
-        ->post(route('research_coordinator.topics.lrec-feedback.store', $this->topic), [
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->post(route('research_secretary.topics.lrec-feedback.store', $this->topic), [
             'committee_comments' => [['comment' => 'Clarify the paper.']], 'revision_file_ids' => [$file->id],
         ])->assertSessionHasErrors('revision_file_ids');
     expect($this->topic->fresh()->status)->toBe(TopicProposal::STATUS_LREC_REVIEW)
@@ -195,8 +195,8 @@ test('Research Office can preview its saved LREC Comment Response paper', functi
     });
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
-        ->get(route('research_coordinator.topics.comment-response-form.pdf', ['topic' => $this->topic, 'review' => $review->id]))
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->get(route('research_secretary.topics.comment-response-form.pdf', ['topic' => $this->topic, 'review' => $review->id]))
         ->assertOk()
         ->assertHeader('content-type', 'application/pdf')
         ->assertContent("%PDF-1.7\nLREC comment response");
@@ -205,16 +205,16 @@ test('Research Office can preview its saved LREC Comment Response paper', functi
 test('Research Office can open LREC review after the presentation but only once', function () {
     Notification::fake();
     $this->topic->update(['status' => TopicProposal::STATUS_LREC_QUEUED]);
-    $url = route('research_coordinator.topics.lrec-review.start', $this->topic);
+    $url = route('research_secretary.topics.lrec-review.start', $this->topic);
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->get(route('topics.show', $this->topic))
         ->assertOk()
         ->assertSee('Presentation complete — record comments');
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->post($url)
         ->assertRedirect(route('topics.show', $this->topic).'#proposal-review');
 
@@ -223,7 +223,7 @@ test('Research Office can open LREC review after the presentation but only once'
     Notification::assertSentTo($this->faculty, ProposalActivityNotification::class);
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->post($url)
         ->assertForbidden();
 
@@ -231,7 +231,7 @@ test('Research Office can open LREC review after the presentation but only once'
 });
 
 test('Research Office LREC access is limited to its college, stage, and selected workspace', function () {
-    $url = route('research_coordinator.topics.lrec-feedback.store', $this->topic);
+    $url = route('research_secretary.topics.lrec-feedback.store', $this->topic);
     $payload = ['committee_comments' => [['reviewer' => 'LREC', 'comment' => 'Revise this section.']]];
 
     $this->actingAs($this->office)
@@ -241,46 +241,63 @@ test('Research Office LREC access is limited to its college, stage, and selected
 
     $this->office->update(['college' => User::COLLEGES['CTE']]);
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->get(route('topics.show', $this->topic))
         ->assertForbidden();
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->post($url, $payload)
         ->assertForbidden();
 
     $this->office->update(['college' => User::COLLEGES['CICS']]);
     $this->topic->update(['status' => TopicProposal::STATUS_LREC_QUEUED]);
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->post($url, $payload)
         ->assertForbidden();
 
     $this->topic->update(['status' => TopicProposal::STATUS_LREC_REVIEW, 'review_stage' => 'initial']);
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->post($url, $payload)
         ->assertForbidden();
 
     expect($this->topic->reviews()->count())->toBe(0);
 });
 
+test('a coordinator cannot view or submit LREC feedback even with secretary access in another workspace', function () {
+    $this->office->assignRole('research_coordinator');
+    $this->actingAs($this->office)
+        ->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_OFFICE]);
+
+    $this->get('/research-coordinator/proposals')->assertNotFound();
+    $this->getJson(route('research_secretary.proposals.index'))->assertForbidden();
+    $this->get(route('topics.show', $this->topic))->assertForbidden();
+    $this->postJson(route('research_secretary.topics.lrec-feedback.store', $this->topic), [
+        'committee_comments' => [['comment' => 'This comment must not be saved.']],
+    ])->assertForbidden();
+
+    $this->topic->update(['status' => TopicProposal::STATUS_LREC_QUEUED]);
+    $this->postJson(route('research_secretary.topics.lrec-review.start', $this->topic))->assertForbidden();
+    expect($this->topic->reviews()->count())->toBe(0);
+});
+
 test('Research Office cannot submit empty comments or a Research Head decision', function () {
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
-        ->post(route('research_coordinator.topics.lrec-feedback.store', $this->topic), ['committee_comments' => []])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->post(route('research_secretary.topics.lrec-feedback.store', $this->topic), ['committee_comments' => []])
         ->assertSessionHasErrors('committee_comments');
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
-        ->post(route('research_coordinator.topics.lrec-feedback.store', $this->topic), [
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
+        ->post(route('research_secretary.topics.lrec-feedback.store', $this->topic), [
             'status' => 'ready_for_signature',
             'committee_comments' => [['reviewer' => 'LREC', 'comment' => 'Clarify the method.']],
         ])
         ->assertSessionHasErrors('status');
 
     $this->actingAs($this->office)
-        ->withSession(['active_role' => 'research_coordinator', 'active_workspace' => User::WORKSPACE_RESEARCH_OFFICE])
+        ->withSession(['active_role' => 'research_office_secretary', 'active_workspace' => User::WORKSPACE_RESEARCH_SECRETARY])
         ->patch(route('research_head.topics.updateStatus', $this->topic), ['status' => 'ready_for_signature'])
         ->assertForbidden();
 
