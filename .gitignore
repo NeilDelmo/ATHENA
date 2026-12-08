@@ -30,7 +30,18 @@ yarn-error.log
 /src/storage/pail
 *.log
 
+# Local database exports. Versioned schemas live under /src/database.
+/*.sql
+/src/*.sql
+
+# Local student portal export.
+/src/public/images/Student Portal - Dashboard.pdf
+
 # Local editor and tool state.
+/.agents/
+/src/.agents/
+/skills-lock.json
+/src/boost.json
 /.codex/
 /.cursor/
 /.fleet/
@@ -70,8 +81,14 @@ __pycache__/
 
 # Local test output and temporary files.
 /.tmp/
-/output/jmeter/
-/output/playwright/
+/output/*
+!/output/ATHENA-ERD*.drawio
 /src/storage/session-debug.json
+/src/temp/
 /src/tmp/
-/tmp/
+/tmp/*
+# Browser tests can reuse these saved fixtures.
+!/tmp/monitoring-preview-monitoring.html
+!/tmp/monitoring-preview-progress.html
+!/tmp/monitoring-preview-terminal.html
+!/tmp/narrative-progress-evidence.html
