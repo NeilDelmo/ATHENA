@@ -12,9 +12,9 @@
 @endphp
 
 @if ($preparedReport)
-    <section class="rounded-2xl border border-red-200 bg-red-50 p-5 dark:border-red-950 dark:bg-slate-950">
+    <section class="rounded-2xl border border-red-600 bg-gray-50 p-5 dark:border-red-500 dark:bg-slate-950">
         @if ($errors->narrativeProgress->has('preparation'))
-            <p class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">{{ $errors->narrativeProgress->first('preparation') }}</p>
+            <p class="mb-4 rounded-xl border border-red-600 bg-gray-50 px-4 py-3 text-xs font-semibold text-red-700">{{ $errors->narrativeProgress->first('preparation') }}</p>
         @endif
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -23,10 +23,10 @@
                 <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-700 dark:text-slate-300">Review this exact stored PDF before sending it to the Research Office Secretary. The secretary checks it and handles corrections before forwarding it to the Research Head. To change its contents or figures, discard it and prepare a new file.</p>
                 <p class="mt-2 text-[11px] font-semibold text-red-700 dark:text-red-300">Prepared {{ $preparedReport->prepared_at?->format('M d, Y g:i A') }}</p>
             </div>
+            @if ($standalone)
+                <x-back-link data-paper-cancel-exit href="{{ route('research.show', $topic) }}#project-monitoring">Back to monitoring</x-back-link>
+            @endif
             <x-monitoring-action-dock :fixed="$standalone">
-                @if ($standalone)
-                    <x-back-link data-paper-cancel-exit href="{{ route('research.show', $topic) }}#project-monitoring">Back to monitoring</x-back-link>
-                @endif
                 <a href="{{ route('project-narrative-reports.download', $preparedReport) }}" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-900 shadow-sm transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800">Download prepared PDF</a>
                 @if (Auth::id() === $topic->user_id)
                 <form method="POST" action="{{ route('project-narrative-reports.submit-prepared', [$topic, $preparedReport]) }}">
@@ -40,7 +40,7 @@
                 <form method="POST" action="{{ route('project-narrative-reports.discard-prepared', [$topic, $preparedReport]) }}">
                     @csrf
                     @method('DELETE')
-                    <button class="inline-flex min-h-12 items-center justify-center rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-bold text-red-700 shadow-sm transition hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:border-red-900 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950">Discard</button>
+                    <button class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-red-700 shadow-sm transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-slate-700">Discard</button>
                 </form>
                 @endif
             </x-monitoring-action-dock>
@@ -100,7 +100,7 @@
 @endphp
 
 <section
-    class="rounded-2xl border border-red-200 bg-red-50/50 dark:border-red-950 dark:bg-slate-950"
+    class="rounded-2xl border border-slate-300 bg-gray-50 dark:border-slate-600 dark:bg-slate-950"
     data-proposal-paper-workspace
     data-monitoring-paper-workspace
     data-narrative-progress-autosave="true"
@@ -169,7 +169,7 @@
         </div>
 
         @if ($errors->narrativeProgress->any())
-            <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
+            <div class="rounded-xl border border-red-600 bg-gray-50 p-4 text-xs text-red-700">
                 <p class="font-semibold">Please correct the highlighted progress-report fields.</p>
                 <ul class="mt-2 list-disc space-y-1 pl-5">
                     @foreach ($errors->narrativeProgress->all() as $error)
@@ -237,7 +237,7 @@
             </div>
 
             @if ($progressDefaults['objectives_from_work_plan'] ?? false)
-                <p class="rounded-lg bg-red-50 px-4 py-3 text-sm leading-6 text-red-900 dark:bg-red-950/40 dark:text-red-100">Objectives and target outputs come from the approved work plan. Update the actual accomplishments for this period, including any work not yet started.</p>
+                <p class="rounded-lg bg-gray-50 px-4 py-3 text-sm leading-6 text-red-900 dark:bg-slate-800 dark:text-red-100">Objectives and target outputs come from the approved work plan. Update the actual accomplishments for this period, including any work not yet started.</p>
             @endif
             <div class="space-y-4">
                 <template x-for="(row, index) in accomplishmentRows" :key="row.id">
@@ -282,7 +282,7 @@
                 </template>
             </div>
             @unless ($approvedObjectives)
-                <button type="button" @click="addAccomplishment" class="inline-flex min-h-11 items-center rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-brand hover:bg-red-50 dark:border-red-900 dark:text-red-200">Add accomplishment row</button>
+                <button type="button" @click="addAccomplishment" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-brand hover:border-red-700 hover:bg-gray-100 dark:border-slate-600 dark:text-red-200">Add accomplishment row</button>
             @endunless
         </section>
 
@@ -304,7 +304,7 @@
             @endforeach
         </section>
 
-        <section class="space-y-4 rounded-xl border border-red-200 bg-red-50/40 p-4 dark:border-red-900 dark:bg-red-950/20" id="progress-report-figures" data-progress-report-figures>
+        <section class="space-y-4 rounded-xl border border-slate-300 bg-gray-50 p-4 dark:border-slate-600 dark:bg-slate-800" id="progress-report-figures" data-progress-report-figures>
             <div class="space-y-2">
                 <h3 class="text-xl font-bold text-brand dark:text-red-200">Figures</h3>
                 <p class="text-base leading-7 text-gray-600 dark:text-slate-300">Add diagrams, charts, screenshots, or research photos that support your methods and results. Use a caption for each figure. JPG or PNG, up to 10 MB per file.</p>

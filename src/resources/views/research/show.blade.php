@@ -2,8 +2,8 @@
     @php
         $statusClass = match ($topic->status) {
             'approved' => 'bg-green-50 text-green-700',
-            'ready_for_signature' => 'bg-red-50 text-red-800',
-            'rejected' => 'bg-red-50 text-red-700',
+            'ready_for_signature' => 'bg-gray-100 text-red-800 dark:text-red-200',
+            'rejected' => 'bg-gray-100 text-red-700',
             'revision_requested' => 'bg-blue-50 text-blue-700',
             'resubmitted' => 'bg-purple-50 text-purple-700',
             default => 'bg-amber-50 text-amber-700',
@@ -24,11 +24,12 @@
     <x-slot name="header">
         <x-page-header :title="$topic->title" :subtitle="'Submitted by '.$topic->user->name">
             <x-slot name="actions">
-                <x-back-link fixed href="{{ route('research.index') }}">Back to research list</x-back-link>
                 <span class="self-start rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-wider {{ $statusClass }}">{{ str_replace('_', ' ', $topic->status) }}</span>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed href="{{ route('research.index') }}">Back to research list</x-back-link>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div class="space-y-6">

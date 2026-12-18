@@ -334,6 +334,8 @@ class ProjectNarrativeReportController extends Controller
             && ($report->report_type === 'progress' || $isLatestTerminal);
 
         return view('faculty.progress-reports.show', [
+            'finalDeliverablesReady' => $canManage && $isLatestTerminal && $report->hasSignedCopy()
+                && app(ProjectReportReviewService::class)->outstandingFinalDeliverables($topic) === [],
             'report' => $report, 'topic' => $topic,
             'canReview' => $canManage && $report->isAvailableToResearchHead() && $report->isLatestSubmittedVersion()
                 && ($report->review_status === ProjectNarrativeReport::STATUS_PENDING || $isLatestTerminal && $report->review_status === ProjectNarrativeReport::STATUS_REVIEWED),

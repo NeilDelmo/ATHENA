@@ -2,11 +2,12 @@
     <x-slot name="header">
         <x-page-header :title="$proposalDraft->project_title" :subtitle="'Last saved '.$proposalDraft->updated_at->diffForHumans().($proposalDraft->researchManual ? ' · Research manual: '.$proposalDraft->researchManual->title.' ('.$proposalDraft->researchManual->edition.')' : '')">
             <x-slot name="actions">
-                <x-back-link fixed href="{{ route('faculty.proposal-drafts.index') }}">Back to saved drafts</x-back-link>
                 <button type="button" data-proposal-readiness-continue data-url="{{ route('faculty.proposal-drafts.review', $proposalDraft) }}" class="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-base font-bold text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:hover:bg-red-500 sm:w-auto">{{ auth()->user()->can('submit', $proposalDraft) ? 'Review & turn in' : 'Review working draft' }}</button>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed href="{{ route('faculty.proposal-drafts.index') }}">Back to saved drafts</x-back-link>
 
     @php
         $submittedTopic = $proposalDraft->topic;
@@ -103,7 +104,7 @@
                         <div class="border-b border-gray-200 px-5 py-5 dark:border-slate-800 sm:px-6">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 id="project-details-heading" class="text-lg font-black text-gray-950 dark:text-white">Project Details</h3>
-                                <span role="status" aria-live="polite" :class="projectDetailsComplete ? 'border-gray-300 bg-gray-100 text-gray-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200'" x-text="projectDetailsComplete ? 'Complete' : 'Incomplete'" class="rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider">{{ $projectDetailsComplete ? 'Complete' : 'Incomplete' }}</span>
+                                <span role="status" aria-live="polite" :class="projectDetailsComplete ? 'border-gray-300 bg-gray-100 text-gray-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' : 'border-slate-300 bg-gray-100 text-red-700 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200'" x-text="projectDetailsComplete ? 'Complete' : 'Incomplete'" class="rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider">{{ $projectDetailsComplete ? 'Complete' : 'Incomplete' }}</span>
                             </div>
                             <p class="mt-2 text-sm leading-6 text-gray-500 dark:text-slate-400">Shared information used automatically in Attachment A and the submitted proposal record.</p>
                         </div>
@@ -161,7 +162,7 @@
                                 <h4 id="package-progress-heading" class="text-sm font-black text-gray-950 dark:text-white">Project progress</h4>
                                 <p class="mt-1 text-xs leading-5 text-gray-500 dark:text-slate-400">{{ $completedPaperCount }} of {{ $paperCount }} proposal papers ready</p>
                             </div>
-                            <span class="shrink-0 rounded-full border px-2 py-1 text-[9px] font-black {{ $completedPaperCount === $paperCount && $projectDetailsComplete ? 'border-gray-300 bg-gray-100 text-gray-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200' }}">{{ $completedPaperCount === $paperCount && $projectDetailsComplete ? 'Ready' : 'In progress' }}</span>
+                            <span class="shrink-0 rounded-full border px-2 py-1 text-[9px] font-black {{ $completedPaperCount === $paperCount && $projectDetailsComplete ? 'border-gray-300 bg-gray-100 text-gray-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' : 'border-slate-300 bg-gray-100 text-red-700 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200' }}">{{ $completedPaperCount === $paperCount && $projectDetailsComplete ? 'Ready' : 'In progress' }}</span>
                         </div>
                         <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-800" aria-hidden="true">
                             <div class="h-full rounded-full bg-red-600" style="width: {{ $paperCount === 0 ? 0 : ($completedPaperCount / $paperCount) * 100 }}%"></div>
@@ -225,7 +226,7 @@
                             <p class="mb-1 text-sm text-gray-500 dark:text-slate-400">Paper {{ str_pad((string) $paper['order'], 2, '0', STR_PAD_LEFT) }}</p>
                             <div class="flex flex-wrap items-center gap-2">
                                 <h4 class="break-words text-base font-bold leading-6 text-gray-950 dark:text-white">{{ $paper['label'] }}</h4>
-                                <span class="rounded-full border px-2.5 py-1 text-sm font-semibold {{ $item['needs_attention'] ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200' : ($item['complete'] ? 'border-gray-300 bg-gray-100 text-gray-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' : ($item['status'] === 'In progress' ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200' : 'border-gray-200 bg-white text-gray-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400')) }}">{{ $item['status'] }}</span>
+                                <span class="rounded-full border px-2.5 py-1 text-sm font-semibold {{ $item['needs_attention'] ? 'border-slate-300 bg-gray-100 text-red-700 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200' : ($item['complete'] ? 'border-gray-300 bg-gray-100 text-gray-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' : ($item['status'] === 'In progress' ? 'border-slate-300 bg-gray-100 text-red-700 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200' : 'border-gray-200 bg-white text-gray-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400')) }}">{{ $item['status'] }}</span>
                             </div>
                             <p class="mt-1 text-sm leading-6 text-gray-500 dark:text-slate-400">{{ $paper['description'] }}</p>
 
@@ -255,7 +256,7 @@
                         </div>
                         <div class="col-span-2 grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-1 lg:grid-cols-1">
                             @if ($paperPreview)
-                                <button type="button" data-proposal-paper-preview-trigger @click="openAssessmentPreview(@js($paperPreview))" aria-label="Preview {{ $paper['label'] }}" aria-haspopup="dialog" aria-controls="draft-paper-preview-panel" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-red-200 px-4 py-2.5 text-base font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40">Preview PDF</button>
+                                <button type="button" data-proposal-paper-preview-trigger @click="openAssessmentPreview(@js($paperPreview))" aria-label="Preview {{ $paper['label'] }}" aria-haspopup="dialog" aria-controls="draft-paper-preview-panel" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-base font-semibold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:border-slate-600 dark:text-red-300 dark:hover:bg-slate-700">Preview PDF</button>
                             @endif
                             @if ($canEditDraft)
                                 <a href="{{ $paperRoute }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-base font-bold text-gray-900 transition hover:border-red-600 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:hover:border-red-600 dark:hover:text-red-300" aria-label="{{ $paperAction }}">{{ $paperAction }}</a>
@@ -304,7 +305,7 @@
         <section id="proposal-collaborators-tab" x-show="activeProposalTab === 'collaborators'" x-cloak role="tabpanel" aria-labelledby="proposal-collaborators-tab-button" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div class="flex flex-col gap-4 border-b border-gray-200 p-5 dark:border-slate-800 sm:p-6 xl:flex-row xl:items-start xl:justify-between">
                 <div class="flex min-w-0 items-start gap-3">
-                    <span data-team-section-icon aria-hidden="true" class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                    <span data-team-section-icon aria-hidden="true" class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-red-700 dark:bg-slate-800 dark:text-red-300">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75" /><circle cx="9" cy="7" r="4" /></svg>
                     </span>
                     <div class="min-w-0">
@@ -333,7 +334,7 @@
                             <p class="mt-2 text-base leading-6 text-gray-600 dark:text-slate-300">Project leader responsible for the team and proposal submission.</p>
                         </div>
                     </div>
-                    <span data-team-member-status class="inline-flex h-fit w-fit items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-sm font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-200">
+                    <span data-team-member-status class="inline-flex h-fit w-fit items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-red-700 dark:bg-slate-800 dark:text-red-200">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m12 3 8 4v5c0 4-3 7-8 9-5-2-8-5-8-9V7l8-4Zm-3 9 2 2 4-4" /></svg>
                         Project leader
                     </span>
@@ -447,8 +448,8 @@
                                     <input x-ref="search" id="draft-project-secretary-search-{{ $proposalDraft->id }}" x-model="query" type="search" autocomplete="off" placeholder="Search confirmed project staff" class="block w-full min-h-11 rounded-lg border-gray-200 text-base focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white">
                                     <div class="mt-2 max-h-64 space-y-1 overflow-y-auto" role="listbox" aria-label="Confirmed project staff">
                                         <template x-for="candidate in filteredCandidates()" :key="candidate.id">
-                                            <button type="button" role="option" :aria-selected="selectedId == candidate.id ? 'true' : 'false'" @click="select(candidate.id)" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-red-50 focus:bg-red-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-red-600 dark:hover:bg-slate-800 dark:focus:bg-slate-800">
-                                                <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-100 text-base font-bold text-red-700 dark:bg-red-950/40 dark:text-red-200"><img x-show="candidate.avatar" :src="candidate.avatar" alt="" x-on:error="candidate.avatar = ''" class="h-full w-full object-cover"><span x-show="!candidate.avatar" x-text="initials(candidate.name)"></span></span>
+                                            <button type="button" role="option" :aria-selected="selectedId == candidate.id ? 'true' : 'false'" @click="select(candidate.id)" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-red-600 dark:hover:bg-slate-800 dark:focus:bg-slate-800">
+                                                <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-base font-bold text-red-700 dark:bg-slate-800 dark:text-red-200"><img x-show="candidate.avatar" :src="candidate.avatar" alt="" x-on:error="candidate.avatar = ''" class="h-full w-full object-cover"><span x-show="!candidate.avatar" x-text="initials(candidate.name)"></span></span>
                                                 <span class="min-w-0 flex-1"><span class="block break-words text-base font-semibold text-gray-900 dark:text-white" x-text="candidate.name"></span><span class="mt-0.5 block break-all text-base text-gray-600 dark:text-slate-300" x-text="candidate.email"></span><span x-show="candidate.college" class="mt-0.5 block text-sm text-gray-500 dark:text-slate-400" x-text="candidate.college"></span></span>
                                             </button>
                                         </template>
@@ -534,10 +535,10 @@
                                             x-bind:aria-selected="highlightedIndex === index"
                                             x-on:mouseenter="highlightedIndex = index"
                                             x-on:click="selectCandidate(candidate)"
-                                            x-bind:class="highlightedIndex === index ? 'bg-red-50 dark:bg-red-950/40' : 'hover:bg-gray-50 dark:hover:bg-slate-700/70'"
+                                            x-bind:class="highlightedIndex === index ? 'bg-brand-wash dark:bg-slate-700' : 'hover:bg-gray-50 dark:hover:bg-slate-700/70'"
                                             class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition"
                                         >
-                                            <span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-100 text-base font-bold text-red-700 ring-1 ring-red-200 dark:bg-red-950 dark:text-red-200 dark:ring-red-900">
+                                            <span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-base font-bold text-red-700 ring-1 ring-slate-300 dark:bg-slate-800 dark:text-red-200 dark:ring-red-900">
                                                 <img x-show="candidate.avatar" x-bind:src="candidate.avatar" x-bind:alt="candidate.name" x-on:error="candidate.avatar = ''" class="h-full w-full object-cover">
                                                 <span x-show="!candidate.avatar" x-text="candidateInitials(candidate.name)"></span>
                                             </span>

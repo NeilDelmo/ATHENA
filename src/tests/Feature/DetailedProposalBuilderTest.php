@@ -460,6 +460,27 @@ test('detailed proposal citations link selected RRL text to one proposal library
         ->assertSee('literature_citations', false);
 });
 
+test('a custom research agenda survives saving, reopening, and previewing a detailed proposal', function () {
+    $agenda = 'Community-led coastal resilience';
+    $payload = ($this->payload)(['research_agenda' => $agenda, 'save_as_draft' => '1']);
+
+    $this->actingAs($this->faculty)
+        ->putJson(route('faculty.proposal-drafts.detailed-proposal.update', $this->draft), $payload)
+        ->assertOk()
+        ->assertJsonPath('saved_as_draft', false);
+
+    $this->get(route('faculty.proposal-drafts.detailed-proposal.edit', $this->draft))
+        ->assertOk()
+        ->assertSee('>Others</option>', false)
+        ->assertSee('Specify your research agenda')
+        ->assertSee('value="'.$agenda.'"', false)
+        ->assertViewHas('sourceData', fn (array $sourceData): bool => $sourceData['research_agenda'] === $agenda);
+
+    $this->post(route('faculty.proposal-drafts.detailed-proposal.preview', $this->draft))
+        ->assertOk()
+        ->assertSee($agenda);
+});
+
 test('a complete detailed proposal autosave is promoted immediately', function () {
     $payload = ($this->payload)(['save_as_draft' => '1']);
     $payload['responsibilities'][0]['percentage_fixed'] = '1';

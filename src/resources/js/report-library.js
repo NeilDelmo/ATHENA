@@ -3,7 +3,6 @@ export function reportLibrary(storageKey) {
     const editableTarget = target => Boolean(target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-pdf-annotation-config]'));
     let wheelDelta = 0;
     let menuTarget = null;
-
     return {
         view: 'grid',
         size: 'medium',
@@ -13,6 +12,25 @@ export function reportLibrary(storageKey) {
         viewMenuY: 0,
         menuLabel: 'View',
         menuActions: [],
+        itemDetailsOpen: false,
+        openItemDetails(control) {
+            const library = control.closest('[data-project-file-library]');
+            this.itemDetailsOpen = true;
+            this.$nextTick(() => library.querySelector('[data-item-details-close]')?.focus());
+        },
+        dismissItemDetails(control) {
+            const library = control.closest('[data-project-file-library]');
+            const toggle = library.querySelector('[data-item-details-toggle]');
+            this.itemDetailsOpen = false;
+            if (toggle?.getClientRects().length) {
+                toggle.focus();
+                return;
+            }
+
+            const item = library.querySelector('[data-library-view-surface] [aria-pressed="true"]');
+            this.clearSelection();
+            item?.focus({ preventScroll: true });
+        },
         saving: false,
         stale: false,
         init() {

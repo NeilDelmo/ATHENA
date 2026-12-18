@@ -56,7 +56,7 @@
                     <a x-show="document.saved" x-cloak :href="document.downloadUrl" class="rh-button-secondary !min-h-12 gap-2 !text-base" :aria-label="'Download signed ' + document.label"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" stroke-linecap="round" stroke-linejoin="round" /></svg><span>Download</span></a>
                     @if ($canUploadSignedPapers)
                         <button data-replace-signed-copy type="button" x-show="document.saved && !document.busy" x-cloak @click="replacing = !replacing" :aria-expanded="replacing" class="rh-button-secondary !min-h-12 !text-base" :aria-label="'Replace signed copy for ' + document.label"><span x-text="replacing ? 'Cancel replacement' : 'Replace PDF'">Replace PDF</span></button>
-                        <div data-signed-dropzone x-show="!document.saved || replacing || document.busy" x-cloak class="order-first flex w-full flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-red-200 bg-red-50/50 p-5 transition-colors dark:border-red-900 dark:bg-red-950/20" :class="dragging ? '!border-brand !bg-red-100 dark:!bg-red-950' : ''"
+                        <div data-signed-dropzone x-show="!document.saved || replacing || document.busy" x-cloak class="order-first flex w-full flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-slate-300 bg-gray-50 p-5 transition-colors dark:border-slate-600 dark:bg-slate-800" :class="dragging ? '!border-brand !bg-slate-200 dark:!bg-slate-700' : ''"
                             @dragover.prevent.stop="if (!document.busy) dragging = true"
                             @dragleave.prevent.stop="if (!$el.contains($event.relatedTarget)) dragging = false"
                             @drop.prevent.stop="dragging = false; await drop(document, $event.dataTransfer.files); if (!document.error) replacing = false"
@@ -109,7 +109,7 @@
                 </header>
                 <div x-data="pdfAnnotationWorkspace({ pdfUrl: previewDocument.viewUrl, annotations: [], canAnnotate: false, fitWidth: true })" class="revision-pdf-viewer !h-[75dvh]">
                     <p x-show="loading" role="status" class="absolute inset-x-0 top-5 text-center text-base text-slate-600">Loading PDF…</p>
-                    <p x-show="loadError" x-cloak role="alert" class="m-4 rounded-lg bg-red-50 p-4 text-base text-red-800" x-text="loadError"></p>
+                    <p x-show="loadError" x-cloak role="alert" class="m-4 rounded-lg bg-gray-50 p-4 text-base text-red-800" x-text="loadError"></p>
                     <div x-ref="viewer" tabindex="0" aria-label="Signed paper preview" class="pdf-annotation-viewer revision-pdf-pages"></div>
                 </div>
             </section>

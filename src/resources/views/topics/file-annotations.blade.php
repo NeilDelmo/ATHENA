@@ -12,16 +12,14 @@
         <x-proposal-revision-pdf :configuration="$annotationConfiguration" />
     @else
         <x-slot name="header">
-            <x-page-header title="Review document" :subtitle="$file->label().' · Version '.$version->version_number.' · '.$file->original_filename">
-                <x-slot name="actions">
-                    <x-back-link fixed href="{{ $proposalWorkspaceUrl }}">Back to review</x-back-link>
-                </x-slot>
-            </x-page-header>
+            <x-page-header title="Review document" :subtitle="$file->label().' · Version '.$version->version_number.' · '.$file->original_filename" />
         </x-slot>
+
+        <x-back-link fixed href="{{ $proposalWorkspaceUrl }}">Back to review</x-back-link>
 
         <div x-data="pdfAnnotationWorkspace" data-pdf-annotation-config='@json($annotationConfiguration)' @resize.window="positionCommentComposer()" @scroll.window.capture="positionCommentComposer()" class="mx-auto max-w-[1600px] space-y-4">
             @if ($commentResponseLinks !== [])
-                <section data-comment-response-access aria-label="Comment Response paper" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30 sm:p-5">
+                <section data-comment-response-access aria-label="Comment Response paper" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-300 bg-gray-50 p-4 dark:border-slate-600 dark:bg-slate-800 sm:p-5">
                     <div class="max-w-3xl">
                         <h3 class="text-base font-bold text-gray-950 dark:text-white">Highlights → Comment Response paper</h3>
                         <p class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300">{{ $canAnnotate ? 'Saved highlights feed the Comment Response paper. Preview the draft here or from any Highlight page; sending the revision request shares the selected papers’ comments with Faculty.' : 'These comments belong to the Comment Response paper for the review below, together with the Faculty responses.' }}</p>
@@ -77,12 +75,12 @@
                 <div data-review-document-layout :class="[paperFocusOpen ? 'min-h-0 flex-1' : 'h-[76dvh] min-h-[32rem]', commentsOpen ? 'grid-rows-[minmax(8rem,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_380px]' : 'grid-rows-1 grid-cols-1']" class="grid min-w-0 lg:grid-rows-1">
                     <main class="min-h-0 min-w-0 overflow-hidden rounded-bl-2xl bg-slate-100 dark:bg-slate-950">
                         <div x-show="loading" role="status" class="p-8 text-center text-sm text-gray-600 dark:text-gray-300">Loading submitted PDF…</div>
-                        <div x-show="loadError" x-cloak role="alert" class="m-4 rounded-xl bg-red-50 p-4 text-sm text-red-800" x-text="loadError"></div>
+                        <div x-show="loadError" x-cloak role="alert" class="m-4 rounded-xl bg-gray-50 p-4 text-sm text-red-800 dark:text-red-200" x-text="loadError"></div>
                         <div x-ref="viewer" :data-active-reviewer="activeReviewer" tabindex="0" aria-label="Submitted document" @mouseup="captureTextSelection" :class="{ 'pdf-annotation-area-mode': mode !== 'text' }" class="pdf-annotation-viewer flex h-full flex-col [align-items:safe_center] gap-5 overflow-auto overscroll-contain p-3 sm:p-5"></div>
                     </main>
 
                     <aside id="review-document-comments" x-show="commentsOpen" class="min-w-0 max-h-[34dvh] overflow-y-auto border-t border-gray-200 p-4 dark:border-gray-800 lg:max-h-none lg:border-l lg:border-t-0">
-                        <div class="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30" aria-label="Active reviewer">
+                        <div class="mb-5 flex items-center gap-3 rounded-2xl border border-slate-300 bg-gray-100 p-4 dark:border-slate-600 dark:bg-slate-800" aria-label="Active reviewer">
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-700 text-sm font-bold text-white">
                                 <template x-if="config.researchHeadAvatar"><img :src="config.researchHeadAvatar" alt="" class="h-full w-full object-cover" x-on:error="config.researchHeadAvatar = null"></template>
                                 <span x-show="!config.researchHeadAvatar" x-text="reviewerInitials(config.researchHeadName || 'Research Head')"></span>
@@ -102,7 +100,7 @@
                                     </div>
                                     <div data-annotation-actions x-show="canAnnotate && annotation.canEdit && annotation.state === 'draft'" x-cloak class="mt-3 flex flex-wrap gap-2">
                                         <button data-edit-annotation type="button" :aria-label="'Edit comment ' + (index + 1)" @click.stop="editAnnotation(annotation)" :disabled="!!draftSelection || saving || !!deletingAnnotationId" class="inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-40 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">Edit</button>
-                                        <button data-remove-annotation type="button" :aria-label="'Delete comment ' + (index + 1)" @click.stop="deleteAnnotation(annotation)" :disabled="saving || !!deletingAnnotationId" class="inline-flex min-h-11 items-center rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950">Delete</button>
+                                        <button data-remove-annotation type="button" :aria-label="'Delete comment ' + (index + 1)" @click.stop="deleteAnnotation(annotation)" :disabled="saving || !!deletingAnnotationId" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-gray-100 disabled:opacity-40 dark:border-slate-600 dark:text-red-300 dark:hover:bg-slate-700">Delete</button>
                                     </div>
                                     <blockquote x-show="annotation.selectedText" class="mt-3 line-clamp-3 border-l-2 border-red-200 pl-3 text-sm leading-6 text-gray-500 dark:text-gray-400" x-text="annotation.selectedText"></blockquote>
                                     <p class="mt-3 whitespace-pre-line break-words text-base leading-7 text-gray-900 dark:text-gray-100" x-text="annotation.comment"></p>

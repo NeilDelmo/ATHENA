@@ -100,7 +100,7 @@
             <div class="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">{{ session('status') }}</div>
         @endif
         @if ($errors->any())
-            <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{{ $errors->first() }}</div>
+            <div class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-500 dark:bg-slate-800 dark:text-red-300">{{ $errors->first() }}</div>
         @endif
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -163,7 +163,7 @@
                                         @if ($member->avatar)
                                             <img src="{{ $member->avatar }}" alt="" class="h-10 w-10 shrink-0 rounded-xl bg-gray-100 object-cover dark:bg-slate-800">
                                         @else
-                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-black uppercase text-red-700 dark:bg-red-950/50 dark:text-red-300">{{ Str::substr($member->name, 0, 1) }}</div>
+                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-sm font-black uppercase text-red-700 dark:bg-slate-800 dark:text-red-300">{{ Str::substr($member->name, 0, 1) }}</div>
                                         @endif
                                         <div class="min-w-0">
                                             <span class="block break-words text-sm font-bold text-gray-900 dark:text-white">{{ $member->name }}</span>
@@ -173,7 +173,7 @@
                                                         <span class="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-black uppercase tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-200">Research Head</span>
                                                     @endif
                                                     @if ($isCoordinator)
-                                                        <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-[9px] font-black uppercase tracking-wide text-red-700 dark:bg-red-950/50 dark:text-red-300" title="Research Coordinator">
+                                                        <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-[9px] font-black uppercase tracking-wide text-red-700 dark:bg-slate-800 dark:text-red-300" title="Research Coordinator">
                                                             <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10.87 2.5a1 1 0 0 0-1.74 0L7.31 5.72l-3.65.74a1 1 0 0 0-.54 1.67l2.52 2.74-.43 3.7a1 1 0 0 0 1.41 1.03L10 14.05l3.38 1.55a1 1 0 0 0 1.41-1.03l-.43-3.7 2.52-2.74a1 1 0 0 0-.54-1.67l-3.65-.74-1.82-3.22Z" clip-rule="evenodd" /></svg>
                                                             Research Coordinator
                                                         </span>
@@ -201,7 +201,7 @@
                                             type="button"
                                             x-on:click="openRoleDialog(@js($member->name), @js(route('research_head.faculty-directory.coordinator', $member)), @js($isCoordinator), 'Research Coordinator', @js($member->college), @js($replacementCoordinator))"
                                             aria-label="{{ $isCoordinator ? 'Remove Research Coordinator from ' : 'Assign Research Coordinator to ' }}{{ $member->name }}"
-                                            class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition {{ $isCoordinator ? 'border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40' : 'border-gray-200 text-gray-700 hover:border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-red-900 dark:hover:bg-red-950/40 dark:hover:text-red-300' }}"
+                                            class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition {{ $isCoordinator ? 'border-slate-300 text-red-700 hover:bg-gray-100 dark:border-slate-600 dark:text-red-300 dark:hover:bg-slate-700' : 'border-gray-200 text-gray-700 hover:border-red-700 hover:bg-gray-100 hover:text-red-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-red-500 dark:hover:bg-slate-700 dark:hover:text-red-300' }}"
                                         >
                                             {{ $isCoordinator ? 'Remove' : 'Assign' }}
                                         </button>
@@ -256,7 +256,7 @@
                     <button type="button" x-on:click="dialogOpen = false" class="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Cancel">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
                     </button>
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-red-700 dark:bg-slate-800 dark:text-red-300">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.1a7.5 7.5 0 0 1 15 0" /></svg>
                     </div>
                     <h3 id="coordinator-dialog-title" class="mt-4 pr-8 text-lg font-black text-gray-900 dark:text-white" x-text="(isAssigned ? 'Remove ' : 'Assign ') + roleLabel + '?'"></h3>

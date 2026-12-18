@@ -25,7 +25,7 @@
         class="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)]"
     >
         <aside class="grid content-start gap-5">
-            <section class="rounded-2xl border border-red-200 bg-red-50 p-5">
+            <section class="rounded-2xl border border-slate-300 bg-gray-50 p-5">
                 <h3 class="text-base font-black text-gray-900">Proposal checklist</h3>
                 <ol class="mt-4 grid gap-4 text-xs leading-5 text-gray-700">
                     @foreach ([
@@ -108,13 +108,13 @@
                 @csrf
 
                 @if ($errors->submission->any())
-                    <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs leading-5 text-red-700" role="alert">
+                    <div class="rounded-xl border border-red-600 bg-gray-50 p-4 text-xs leading-5 text-red-700" role="alert">
                         <p class="font-black">Please review the following:</p>
                         <ul class="mt-2 list-disc space-y-1 pl-4">@foreach ($errors->submission->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                     </div>
                 @endif
 
-                <div x-show="validationMessage" x-cloak role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs leading-5 text-red-700">
+                <div x-show="validationMessage" x-cloak role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-xs leading-5 text-red-700">
                     <p class="font-black">Please review this step.</p>
                     <p class="mt-1" x-text="validationMessage"></p>
                 </div>
@@ -204,7 +204,7 @@
                                     <legend class="px-1 text-xs font-black text-gray-700">Gantt months <span class="text-red-600">Choose at least one</span></legend>
                                     <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
                                         <template x-for="month in months" :key="month">
-                                            <label :for="`entry-${entry.id}-month-${month}`" :class="!isMonthWithinDuration(month) ? 'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-300' : entry.months.includes(month) ? 'border-gray-500 bg-gray-200 text-gray-900' : 'border-gray-200 text-gray-600 hover:border-red-300 hover:bg-red-50'" class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-2 py-2 text-xs font-bold transition">
+                                            <label :for="`entry-${entry.id}-month-${month}`" :class="!isMonthWithinDuration(month) ? 'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-300' : entry.months.includes(month) ? 'border-gray-500 bg-gray-200 text-gray-900' : 'border-gray-200 text-gray-600 hover:border-red-700 hover:bg-slate-200'" class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-2 py-2 text-xs font-bold transition">
                                                 <input :id="`entry-${entry.id}-month-${month}`" :name="`entries[${index}][months][]`" :value="month" :disabled="!isMonthWithinDuration(month)" x-model.number="entry.months" @change="clearMonthError(index)" type="checkbox" class="rounded border-gray-300 text-red-600 focus:ring-red-500 disabled:cursor-not-allowed disabled:opacity-40">
                                                 <span>M<span x-text="month"></span></span>
                                             </label>
@@ -216,7 +216,7 @@
                         </template>
                     </div>
 
-                    <button x-show="entries.length < maxEntries" type="button" @click="addEntry()" class="inline-flex w-fit items-center gap-2 rounded-xl border border-dashed border-red-300 px-4 py-3 text-xs font-black text-red-600 transition hover:border-red-500 hover:bg-red-50">
+                    <button x-show="entries.length < maxEntries" type="button" @click="addEntry()" class="inline-flex w-fit items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-xs font-black text-red-600 transition hover:border-red-500 hover:bg-gray-100">
                         <span class="text-base leading-none">+</span> Add another objective
                     </button>
 
@@ -292,7 +292,7 @@
                         </div>
                     </div>
 
-                    <div x-show="previewError" x-cloak role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs leading-5 text-red-700">
+                    <div x-show="previewError" x-cloak role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-xs leading-5 text-red-700">
                         <p class="font-black">The preview could not be generated.</p>
                         <p class="mt-1" x-text="previewError"></p>
                     </div>
@@ -302,14 +302,14 @@
                         <iframe x-ref="previewFrame" :srcdoc="previewHtml" @load="proposalPreviewLoaded()" title="Official Work Plan preview" class="h-[42rem] w-full bg-gray-100"></iframe>
                     </div>
 
-                    <p x-show="downloadError" x-cloak class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700" x-text="downloadError"></p>
+                    <p x-show="downloadError" x-cloak class="rounded-xl border border-red-600 bg-gray-50 p-4 text-xs text-red-700" x-text="downloadError"></p>
                 </section>
 
                 <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <a x-show="step === 1" href="{{ route('faculty.dashboard') }}" class="inline-flex items-center justify-center rounded-xl border border-gray-200 px-5 py-3 text-xs font-bold text-gray-600 transition hover:bg-gray-50">Cancel</a>
-                        <button x-show="step > 1" x-cloak type="button" @click="previousStep()" class="group inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-black text-gray-700 shadow-sm transition duration-150 hover:-translate-y-px hover:border-red-300 hover:bg-red-50 hover:text-red-700 hover:shadow focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 transition group-hover:bg-red-100 group-hover:text-red-700" aria-hidden="true">
+                        <button x-show="step > 1" x-cloak type="button" @click="previousStep()" class="group inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-black text-gray-700 shadow-sm transition duration-150 hover:-translate-y-px hover:border-red-700 hover:bg-gray-100 hover:text-red-700 hover:shadow focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-red-600 transition group-hover:bg-slate-200 group-hover:text-red-700" aria-hidden="true">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.25" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                                 </svg>
@@ -322,7 +322,7 @@
                         <button x-show="step < 3" type="button" @click="nextStep()" class="rounded-xl bg-red-600 px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-red-700">Continue</button>
                         <button x-show="step === 3" x-cloak type="button" @click="generatePreview()" class="rounded-xl bg-red-600 px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-red-700">Review proposal</button>
                         <button x-show="step === 4" x-cloak type="button" @click="generatePreview()" :disabled="previewLoading" class="rounded-xl border border-gray-200 px-5 py-3 text-xs font-bold text-gray-600 transition hover:bg-gray-50 disabled:cursor-wait disabled:opacity-60">Refresh preview</button>
-                        <button x-show="step === 4" x-cloak type="button" @click="downloadDocument()" :disabled="downloadLoading" class="rounded-xl border border-red-200 px-5 py-3 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-wait disabled:opacity-60" x-text="downloadLoading ? 'Preparing Word file…' : 'Download Word file'"></button>
+                        <button x-show="step === 4" x-cloak type="button" @click="downloadDocument()" :disabled="downloadLoading" class="rounded-xl border border-slate-300 px-5 py-3 text-xs font-bold text-red-700 transition hover:bg-gray-100 disabled:cursor-wait disabled:opacity-60" x-text="downloadLoading ? 'Preparing Word file…' : 'Download Word file'"></button>
                         <button x-show="step === 4" x-cloak type="submit" class="rounded-xl bg-red-600 px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-red-700">Submit project</button>
                     </div>
                 </div>

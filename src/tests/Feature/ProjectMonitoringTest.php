@@ -361,6 +361,7 @@ test('three quarterly report pairs preserve approved values and editable results
     $this->post(route('research_head.narrative-progress-reports.signed-copy.store', $terminal), [
         'signed_report' => UploadedFile::fake()->createWithContent('signed-terminal.pdf', '%PDF-1.7 signed terminal report'),
     ])->assertSessionHasNoErrors();
+    recordAcceptedFinalDeliverables($this->topic);
     $this->patch(route('research_head.projects.update-status', $this->topic), ['project_status' => 'completed', 'completion_confirmed' => true])->assertSessionHasNoErrors();
     expect($this->topic->fresh()->project_status)->toBe('completed');
     $this->actingAs($this->researcher)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER]);
@@ -743,10 +744,12 @@ test('monitoring prioritizes paired quarterly reports and terminal closeout in c
         'methodology' => 'Pilot testing.', 'results_discussion' => 'Validated maintenance records.',
         'review_status' => 'reviewed', 'photos' => [],
     ]);
+    $signedPdf = "%PDF-1.4\nSigned terminal report";
+    Storage::disk('local')->put('signed-terminal.pdf', $signedPdf);
     $terminal = $progress->replicate();
     $terminal->fill([
         'report_type' => 'terminal', 'submission_date' => '2026-07-01', 'reporting_quarter' => null,
-        'terminal_data' => ['signed_copy' => ['path' => 'signed-terminal.pdf', 'original_filename' => 'signed-terminal.pdf']],
+        'terminal_data' => ['signed_copy' => ['path' => 'signed-terminal.pdf', 'original_filename' => 'signed-terminal.pdf', 'checksum' => hash('sha256', $signedPdf)]],
     ])->save();
     $olderProgress = $progress->replicate();
     $olderProgress->fill(['reporting_quarter' => null, 'reporting_date' => null])->save();
@@ -764,15 +767,14 @@ test('monitoring prioritizes paired quarterly reports and terminal closeout in c
 
     expect($tabs->item(0)->getAttribute('id'))->toBe('project-monitoring-tab-button')
         ->and($quarter)->not->toBeNull()
-        ->and($quarter->textContent)->toContain('Reviewed', 'View')
-        ->and($xpath->query('./th | ./td', $quarter)->length)->toBe(5)
-        ->and($xpath->query('.//*[@data-quarter-deadline]', $quarter)->length)->toBe(1)
-        ->and($xpath->query('.//*[@data-quarter-targets]', $quarter)->length)->toBe(1)
-        ->and($xpath->query('.//*[@data-monitoring-report-status]', $quarter)->item(0)->getAttribute('class'))->not->toContain('sr-only')
-        ->and($xpath->query('.//button[@data-monitoring-action]/*[local-name()="svg"]', $quarter)->length)->toBe(1)
-        ->and($xpath->query('.//button[@data-monitoring-action]', $quarter)->item(0)->getAttribute('title'))->toContain('Reviewed')
-        ->and($xpath->query('//*[@id="quarterly-reports"]')->item(0)->textContent)->not->toContain('reporting periods')
-        ->and($xpath->query('.//*[@data-progress-quarter="1"]//button', $quarter)->item(0)->getAttribute('aria-controls'))
+        ->and($quarter->textContent)->toContain('Monitoring tool', 'Progress report', 'Open')
+        ->and($quarter->textContent)->not->toContain('Accepted', 'Deadline')
+        ->and($xpath->query('//*[@data-reporting-quarter="2"]')->item(0)->textContent)->toContain('No reports on file')
+        ->and($xpath->query('//*[@data-reporting-quarter="2"]//button')->length)->toBe(0)
+        ->and($xpath->query('//*[@id="terminal-reports"]/following-sibling::section[@id="progress-reports"]')->length)->toBe(1)
+        ->and($xpath->query('//*[@id="project-monitoring"]//*[@data-project-monitoring-details]')->length)->toBe(0)
+        ->and($xpath->query('.//button[@aria-label="View monitoring tool for Q1"]', $quarter)->item(0)->getAttribute('aria-controls'))->toBe('monitoring-tool-'.$tool->id)
+        ->and($xpath->query('.//button[@aria-label="View progress report for Q1"]', $quarter)->item(0)->getAttribute('aria-controls'))
         ->toBe('narrative-report-'.$progress->id)
         ->and($xpath->query('//*[@id="narrative-report-'.$progress->id.'"]')->item(0)->getAttribute('x-show'))
         ->toBe("openReportId === 'narrative-report-{$progress->id}'")
@@ -794,7 +796,7 @@ test('monitoring prioritizes paired quarterly reports and terminal closeout in c
         ->and($xpath->query('//*[@data-reporting-quarter="1"]//*[@role="progressbar"]')->length)->toBe(0)
         ->and($xpath->query('//*[@data-progress-report-detail]')->item(0)->textContent)->not->toContain('Pilot complete.', 'Validated maintenance records.')
         ->and($terminalSection)->not->toBeNull()
-        ->and($terminalSection->textContent)->toContain('Reviewed', 'Signed terminal PDF uploaded')
+        ->and($terminalSection->textContent)->toContain('View terminal report', 'Download signed PDF')
         ->and($xpath->query('//*[@data-project-record-menu]//*[@role="tab"]')->length)->toBe(3)
         ->and($xpath->query('//*[@data-project-record-menu]//*[@role="tab"]/*[local-name()="svg"]')->length)->toBe(3)
         ->and(trim($xpath->query('//*[@data-project-record-menu]/summary')->item(0)->textContent))->toBe('')
@@ -802,7 +804,8 @@ test('monitoring prioritizes paired quarterly reports and terminal closeout in c
         ->and($xpath->query('//*[@data-project-record-menu]')->item(0)->hasAttribute('open'))->toBeFalse()
         ->and($xpath->query('//*[@id="notice-to-proceed-tab-button" or @id="notice-to-proceed-tab"]')->length)->toBe(0)
         ->and($xpath->query('//*[@id="terminal-reports"]//ol')->length)->toBe(0)
-        ->and($xpath->query('//*[@id="terminal-reports"]//a')->length)->toBe(1)
+        ->and($xpath->query('//*[@id="terminal-reports"]//a[normalize-space(.)="View terminal report"]')->item(0)->getAttribute('href'))->toBe(route('project-narrative-reports.show', $terminal))
+        ->and($xpath->query('//*[@id="terminal-reports"]//a[normalize-space(.)="Download signed PDF"]')->item(0)->getAttribute('href'))->toBe(route('project-narrative-reports.signed-copy.download', $terminal))
         ->and($xpath->query('//*[@id="narrative-report-history"]//*[@id="narrative-report-'.$olderProgress->id.'"]')->length)->toBe($workspace === 'research_head' ? 0 : 1)
         ->and($olderProgress->fresh()->reporting_quarter)->toBeNull()
         ->and($xpath->query('//*[@id="monitoring-tool-'.$tool->id.'"]')->length)->toBe(1)
@@ -824,13 +827,7 @@ test('monitoring prioritizes paired quarterly reports and terminal closeout in c
         expect($xpath->query('.//button[@data-close-quarter-report and @aria-label="Close report"]', $panel)->length)->toBe(1)
             ->and($xpath->query('.//*[@data-quarter-report-heading]//*[contains(@class, "report-review-status")]/*[local-name()="svg"]', $panel)->length)->toBe(1);
     }
-    foreach (['data-monitoring-report-status', 'data-narrative-report-status'] as $attribute) {
-        $badge = $xpath->query('.//*[@'.$attribute.']', $quarter)->item(0);
-        expect($badge->getAttribute('class'))->toContain('report-review-status')
-            ->and($xpath->query('./*[local-name()="svg"]', $badge)->length)->toBe(1)
-            ->and($badge->getAttribute('title'))->toContain('Reviewed')
-            ->and($xpath->query('./span[@aria-hidden="true"]', $badge)->item(0)->textContent)->toBe('Accepted');
-    }
+    $this->get(route('project-narrative-reports.signed-copy.download', $terminal))->assertDownload('signed-terminal.pdf');
     expect($xpath->query('//*[@data-monitoring-report-detail]')->item(0)->textContent)->not->toContain('From this submitted Monitoring Tool.');
 
     foreach (['monitoring' => route('project-progress.monitoring-tool.view', $tool), 'progress' => route('project-narrative-reports.view', $progress)] as $kind => $url) {
@@ -2170,6 +2167,7 @@ test('a project requires the reviewed terminal reports signed PDF before complet
             'submission_date' => $period['opens_at'],
         ])->save();
     }
+    recordAcceptedFinalDeliverables($this->topic);
     $this->patch(route('research_head.projects.update-status', $this->topic), [
         'project_status' => TopicProposal::PROJECT_STATUS_COMPLETED,
         'completion_confirmed' => '1',
@@ -2196,7 +2194,7 @@ test('a project requires the reviewed terminal reports signed PDF before complet
         ->and($terminalReport->fresh()->getAttributes())->toBe($terminalBefore)
         ->and($monitoring->fresh()->review_status)->toBe('reviewed');
     $closedProject = $this->get(route('topics.show', $this->topic))->assertSuccessful()
-        ->assertSee('Reports are read-only.');
+        ->assertSee('Project archive')->assertDontSee('Next submission');
     $document = new DOMDocument;
     @$document->loadHTML($closedProject->getContent());
     expect((new DOMXPath($document))->query('//*[@data-project-status-manager]')->length)->toBe(0);

@@ -60,7 +60,7 @@
             </div>
         </section>
 
-        <section class="rounded-2xl border border-red-100 bg-red-50/40 p-4 shadow-sm dark:border-red-950/70 dark:bg-red-950/15 sm:p-5">
+        <section class="rounded-2xl border border-slate-300 bg-gray-50 p-4 shadow-sm dark:border-slate-600 dark:bg-slate-800 sm:p-5">
             <div class="flex items-start gap-3">
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-600 text-xs font-black text-white">01</span>
                 <div><p class="text-[11px] font-black uppercase tracking-[0.18em] text-red-700 dark:text-red-300">Submission window</p><h3 class="mt-1 text-lg font-black tracking-tight text-gray-950 dark:text-white">When faculty can submit</h3><p class="mt-1 text-xs leading-5 text-gray-600 dark:text-slate-400">Choose the opening and closing date, then set the time from the same calendar.</p></div>
@@ -106,16 +106,16 @@
         </section>
 
         @if ($errors->any())
-            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ $errors->first() }}</div>
+            <div class="rounded-2xl border border-red-600 bg-gray-50 p-4 text-sm font-semibold text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">{{ $errors->first() }}</div>
         @endif
     </div>
 
     <aside class="lg:sticky lg:top-6 lg:self-start">
-        <div class="rounded-2xl border border-dashed border-red-200 bg-red-50/50 p-4 dark:border-red-900/70 dark:bg-red-950/20">
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-gray-50 p-4 dark:border-slate-600 dark:bg-slate-800">
             <div class="flex items-start justify-between gap-3"><div><label class="text-sm font-black text-gray-800 dark:text-slate-100" for="{{ $imageInputId }}">{{ $isEditing ? 'Update poster image' : 'Reference poster image' }}</label><p class="mt-1 text-xs font-semibold text-gray-500 dark:text-slate-400">Optional · drop, paste, or browse your files</p></div><span class="rounded-full bg-white px-2 py-1 text-[10px] font-black uppercase tracking-wider text-red-700 shadow-sm dark:bg-slate-900 dark:text-red-300">Poster</span></div>
-            <label for="{{ $imageInputId }}" data-research-call-image-dropzone tabindex="0" class="group mt-4 flex min-h-[24rem] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-red-200 bg-white p-3 text-center transition hover:border-red-400 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-red-900 dark:bg-slate-950 dark:hover:border-red-700 dark:hover:bg-red-950/30">
+            <label for="{{ $imageInputId }}" data-research-call-image-dropzone tabindex="0" class="group mt-4 flex min-h-[24rem] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-white p-3 text-center transition hover:border-red-400 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:hover:border-red-700 dark:hover:bg-slate-700">
                 <input id="{{ $imageInputId }}" name="reference_image" type="file" accept="image/jpeg,image/png,image/webp" data-research-call-image class="sr-only">
-                <span data-research-call-image-empty class="{{ $currentImageUrl ? 'hidden' : 'flex' }} flex-col items-center gap-3 px-5 py-8"><span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-300"><svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V6.75A2.25 2.25 0 015.25 4.5h13.5A2.25 2.25 0 0121 6.75v10.5a2.25 2.25 0 01-2.25 2.25H8.25M3 16.5l3.75-3.75a2.25 2.25 0 013.182 0L12 13.818m-9 2.682 2.25 2.25m12-7.5 1.5-1.5M15 8.25h.008v.008H15V8.25z" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 19.5h6" /></svg></span><span><span class="block text-sm font-black text-gray-700 dark:text-slate-200">Drag and drop poster</span><span class="mt-1 block text-xs text-gray-400">or click to choose · Ctrl+V also works</span></span></span>
+                <span data-research-call-image-empty class="{{ $currentImageUrl ? 'hidden' : 'flex' }} flex-col items-center gap-3 px-5 py-8"><span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-50 text-red-600 dark:bg-slate-800 dark:text-red-300"><svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V6.75A2.25 2.25 0 015.25 4.5h13.5A2.25 2.25 0 0121 6.75v10.5a2.25 2.25 0 01-2.25 2.25H8.25M3 16.5l3.75-3.75a2.25 2.25 0 013.182 0L12 13.818m-9 2.682 2.25 2.25m12-7.5 1.5-1.5M15 8.25h.008v.008H15V8.25z" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 19.5h6" /></svg></span><span><span class="block text-sm font-black text-gray-700 dark:text-slate-200">Drag and drop poster</span><span class="mt-1 block text-xs text-gray-400">or click to choose · Ctrl+V also works</span></span></span>
                 <img data-research-call-image-preview src="{{ $currentImageUrl ?? '' }}" alt="{{ $isEditing ? 'Current research call poster preview' : 'Selected research call poster preview' }}" class="{{ $currentImageUrl ? '' : 'hidden' }} max-h-[34rem] w-full rounded-lg object-contain">
             </label>
             <div class="mt-3 flex items-center justify-between gap-3">
@@ -140,12 +140,12 @@
                     </section>
                 </div>
 
-                <section data-research-call-warning-section class="hidden rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-900/70 dark:bg-red-950/25">
+                <section data-research-call-warning-section class="hidden rounded-xl border border-red-600 bg-gray-50 p-3 dark:border-red-500 dark:bg-slate-800">
                     <h4 class="text-xs font-black text-red-800 dark:text-red-200">Review before saving</h4>
                     <ul data-research-call-warning-list class="mt-2 list-disc space-y-1 pl-4 text-xs leading-5 text-red-800 dark:text-red-200"></ul>
                 </section>
 
-                <section data-research-call-expired-schedule-section class="hidden rounded-xl border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950/35">
+                <section data-research-call-expired-schedule-section class="hidden rounded-xl border border-red-600 bg-gray-50 p-3 dark:border-red-800 dark:bg-slate-800">
                     <h4 class="text-xs font-black text-red-900 dark:text-red-100">Schedule needs replacement</h4>
                     <p data-research-call-expired-schedule-warning class="mt-1 text-xs font-semibold leading-5 text-red-800 dark:text-red-200"></p>
                 </section>

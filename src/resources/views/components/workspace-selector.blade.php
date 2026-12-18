@@ -39,11 +39,10 @@
                     <h1 id="workspace-selection-title" class="text-2xl font-extrabold tracking-tight sm:text-3xl">Choose your workspace</h1>
                     <p class="mt-2 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-400">Choose the workspace for what you want to work on.</p>
                 </div>
-                <x-back-link href="{{ route('dashboard') }}">Back to current workspace</x-back-link>
             </div>
 
             @error($field)
-                <div role="alert" class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ $message }}</div>
+                <div role="alert" class="mb-5 rounded-lg border border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">{{ $message }}</div>
             @enderror
 
             <div data-workspace-switch-status role="status" aria-live="polite" hidden class="mb-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -64,11 +63,11 @@
                     @endphp
                     <article data-workspace-option="{{ $key }}" data-current-workspace="{{ $isCurrent ? 'true' : 'false' }}" @class([
                         'flex min-w-0 flex-col rounded-xl border p-5',
-                        'border-[#7A0019] bg-red-50/40 dark:border-red-400 dark:bg-red-950/20' => $isCurrent,
+                        'border-[#7A0019] bg-brand-wash dark:border-red-400 dark:bg-slate-700' => $isCurrent,
                         'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900' => ! $isCurrent,
                     ]) aria-labelledby="{{ $titleId }}">
                         <div class="flex min-h-11 flex-wrap items-center justify-between gap-2">
-                            <span class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-red-50 text-[#7A0019] dark:bg-red-950/50 dark:text-red-300">
+                            <span class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-[#7A0019] dark:bg-slate-800 dark:text-red-300">
                                 @if ($key === 'vcrdes')
                                     <x-report-library-icon name="presentation" />
                                 @elseif ($key === 'research_head')
@@ -96,7 +95,7 @@
                             <button id="{{ $titleId }}-action" type="submit" aria-labelledby="{{ $titleId }}-action {{ $titleId }}" @class([
                                 'inline-flex min-h-11 w-full items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0019] disabled:cursor-wait disabled:opacity-60 dark:focus-visible:outline-red-300',
                                 'border-[#7A0019] bg-[#7A0019] text-white hover:bg-[#5C0013] dark:border-red-700 dark:bg-red-700 dark:hover:bg-red-800' => $isCurrent,
-                                'border-slate-300 bg-white text-[#7A0019] hover:border-[#7A0019] hover:bg-red-50 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200 dark:hover:border-red-400 dark:hover:bg-slate-700' => ! $isCurrent,
+                                'border-slate-300 bg-white text-[#7A0019] hover:border-[#7A0019] hover:bg-gray-100 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200 dark:hover:border-red-400 dark:hover:bg-slate-700' => ! $isCurrent,
                             ])>{{ $isCurrent ? 'Continue in workspace' : 'Enter workspace' }}</button>
                         </form>
                     </article>
@@ -112,4 +111,5 @@
             </footer>
         </div>
     </section>
+    <x-back-link href="{{ route('dashboard') }}">Back to current workspace</x-back-link>
 </main>

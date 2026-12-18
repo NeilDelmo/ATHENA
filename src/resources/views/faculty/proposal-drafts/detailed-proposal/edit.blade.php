@@ -3,10 +3,11 @@
         <x-page-header :title="$paper['label']" :subtitle="$proposalDraft->project_title">
             <x-slot name="actions">
                 <span data-detailed-proposal-completion-status class="text-base text-slate-700 dark:text-slate-200">{{ $detailedProposalComplete ? 'Complete' : ($detailedProposalDocument ? 'In progress' : 'Not started') }}</span>
-                <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
 
     @php
         $projectDetailsComplete = app(\App\Support\ProposalDraftReadiness::class)->projectDetailsAreComplete($proposalDraft);
@@ -90,7 +91,7 @@
             </x-proposal-alert>
         @endif
 
-        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" x-text="validationMessage"></div>
+        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm font-semibold text-red-800 dark:text-red-200" x-text="validationMessage"></div>
         <div x-show="proposalChangeNotice || proposalChangeError" x-cloak class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900" aria-live="polite" data-proposal-change-status>
             <p x-show="proposalChangeNotice" class="text-slate-700 dark:text-slate-200" x-text="proposalChangeNotice"></p>
             <p x-show="proposalChangeError" role="alert" class="text-red-800 dark:text-red-200" x-text="proposalChangeError"></p>
@@ -136,7 +137,7 @@
             <p data-proposal-required-legend class="text-xs text-gray-600 dark:text-slate-400"><span class="font-bold text-red-700 dark:text-red-400" aria-hidden="true">*</span> Required for submission.</p>
         <section data-revision-section="section-project-information" data-revision-shared-summary class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex justify-end">
-                <a href="{{ route('faculty.proposal-drafts.details.edit', $proposalDraft) }}" class="inline-flex shrink-0 rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Edit shared details</a>
+                <a href="{{ route('faculty.proposal-drafts.details.edit', $proposalDraft) }}" class="inline-flex shrink-0 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Edit shared details</a>
             </div>
             <dl class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="sm:col-span-2 lg:col-span-4"><dt class="text-[10px] font-black uppercase tracking-wider text-gray-500">{{ $sectionHeadings['project-information'] }}</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $proposalDraft->project_title }}</dd></div>
@@ -163,19 +164,27 @@
 
             <section data-revision-section="section-research-agenda" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
                 <h3 class="text-base font-black text-gray-900">Research alignment</h3>
-                <div class="mt-5">
+                @php
+                    $researchAgendas = config('detailed_proposal.research_agendas');
+                    $savedAgenda = $initialData['research_agenda'] ?? '';
+                    $savedAgenda = is_string($savedAgenda) ? $savedAgenda : '';
+                    $isCustomAgenda = $savedAgenda !== '' && ! in_array($savedAgenda, $researchAgendas, true);
+                @endphp
+                <div class="mt-5"
+                    x-data="{ agendaChoice: @js($isCustomAgenda ? '__other__' : $savedAgenda), customAgenda: @js($isCustomAgenda ? $savedAgenda : '') }"
+                    x-effect="researchAgenda = agendaChoice === '__other__' ? customAgenda : agendaChoice">
                     <label for="research-agenda" class="block text-xs font-black uppercase tracking-wider text-gray-600">{{ $sectionHeadings['research-agenda'] }} <x-required-mark /></label>
-                    @php($researchAgendas = config('detailed_proposal.research_agendas'))
-                    @php($savedAgenda = $sourceData['research_agenda'] ?? '')
-                    <select id="research-agenda" name="research_agenda" required x-model="researchAgenda" class="mt-2 block w-full rounded-xl border-gray-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600">
+                    <select id="research-agenda" @unless($isCustomAgenda) name="research_agenda" @endunless :name="agendaChoice === '__other__' ? null : 'research_agenda'" required x-model="agendaChoice" class="mt-2 block w-full rounded-xl border-gray-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600">
                         <option value="" disabled @selected($savedAgenda === '')>Select a research agenda</option>
-                        @if ($savedAgenda !== '' && ! in_array($savedAgenda, $researchAgendas, true))
-                            <option value="{{ $savedAgenda }}" selected>{{ $savedAgenda }} (previously saved)</option>
-                        @endif
                         @foreach ($researchAgendas as $agenda)
                             <option value="{{ $agenda }}" @selected($savedAgenda === $agenda)>{{ $agenda }}</option>
                         @endforeach
+                        <option value="__other__" @selected($isCustomAgenda)>Others</option>
                     </select>
+                    <div x-show="agendaChoice === '__other__'" x-cloak class="mt-3">
+                        <label for="custom-research-agenda" class="block text-xs font-black uppercase tracking-wider text-gray-600">Specify your research agenda <x-required-mark /></label>
+                        <input type="text" id="custom-research-agenda" name="research_agenda" value="{{ $isCustomAgenda ? $savedAgenda : '' }}" x-model="customAgenda" @disabled(! $isCustomAgenda) :disabled="agendaChoice !== '__other__'" required maxlength="500" class="mt-2 block w-full rounded-xl border-gray-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600">
+                    </div>
                 </div>
                 <fieldset data-revision-section="section-sdgs" data-detailed-proposal-validation-group="sdgs" tabindex="-1" class="mt-6">
                     <legend class="text-xs font-black uppercase tracking-wider text-gray-600">{{ $sectionHeadings['sdgs'] }} <x-required-mark /> <span class="font-normal normal-case text-gray-500">(Check all applicable SDG)</span></legend>
@@ -197,7 +206,7 @@
                 </div>
 
                 <div class="mt-5 grid gap-4 border-t border-gray-100 pt-5 dark:border-slate-800 lg:grid-cols-[minmax(0,1fr)_17rem]">
-                    <div class="rounded-2xl border border-red-100 bg-red-50/50 p-4 dark:border-red-950/80 dark:bg-red-950/20 sm:p-5">
+                    <div class="rounded-2xl border border-slate-300 bg-gray-50 p-4 dark:border-slate-600 dark:bg-slate-800 sm:p-5">
                         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <h4 class="text-sm font-black text-gray-900 dark:text-white">Add from the project team</h4>
@@ -214,8 +223,8 @@
                             </div>
                             <div id="workspace-person-options" x-show="workspacePickerOpen" x-transition.origin.top x-cloak role="listbox" class="absolute z-30 mt-2 max-h-72 w-full overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-xl shadow-gray-900/10 dark:border-slate-700 dark:bg-slate-800">
                                 <template x-for="person in filteredWorkspacePeople()" :key="person.key">
-                                    <button type="button" role="option" x-on:click="addWorkspacePerson(person.key)" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-red-50 focus:bg-red-50 focus:outline-none dark:hover:bg-red-950/40 dark:focus:bg-red-950/40">
-                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-100 text-xs font-black text-red-700 ring-1 ring-red-200 dark:bg-red-950 dark:text-red-200 dark:ring-red-900">
+                                    <button type="button" role="option" x-on:click="addWorkspacePerson(person.key)" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:hover:bg-slate-700 dark:focus:bg-red-950/40">
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-xs font-black text-red-700 ring-1 ring-slate-300 dark:bg-slate-800 dark:text-red-200 dark:ring-red-900">
                                             <img x-show="person.avatar" x-bind:src="person.avatar" x-bind:alt="personDisplayName(person.name)" x-on:error="person.avatar = ''" class="h-full w-full object-cover">
                                             <span x-show="!person.avatar" x-text="personInitials(person.name)"></span>
                                         </span>
@@ -319,7 +328,7 @@
                 <div class="mt-5 space-y-3" data-specific-objectives-fields>
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h4 class="text-xs font-black uppercase tracking-wider text-gray-600">Specific objectives <x-required-mark /> <span class="font-normal normal-case text-gray-500">At least one</span></h4>
-                        <button type="button" x-on:click="addSpecificObjective" class="inline-flex shrink-0 rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-50">Add specific objective</button>
+                        <button type="button" x-on:click="addSpecificObjective" class="inline-flex shrink-0 rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-red-700 hover:border-red-700 hover:bg-gray-100">Add specific objective</button>
                     </div>
                     <p class="text-xs leading-5 text-gray-500">Describe the concrete results or tasks your project will achieve. Text in General objective does not fill these fields.</p>
                     <p x-show="requirementsReviewed && completionErrors.specific_objectives" x-cloak class="text-xs font-semibold text-red-700 dark:text-red-300" x-text="(completionErrors.specific_objectives || []).join(' ')"></p>
@@ -404,6 +413,12 @@
                         </x-dropdown>
                     </div>
                 </div>
+                @if ($initialLiteratureSourceId)
+                    <div x-show="initialLiteratureNotice" x-cloak class="mt-3 flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                        <p role="status" x-text="initialLiteratureNotice"></p>
+                        <button type="button" @click="initialLiteratureNotice = ''" class="min-h-9 font-semibold underline underline-offset-2 focus-visible:outline-red-600">Dismiss</button>
+                    </div>
+                @endif
                 <x-proposal-figure-input section="related_literature" compact />
                 <textarea id="related-literature" name="related_literature" rows="10" required maxlength="{{ config('detailed_proposal.maximum_narrative_length') * 2 + 2 }}" x-model="relatedLiterature" data-semantic-editor class="mt-3 block w-full scroll-mt-36 rounded-lg border-gray-300 text-sm leading-6 shadow-sm focus:border-red-700 focus:ring-red-700 dark:border-slate-600 dark:bg-slate-900 dark:text-white"></textarea>
             </section>
@@ -528,7 +543,7 @@
             </noscript>
         </form>
 
-        <div x-show="previewError || downloadError" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" x-text="previewError || downloadError"></div>
+        <div x-show="previewError || downloadError" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:text-red-200" x-text="previewError || downloadError"></div>
         </div>
         <x-detailed-proposal-preview />
         </div>

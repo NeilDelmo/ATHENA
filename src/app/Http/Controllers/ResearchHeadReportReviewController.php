@@ -14,7 +14,7 @@ class ResearchHeadReportReviewController extends Controller
     {
         Gate::authorize('viewAny', TopicProposal::class);
         $filters = $request->validate([
-            'type' => ['nullable', 'in:quarterly,progress,terminal'],
+            'type' => ['nullable', 'in:quarterly,progress,terminal,final'],
             'status' => ['nullable', 'in:pending,revision_requested,reviewed,all'],
             'search' => ['nullable', 'string', 'max:200'],
         ]);

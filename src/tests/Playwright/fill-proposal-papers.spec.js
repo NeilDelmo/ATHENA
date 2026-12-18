@@ -97,7 +97,9 @@ async function fillDetailedProposal(page, draftId) {
     const form = page.locator('[data-detailed-proposal-autosave-form]');
     await expect(form).toBeVisible();
 
-    await fillValue(form.locator('#research-agenda'), 'Digital transformation, food security, and data-driven decision support');
+    const agenda = form.locator('#research-agenda');
+    if (!await agenda.inputValue()) await agenda.selectOption({ label: 'Others' });
+    await fillValue(form.locator('#custom-research-agenda'), 'Digital transformation, food security, and data-driven decision support');
     await form.locator('input[name="sdgs[]"]').first().check();
     await fillValue(form.locator('#leader-name'), proposal.leaderName, true);
     await fillValue(form.locator('#leader-email'), proposal.leaderEmail, true);

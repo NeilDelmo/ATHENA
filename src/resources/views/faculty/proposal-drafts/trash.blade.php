@@ -3,7 +3,7 @@
         <x-page-header title="Proposal Trash" subtitle="Recover your drafts and shared drafts approved for deletion." />
     </x-slot>
     <div class="space-y-5" data-proposal-trash>
-        <aside class="flex items-start gap-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-4 text-slate-800 sm:px-5 dark:border-rose-900 dark:bg-rose-950/40 dark:text-slate-100" aria-labelledby="proposal-trash-recovery">
+        <aside class="flex items-start gap-4 rounded-2xl border border-slate-300 bg-gray-100 px-4 py-4 text-slate-800 sm:px-5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" aria-labelledby="proposal-trash-recovery">
             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[#7A0019] dark:bg-rose-950 dark:text-rose-200">
                 <x-report-library-icon name="history" />
             </span>
@@ -19,7 +19,7 @@
             <p role="status" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{{ session('trash_warning') }}</p>
         @endif
         @error('confirmed')
-            <p role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-base font-semibold text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">Confirm permanent deletion to remove this draft.</p>
+            <p role="alert" class="rounded-xl border border-slate-300 bg-gray-100 px-4 py-3 text-base font-semibold text-rose-900 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-200">Confirm permanent deletion to remove this draft.</p>
         @enderror
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="trashed-proposals-heading">
             <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-4 sm:px-6 dark:border-slate-700 dark:bg-slate-800/60">
@@ -85,7 +85,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <input type="hidden" name="confirmed" value="0" data-proposal-confirmation>
-                                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-base font-bold text-[#7A0019] transition hover:border-rose-400 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-200 dark:hover:bg-rose-950/60"><x-report-library-icon name="remove" /> Delete permanently</button>
+                                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-bold text-[#7A0019] transition hover:border-rose-400 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-200 dark:hover:bg-slate-700"><x-report-library-icon name="remove" /> Delete permanently</button>
                                     </form>
                                 @endcan
                             </div>

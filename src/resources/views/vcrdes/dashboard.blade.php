@@ -19,14 +19,14 @@
         $statusLabels = ['ongoing' => 'Ongoing', 'delayed' => 'Delayed / overdue', 'awaiting' => 'Awaiting report / review', 'completed' => 'Completed'];
         $statusStyles = [
             'ongoing' => 'bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200',
-            'delayed' => 'bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200',
+            'delayed' => 'bg-gray-100 text-rose-800 dark:bg-slate-800 dark:text-rose-200',
             'awaiting' => 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200',
             'completed' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
         ];
     @endphp
     <div data-vcrdes-dashboard data-dashboard-palette="maroon-slate-white" class="role-dashboard">
         @if ($errors->any())
-            <p role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">{{ $errors->first() }}</p>
+            <p role="alert" class="rounded-xl border border-slate-300 bg-gray-50 p-4 text-sm text-rose-800 dark:border-slate-600 dark:bg-slate-800 dark:text-rose-200">{{ $errors->first() }}</p>
         @endif
 
         <section id="overview" aria-label="Research at a glance" class="scroll-mt-40">

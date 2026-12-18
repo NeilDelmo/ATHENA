@@ -13,6 +13,7 @@ use App\Support\ProposalPaperCatalog;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -136,7 +137,10 @@ class ProjectDocumentLibrary
             $this->appendMonitoringDocuments($topic, $viewer, $documents, $seenPaths);
         }
 
-        $topic->projectDocuments->each(function (ProjectDocument $document) use ($topic, $documents, $seenPaths): void {
+        $topic->projectDocuments->each(function (ProjectDocument $document) use ($topic, $documents, $seenPaths, $viewer): void {
+            if ($viewer->isUsingWorkspace(User::WORKSPACE_RESEARCH_HEAD) && $document->isAwaitingOfficeClearance()) {
+                return;
+            }
             if (! Storage::disk('local')->exists($document->file_path) || $seenPaths->contains($document->file_path)) {
                 return;
             }
@@ -146,6 +150,7 @@ class ProjectDocumentLibrary
             $documents->push([
                 'key' => 'project-document-'.$document->id,
                 'category' => $document->category,
+                'folder_id' => $document->folder_id,
                 'title' => $document->title,
                 'filename' => $document->original_filename,
                 'note' => $document->note,
@@ -153,7 +158,9 @@ class ProjectDocumentLibrary
                 'uploaded_by' => $document->uploadedBy?->name,
                 'uploaded_at' => $document->created_at,
                 'file_size' => $document->file_size,
-                'view_url' => route('topics.documents.view', [$topic, $document, ...($isImage ? ['preview' => 1] : [])]),
+                'view_url' => $document->mime_type === ProjectDocument::MIME_DOCX
+                    ? null
+                    : route('topics.documents.view', [$topic, $document, ...($isImage ? ['preview' => 1] : [])]),
                 'download_url' => route('topics.documents.download', [$topic, $document]),
                 'official' => false,
                 ...($isImage ? ['preview_kind' => 'image', 'thumbnail_url' => route('topics.documents.view', [$topic, $document, 'preview' => 1])] : []),
@@ -164,6 +171,8 @@ class ProjectDocumentLibrary
             ->sortByDesc(fn (array $document): int => $document['uploaded_at']?->getTimestamp() ?? 0)
             ->values();
 
+        $folders = DB::table('project_document_folders')->where('topic_id', $topic->id)
+            ->orderBy('name')->orderBy('id')->get(['id', 'parent_id', 'name']);
         $categories = collect(ProjectDocument::categoryOptions())
             ->map(fn (string $label, string $key): array => [
                 'key' => $key,
@@ -171,19 +180,21 @@ class ProjectDocumentLibrary
                 'description' => $this->categoryDescription($key),
                 'count' => $documents->where('category', $key)->count(),
             ])
-            ->filter(fn (array $category): bool => $category['count'] > 0)
+            ->filter(fn (array $category): bool => $category['count'] > 0
+                || ($category['key'] === ProjectDocument::CATEGORY_SUPPORTING_FILES && $folders->isNotEmpty()))
             ->values();
 
         return [
             'categories' => $categories,
             'documents' => $documents,
+            'folders' => $folders,
             'total' => $documents->count(),
-            'final_deliverables' => $topic->hasIssuedNoticeToProceed() ? $this->finalDeliverables($topic, $documents) : null,
+            'final_deliverables' => $topic->hasIssuedNoticeToProceed() ? $this->finalDeliverables($topic, $documents, $viewer) : null,
         ];
     }
 
     /** @param Collection<int, array<string, mixed>> $documents */
-    private function finalDeliverables(TopicProposal $topic, Collection $documents): array
+    private function finalDeliverables(TopicProposal $topic, Collection $documents, User $viewer): array
     {
         $terminal = $topic->narrativeReports->where('report_type', 'terminal')->where('submission_status', ProjectNarrativeReport::SUBMISSION_STATUS_SUBMITTED)->sortByDesc('id')->first();
         $signed = $terminal ? $documents->firstWhere('key', 'signed-narrative-report-'.$terminal->id) : null;
@@ -191,7 +202,14 @@ class ProjectDocumentLibrary
         $rows = [[
             'type' => 'terminal',
             'label' => 'Signed Terminal Report',
-            'status' => $signed ? 'Signed' : ($terminalFile ? 'Awaiting signed copy' : 'Not submitted'),
+            'ready' => $signed !== null && $terminal?->review_status === ProjectNarrativeReport::STATUS_REVIEWED,
+            'with_office' => $terminal?->isAwaitingSecretaryReview() ?? false,
+            'status' => match (true) {
+                $signed !== null => 'Signed',
+                $terminal === null => 'Not submitted',
+                $terminal->isAwaitingSecretaryReview() => 'Awaiting office review',
+                default => 'Awaiting signed copy',
+            },
             'document' => $signed,
             'report_url' => $terminalFile ? route('project-narrative-reports.show', $terminal) : route('topics.show', $topic).'#terminal-reports',
         ]];
@@ -200,23 +218,31 @@ class ProjectDocumentLibrary
             ->sortByDesc('id')
             ->groupBy('deliverable_type');
 
+        $office = $viewer->isUsingWorkspace(User::WORKSPACE_RESEARCH_SECRETARY);
+        $canReview = $viewer->can('reviewFinalDeliverables', $topic);
         foreach (ProjectDocument::FINAL_DELIVERABLE_TYPES as $type => $label) {
             $upload = $latestUploads->get($type)?->first();
             $file = $upload ? $documents->firstWhere('key', 'project-document-'.$upload->id) : null;
+            $withOffice = $viewer->isUsingWorkspace(User::WORKSPACE_RESEARCH_HEAD) && $upload?->isAwaitingOfficeClearance();
+            $accepted = $file && $upload->isAcceptedFinalDeliverable();
             $rows[] = [
                 'type' => $type,
                 'label' => $label,
-                'status' => match ($file ? $upload->review_status : null) {
-                    ProjectDocument::REVIEW_PENDING => 'Awaiting review',
-                    ProjectDocument::REVIEW_ACCEPTED => 'Accepted',
-                    ProjectDocument::REVIEW_CORRECTIONS => 'Corrections requested',
+                'ready' => $accepted,
+                'status' => match ($file || $withOffice ? $upload->review_status : null) {
+                    ProjectDocument::REVIEW_PENDING => 'Awaiting secretary review',
+                    ProjectDocument::REVIEW_HEAD => 'Awaiting Research Head review',
+                    ProjectDocument::REVIEW_ACCEPTED => $accepted ? 'Accepted' : 'File unavailable',
+                    ProjectDocument::REVIEW_OFFICE_CORRECTIONS, ProjectDocument::REVIEW_CORRECTIONS => 'Corrections requested',
                     default => $upload ? 'File unavailable' : 'Not submitted',
                 },
                 'document' => $file,
                 'similarity_percentage' => $file ? $upload->similarity_percentage : null,
                 'remarks' => $file ? $upload->review_remarks : null,
-                'can_upload' => ! $file || $upload->review_status === ProjectDocument::REVIEW_CORRECTIONS,
-                'review_url' => $file && $upload->review_status === ProjectDocument::REVIEW_PENDING
+                'secretary_remarks' => $file ? $upload->secretary_remarks : null,
+                'can_upload' => ! $withOffice && (! $file || $upload->needsCorrections()),
+                'review_url' => $file && $canReview && $viewer->id !== $upload->secretary_reviewed_by
+                    && $upload->review_status === ($office ? ProjectDocument::REVIEW_PENDING : ProjectDocument::REVIEW_HEAD)
                     ? route('topics.final-deliverables.review', [$topic, $upload])
                     : null,
             ];
@@ -497,8 +523,11 @@ class ProjectDocumentLibrary
                 }
             }
 
+            $signedCopy = $report->signedCopy();
+            $sharedSignedPdf = $report->report_type === 'terminal' && $signedCopy !== null
+                && $report->official_pdf_path === $signedCopy['path'];
             $hasStoredPdf = filled($report->official_pdf_path);
-            if (($hasStoredPdf && Storage::disk('local')->exists($report->official_pdf_path)
+            if (($hasStoredPdf && ! $sharedSignedPdf && Storage::disk('local')->exists($report->official_pdf_path)
                 && ! $seenPaths->contains($report->official_pdf_path))
                 || (! $hasStoredPdf && $report->report_type === 'progress')) {
                 if ($hasStoredPdf) {
@@ -521,8 +550,6 @@ class ProjectDocumentLibrary
                 ]);
             }
 
-            $signedCopy = $report->signedCopy();
-
             if ($signedCopy === null
                 || ! Storage::disk('local')->exists($signedCopy['path'])
                 || $seenPaths->contains($signedCopy['path'])) {
@@ -538,7 +565,7 @@ class ProjectDocumentLibrary
                 'note' => null,
                 'source' => 'Project reporting',
                 'uploaded_by' => $report->reviewer?->name,
-                'uploaded_at' => filled($signedCopy['uploaded_at']) ? Carbon::parse($signedCopy['uploaded_at']) : $report->updated_at,
+                'uploaded_at' => filled($signedCopy['uploaded_at'] ?? null) ? Carbon::parse($signedCopy['uploaded_at']) : $report->updated_at,
                 'file_size' => $signedCopy['size'] ?? null,
                 'view_url' => null,
                 'download_url' => route('project-narrative-reports.signed-copy.download', $report),
@@ -552,7 +579,7 @@ class ProjectDocumentLibrary
         return match ($category) {
             ProjectDocument::CATEGORY_PROPOSAL_PAPERS => 'Submitted proposal papers across versions.',
             ProjectDocument::CATEGORY_ASSESSMENT_FORMS => 'Submitted GAD checklists and screening forms.',
-            ProjectDocument::CATEGORY_SIGNED_PAPERS => 'Signed PDFs, including accepted copies from GAD and initial screening reviews.',
+            ProjectDocument::CATEGORY_SIGNED_PAPERS => 'Signed proposal documents and signed Terminal Reports.',
             ProjectDocument::CATEGORY_REVIEWS_RESPONSES => 'Assessments, evaluations, and comment-response papers.',
             ProjectDocument::CATEGORY_NOTICE_TO_PROCEED => 'The project’s official authority to begin.',
             ProjectDocument::CATEGORY_MONITORING_REPORTS => 'Monitoring Tools, Progress Reports, and terminal reports, with their project posters.',

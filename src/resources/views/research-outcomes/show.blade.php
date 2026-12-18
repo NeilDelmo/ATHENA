@@ -5,10 +5,11 @@
                 @if ($outcome->topic_id)
                     <a wire:navigate href="{{ route('topics.show', $outcome->topic_id) }}#project-monitoring" class="dashboard-action">Project archive</a>
                 @endif
-                <x-back-link href="{{ route('research-outcomes.index') }}">Back to projects</x-back-link>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link href="{{ route('research-outcomes.index') }}">Back to projects</x-back-link>
     <div class="mx-auto max-w-3xl space-y-5">
         @if (session('success'))<p role="status" class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-200">{{ session('success') }}</p>@endif
         <section class="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-950">
@@ -43,7 +44,7 @@
             <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-950">
                 <h2 class="text-base font-semibold text-slate-900 dark:text-white">Project labels</h2>
                 <ul class="flex flex-wrap gap-2">
-                    @forelse ($outcome->labels as $label)<li class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-brand dark:bg-red-950/40 dark:text-red-200">{{ App\Models\ResearchOutcome::LABELS[$label] }}</li>
+                    @forelse ($outcome->labels as $label)<li class="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-brand dark:bg-slate-800 dark:text-red-200">{{ App\Models\ResearchOutcome::LABELS[$label] }}</li>
                     @empty<li class="text-sm text-slate-500 dark:text-slate-400">No labels recorded</li>@endforelse
                 </ul>
                 <p class="text-sm text-slate-600 dark:text-slate-300">The team leader maintains these labels.</p>

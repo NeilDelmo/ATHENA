@@ -66,15 +66,10 @@ class AnnouncementImageController extends Controller
         );
         abort_unless(Storage::disk('local')->exists($announcementImage->image_path), 404);
 
-        return Storage::disk('local')->response(
-            $announcementImage->image_path,
-            basename($announcementImage->image_path),
-            [
-                'Content-Type' => Storage::disk('local')->mimeType($announcementImage->image_path),
-                'Content-Disposition' => 'inline',
-                'X-Content-Type-Options' => 'nosniff',
-            ],
-        );
+        return Storage::disk('local')->response($announcementImage->image_path, headers: [
+            'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
+        ])->setEtag(hash('sha256', $announcementImage->image_path));
     }
 
     public function archive(AnnouncementImage $announcementImage): RedirectResponse

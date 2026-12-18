@@ -6,6 +6,7 @@ use App\Models\ProposalDraft;
 use App\Models\ResearchCall;
 use App\Models\User;
 use App\Services\LiteratureFullTextPreviewService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Role;
 
@@ -650,11 +651,16 @@ test('only papers linked to a proposal appear in that detailed proposal', functi
     $this->actingAs($this->faculty)
         ->get(route('faculty.proposal-drafts.detailed-proposal.edit', $this->draft))
         ->assertOk()
-        ->assertSee('Open Sources')
+        ->assertSee('Find sources')
+        ->assertSee('id="proposal-source-dialog-heading"', false)
+        ->assertViewHas('literatureSources', fn (Collection $sources): bool => $sources->contains(
+            fn (array $link): bool => $link['literature_source_id'] === $sourceId && $link['is_saved'],
+        ))
         ->assertSee('Online publications')
         ->assertSee('Bookmarked proposal sources')
         ->assertSee('Add source')
         ->assertSee('Insert citation')
+        ->assertDontSee('x-text="initialLiteratureNotice"', false)
         ->assertSee('Community Participation in Mangrove Monitoring')
         ->assertSee('Saved excerpts &amp; notes', false)
         ->assertSee('Draft from selected evidence')
@@ -705,7 +711,7 @@ test('linking a shared paper does not reserve an IEEE reference number', functio
         ->and($literatureSources->pluck('rrl_citation')->all())->toBe([null, null]);
 });
 
-test('a shared paper can be staged directly in the selected detailed proposal', function () {
+test('a shared paper can be staged directly in the selected detailed proposal', function (string $action) {
     $sourceId = $this->actingAs($this->faculty)
         ->postJson(route('research-support.literature-library.store'), $this->sourcePayload)
         ->assertCreated()
@@ -718,18 +724,19 @@ test('a shared paper can be staged directly in the selected detailed proposal', 
 
     $url = route('faculty.proposal-drafts.detailed-proposal.edit', $this->draft).'?'.http_build_query([
         'literature_source' => $proposalLinkId,
-        'apply_to' => 'both',
+        'apply_to' => $action,
     ]);
 
     $response = $this->actingAs($this->faculty)
         ->get($url)
         ->assertOk()
         ->assertViewHas('initialLiteratureSourceId', $proposalLinkId)
-        ->assertViewHas('initialLiteratureAction', 'both')
+        ->assertViewHas('initialLiteratureAction', $action)
+        ->assertSeeInOrder(['for="related-literature"', 'x-text="initialLiteratureNotice"', 'id="related-literature"'], false)
         ->assertSee('Community Participation in Mangrove Monitoring');
 
     expect($response->viewData('literatureSources'))->toHaveCount(1);
-});
+})->with(['reference', 'both']);
 
 test('staged literature actions focus the matching detailed proposal field', function () {
     $editorJavaScript = file_get_contents(resource_path('js/detailed-proposal-editor.js'));

@@ -98,7 +98,7 @@
                 </x-proposal-writing-toolbar>
 
                 @error('notice_to_proceed')
-                    <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-base font-bold text-red-800">{{ $message }}</div>
+                    <div class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-base font-bold text-red-800 dark:text-red-200">{{ $message }}</div>
                 @enderror
 
                 <div class="space-y-6">
@@ -112,14 +112,14 @@
                                     <template x-for="(staffMember, index) in projectStaff" :key="index">
                                         <div class="flex min-w-0 items-center gap-2">
                                             <input data-project-staff-input type="text" :name="`researcher_names[${index}]`" x-model="projectStaff[index]" required maxlength="255" placeholder="Full name" class="block min-w-0 w-full" :aria-label="`Project staff member ${index + 1}`">
-                                            <button type="button" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:hover:bg-red-950/40 dark:hover:text-red-300" x-show="projectStaff.length > 1" @click="projectStaff.splice(index, 1)" :aria-label="`Remove project staff member ${index + 1}`"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" stroke-linecap="round" /></svg></button>
+                                            <button type="button" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-gray-100 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:hover:bg-slate-700 dark:hover:text-red-300" x-show="projectStaff.length > 1" @click="projectStaff.splice(index, 1)" :aria-label="`Remove project staff member ${index + 1}`"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" stroke-linecap="round" /></svg></button>
                                         </div>
                                     </template>
                                 </div>
                                 @error('researcher_names')<p class="mt-2 text-base font-semibold text-red-700">{{ $message }}</p>@enderror
                                 @error('researcher_names.*')<p class="mt-2 text-base font-semibold text-red-700">{{ $message }}</p>@enderror
                                 <div class="mt-3 space-y-3">
-                                    <button data-add-project-staff type="button" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-brand/30 bg-brand-wash/60 px-4 py-2.5 text-base font-semibold text-brand hover:border-brand/60 hover:bg-brand-wash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200 dark:hover:bg-rose-950/60" @click="projectStaff.push(''); $nextTick(() => $el.closest('[x-data]').querySelectorAll('[data-project-staff-input]').item(projectStaff.length - 1).focus())">
+                                    <button data-add-project-staff type="button" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-brand/30 bg-white px-4 py-2.5 text-base font-semibold text-brand hover:border-brand/60 hover:bg-brand-wash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-rose-800 dark:bg-slate-800 dark:text-rose-200 dark:hover:bg-slate-700" @click="projectStaff.push(''); $nextTick(() => $el.closest('[x-data]').querySelectorAll('[data-project-staff-input]').item(projectStaff.length - 1).focus())">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
                                         <span>Add project staff</span>
                                     </button>
@@ -237,7 +237,7 @@
                     </div>
                 </div>
 
-                <p x-show="previewError" x-cloak x-text="previewError" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-base font-semibold text-red-700"></p>
+                <p x-show="previewError" x-cloak x-text="previewError" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-base font-semibold text-red-700"></p>
 
                 <x-proposal-document-preview
                     panel-id="notice-to-proceed-preview-panel-{{ $topic->id }}"

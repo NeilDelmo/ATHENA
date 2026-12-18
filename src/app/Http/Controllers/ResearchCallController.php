@@ -296,15 +296,10 @@ class ResearchCallController extends Controller
         abort_unless($researchCall->reference_image_path, 404);
         abort_unless(Storage::disk('local')->exists($researchCall->reference_image_path), 404);
 
-        return Storage::disk('local')->response(
-            $researchCall->reference_image_path,
-            basename($researchCall->reference_image_path),
-            [
-                'Content-Type' => Storage::disk('local')->mimeType($researchCall->reference_image_path),
-                'Content-Disposition' => 'inline',
-                'X-Content-Type-Options' => 'nosniff',
-            ],
-        );
+        return Storage::disk('local')->response($researchCall->reference_image_path, headers: [
+            'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
+        ])->setEtag(hash('sha256', $researchCall->reference_image_path));
     }
 
     public function updateStatus(Request $request, ResearchCall $researchCall): RedirectResponse

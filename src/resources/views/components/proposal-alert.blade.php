@@ -2,8 +2,8 @@
 
 @php
     $styles = match ($type) {
-        'error' => 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200',
-        'warning' => 'border-red-600 bg-red-50 text-red-950 dark:bg-red-950/40 dark:text-red-100',
+        'error' => 'border-red-600 bg-gray-50 text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200',
+        'warning' => 'border-red-600 bg-gray-50 text-red-950 dark:bg-slate-800 dark:text-red-100',
         default => 'border-red-600 bg-gray-50 text-gray-950 dark:bg-slate-800/70 dark:text-white',
     };
 

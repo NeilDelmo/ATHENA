@@ -62,7 +62,7 @@
             <header class="border-b border-slate-200 px-5 py-4 dark:border-slate-700"><h2 id="workspace-action-heading" class="font-bold text-slate-950 dark:text-white">Needs your action</h2><p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">Current work for your {{ auth()->user()->activeWorkspaceLabel() }} workspace. Reading a notification does not complete it; finished work leaves this list automatically.</p></header>
             <ul class="divide-y divide-slate-100 dark:divide-slate-800">
                 <template x-for="action in pendingActions" :key="action.key">
-                    <li><a :href="action.url" :data-workspace-action="action.key" class="flex min-h-16 items-center justify-between gap-4 px-5 py-4 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand dark:hover:bg-red-950/30"><span class="min-w-0"><span class="block text-sm font-semibold text-brand dark:text-red-200" x-text="action.label"></span><span class="mt-1 block break-words text-sm leading-6 text-slate-700 dark:text-slate-300" x-text="action.title"></span></span><span aria-hidden="true" class="shrink-0 text-brand dark:text-red-300">→</span></a></li>
+                    <li><a :href="action.url" :data-workspace-action="action.key" class="flex min-h-16 items-center justify-between gap-4 px-5 py-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand dark:hover:bg-slate-700"><span class="min-w-0"><span class="block text-sm font-semibold text-brand dark:text-red-200" x-text="action.label"></span><span class="mt-1 block break-words text-sm leading-6 text-slate-700 dark:text-slate-300" x-text="action.title"></span></span><span aria-hidden="true" class="shrink-0 text-brand dark:text-red-300">→</span></a></li>
                 </template>
                 <li x-show="pendingActions.length === 0" class="px-5 py-10 text-center"><p class="font-semibold text-slate-900 dark:text-white">No work awaiting your action</p><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Your notification history remains in All activity.</p></li>
             </ul>
@@ -90,7 +90,7 @@
                             type="button"
                             @click="category = '{{ $category['key'] }}'"
                             class="flex min-w-max items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-left text-sm font-bold transition lg:w-full"
-                            :class="category === '{{ $category['key'] }}' ? 'bg-red-50 text-red-700 ring-1 ring-red-100 dark:bg-red-950/30 dark:text-red-300 dark:ring-red-900/50' : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800'"
+                            :class="category === '{{ $category['key'] }}' ? 'bg-brand-wash text-red-700 ring-1 ring-slate-300 dark:bg-slate-700 dark:text-red-300 dark:ring-slate-600' : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800'"
                             title="{{ $category['description'] }}"
                         >
                             <span class="flex items-center gap-2.5">
@@ -152,7 +152,7 @@
                             @endforeach
                             <button
                                 type="submit"
-                                class="group flex w-full items-start gap-3 border-b border-slate-100 px-4 py-4 text-left transition-colors last:border-0 dark:border-slate-800 sm:gap-4 sm:px-5 {{ $item['read_at'] ? 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/70' : 'bg-red-50/40 hover:bg-red-50 dark:bg-red-950/10 dark:hover:bg-red-950/20' }}"
+                                class="group flex w-full items-start gap-3 border-b border-slate-100 px-4 py-4 text-left transition-colors last:border-0 dark:border-slate-800 sm:gap-4 sm:px-5 {{ $item['read_at'] ? 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/70' : 'bg-brand-wash hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700' }}"
                             >
                                 <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full {{ $readStateDot }}"></span>
                                 <span class="min-w-0 flex-1">

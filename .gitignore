@@ -1,13 +1,15 @@
-# Root-level files that should stay local.
-/.env
-/.env.*
-!/.env.example
+# Local credentials, including copies in nested tools and backups.
+*.env
+.env.*
+!.env.example
+/auth.json
+/src/auth.json
+*.key
+*.pem
+*.p12
+*.pfx
 
 # The Laravel application lives in /src.
-/src/.env
-/src/.env.*
-!/src/.env.example
-/src/auth.json
 /src/.phpactor.json
 /src/.phpunit.cache
 /src/.phpunit.result.cache
@@ -26,16 +28,34 @@ npm-debug.log
 yarn-error.log
 
 # Laravel runtime files.
-/src/storage/*.key
+/src/storage/*.json
 /src/storage/pail
 *.log
 
-# Local database exports. Versioned schemas live under /src/database.
-/*.sql
-/src/*.sql
+# Database copies and dumps. Keep Laravel's versioned schema dumps.
+*.sql
+!/src/database/schema/*.sql
+*.sql.gz
+*.sql.zip
+*.ibd
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
 
-# Local student portal export.
-/src/public/images/Student Portal - Dashboard.pdf
+# Local student portal exports, including numbered downloads.
+Student Portal - Dashboard*.pdf
+
+# CD staging and distribution archives.
+/cd-burn/
+/*.iso
+/*.zip
+/*.7z
+/*.rar
+/src/*.iso
+/src/*.zip
+/src/*.7z
+/src/*.rar
 
 # Local editor and tool state.
 /.agents/
@@ -60,6 +80,8 @@ yarn-error.log
 # OS / local machine files.
 .DS_Store
 Thumbs.db
+desktop.ini
+~$*
 
 # Homestead.
 /src/Homestead.json
@@ -69,21 +91,24 @@ Thumbs.db
 /node_modules/
 /vendor/
 /bootstrap/cache/
-/database/*.sqlite
 /public/build/
 /storage/framework/
+
+# Test reports, captured sessions and local test credentials.
 /src/playwright-report/
 /src/playwright/.auth/
 /src/test-results/
 /src/scripts/jmeter/private/
 /src/scripts/jmeter/*.local.json
+*.jtl
+*.har
+*.postman_environment.json
 __pycache__/
 
 # Local test output and temporary files.
 /.tmp/
 /output/*
 !/output/ATHENA-ERD*.drawio
-/src/storage/session-debug.json
 /src/temp/
 /src/tmp/
 /tmp/*

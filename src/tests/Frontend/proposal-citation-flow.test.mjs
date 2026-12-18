@@ -23,7 +23,7 @@ const sources = [
     { id: 12, literature_source_id: 120, title: 'Habitat Recovery', authors: 'A. Reyes', year: 2025, reference: 'A. Reyes, "Habitat Recovery," Ecology Journal, 2025.' },
 ];
 
-async function openEditor(browser, width = 1440, dark = false) {
+async function openEditor(browser, width = 1440, dark = false, initialSource = {}) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const initializationErrors = [];
     page.on('pageerror', (error) => initializationErrors.push(error.message));
@@ -50,7 +50,10 @@ async function openEditor(browser, width = 1440, dark = false) {
         document.addEventListener('alpine:init', () => {
             ${app.slice(factoryStart, factoryEnd)}
             Alpine.data('citationFixture', () => {
-                const state = window.citationFactory({ literatureLibrarySearchUrl: '/library', literatureLibrarySaveUrl: '/library', literatureSearchUrl: '/search', literatureAttachUrlTemplate: '/proposal/sources/__literature_source__' });
+                const state = window.citationFactory({
+                    literatureLibrarySearchUrl: '/library', literatureLibrarySaveUrl: '/library', literatureSearchUrl: '/search',
+                    literatureAttachUrlTemplate: '/proposal/sources/__literature_source__', ...${JSON.stringify(initialSource)}
+                });
                 state.init = function () {
                     window.citationState = this;
                     this.literatureSources = ${JSON.stringify(sources)};
@@ -142,6 +145,47 @@ test('citation picker makes finding and adding sources visible without crowding 
             await expect(proposal).toHaveAttribute('aria-pressed', 'true');
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
             if (process.env.SOURCE_WORKSPACE_SCREENSHOT_DIRECTORY) await dialog.screenshot({ path: resolve(process.env.SOURCE_WORKSPACE_SCREENSHOT_DIRECTORY, `citation-tabs-${width}-${dark ? 'dark' : 'light'}.png`) });
+            await page.close();
+        }
+    } finally { await browser.close(); }
+});
+
+test('saved literature only inserts a paragraph and matching reference after RRL review', async () => {
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        const note = 'Local monitoring teams recorded changes in mangrove cover over time.';
+        for (const [action, status, insert] of [['reference', 'confirmed', false], ['both', 'draft', false], ['both', 'confirmed', true]]) {
+            const page = await openEditor(browser, 1440, false, {
+                initialLiteratureSourceId: sources[0].id,
+                initialLiteratureAction: action,
+            });
+            await page.evaluate(({ note, status }) => {
+                const state = window.citationState;
+                Object.assign(state.literatureSources[0], { rrl_note: note, rrl_draft_status: status, rrl_evidence_basis: 'full_text' });
+                state.applyInitialLiteratureSource();
+            }, { note, status });
+
+            const rrl = page.locator('#related-literature');
+            const references = page.locator('#references');
+            const notice = await page.evaluate(() => window.citationState.initialLiteratureNotice);
+            if (insert) {
+                assert.match(notice, /paragraph.*citation and reference/);
+                await expect(rrl).toHaveValue(/Community participation supports monitoring/);
+                assert.ok((await rrl.inputValue()).includes(note));
+                await expect(page.locator('.semantic-rich-text-editor [data-proposal-citation="7"]')).toHaveText('[1]');
+                await expect(references).toHaveValue(/Community Monitoring/);
+            } else {
+                await expect(rrl).toHaveValue('<p>Community participation supports monitoring.</p>');
+                await expect(references).toHaveValue('');
+                await expect(page.locator('#literature-citations')).toHaveValue('[]');
+                if (action === 'reference') {
+                    assert.match(notice, /Insert citation/);
+                    await cite(page, sources[0].title);
+                    await expect(references).toHaveValue(/Community Monitoring/);
+                } else {
+                    assert.match(notice, /No new paragraph/);
+                }
+            }
             await page.close();
         }
     } finally { await browser.close(); }

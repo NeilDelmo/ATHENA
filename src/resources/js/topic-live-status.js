@@ -39,7 +39,7 @@ export default function initializeTopicLiveStatus() {
         const link = document.createElement('a');
         link.href = target.href;
         link.textContent = action.label;
-        link.className = 'inline-flex min-h-11 items-center rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-800 hover:bg-red-50 dark:border-red-800 dark:bg-slate-900 dark:text-red-200';
+        link.className = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-red-800 hover:bg-gray-100 dark:border-red-800 dark:bg-slate-900 dark:text-red-200';
         return link;
     }
 

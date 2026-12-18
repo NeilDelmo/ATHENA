@@ -5,7 +5,7 @@
 
             <section data-revision-summary class="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:flex-row sm:items-start sm:justify-between sm:p-6" aria-labelledby="revision-workspace-title">
                 <div class="flex min-w-0 gap-4">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#7A0019] dark:bg-red-950/40 dark:text-red-300" aria-hidden="true">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-[#7A0019] dark:bg-slate-800 dark:text-red-300" aria-hidden="true">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3.75h7.5l3 3v13.5H6.75V3.75Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 3.75v3h3M9.5 11h5M9.5 14.5h5" /></svg>
                     </span>
                     <div class="min-w-0">
@@ -21,7 +21,7 @@
                         </div>
                     </div>
                 </div>
-                <span class="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-black text-[#7A0019] dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                <span class="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-red-600 bg-gray-50 px-3 py-1.5 text-xs font-black text-[#7A0019] dark:border-red-500 dark:bg-slate-800 dark:text-red-300">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" d="M12 8v5M12 16h.01" /></svg>
                     Revision required
                 </span>

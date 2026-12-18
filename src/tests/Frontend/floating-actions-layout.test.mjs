@@ -18,6 +18,7 @@ function component(source, tag, slot, fixed = true) {
     classes.push(source.match(/'class' => '([^']+)'/)?.[1] || '');
     return source.slice(source.indexOf(`<${tag}`), source.lastIndexOf(`</${tag}>`) + tag.length + 3)
         .replace(/@if[\s\S]*?@endif/g, '')
+        .replace(/@class\(\[[^\n]*?\]\)/g, '')
         .replace('{{ $slot }}', slot)
         .replace(/\{\{[\s\S]*?\}\}/, `class="${classes.join(' ')}" ${tag === 'a' ? `href="/proposal#attachments" ${fixed ? 'data-fixed-back-link' : ''} data-paper-cancel-exit` : (fixed ? 'data-monitoring-action-dock-fixed' : '')}`);
 }
@@ -30,17 +31,16 @@ function sourceFixtures() {
             const path = resolve(directory, file.name);
             if (file.isDirectory()) { collect(path); continue; }
             for (const match of readFileSync(path, 'utf8').matchAll(/<x-back-link\s([^>]*?)>(.*?)<\/x-back-link>/gs)) {
-                if (!/(?:^|\s)fixed(?:\s|$)/.test(match[1])) continue;
                 const label = match[2].replace(/\{\{.*?\}\}/gs, 'submitted proposal').trim();
                 pages.push({ view: path.slice(viewRoot.length + 1), html: component(back, 'a', label) });
             }
         }
     };
     collect(viewRoot);
-    const controls = `${component(back, 'a', 'Exit monitoring', false)}<button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Save draft</button><button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Preview report</button><form action="/prepare" method="POST"><button name="prepare" value="1" class="min-h-12 rounded-xl bg-red-700 px-5 py-3 text-white">Prepare official PDF</button></form><button type="button" disabled class="min-h-12 rounded-xl bg-white px-5 py-3">Submit to Research Head</button>`;
+    const controls = `<button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Save draft</button><button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Preview report</button><form action="/prepare" method="POST"><button name="prepare" value="1" class="min-h-12 rounded-xl bg-red-700 px-5 py-3 text-white">Prepare official PDF</button></form><button type="button" disabled class="min-h-12 rounded-xl bg-white px-5 py-3">Submit to Research Head</button>`;
     const drawer = readView('components/research-assistant-drawer.blade.php');
     return {
-        pages, dock: component(readView('components/monitoring-action-dock.blade.php'), 'div', controls),
+        pages, dock: component(back, 'a', 'Back to monitoring') + component(readView('components/monitoring-action-dock.blade.php'), 'div', controls),
         inline: component(readView('components/monitoring-action-dock.blade.php'), 'div', '<button>Preview report</button>', false),
         launcher: drawer.slice(0, drawer.indexOf('</button>') + '</button>'.length),
     };
@@ -218,6 +218,11 @@ test('every fixed page action clears the chatbot across mobile tablet desktop an
                 assert.equal(await page.locator('#inline [data-monitoring-action-dock]').evaluate((element) => getComputedStyle(element).position), 'static');
                 await page.locator('#dock-fixture').evaluate((element) => { element.style.display = 'block'; });
                 const dock = page.locator('[data-monitoring-action-dock-fixed]');
+                const preparedBack = page.locator('#dock-fixture [data-fixed-back-link]');
+                const [dockBounds, backBounds] = await Promise.all([dock.boundingBox(), preparedBack.boundingBox()]);
+                assert.ok(dockBounds.y + dockBounds.height <= backBounds.y, `${width}x${height}: prepared PDF controls must clear Back (${JSON.stringify({dockBounds, backBounds})})`);
+                await preparedBack.click();
+                assert.equal(await page.evaluate(() => window.exitClicks), 3);
                 assert.ok(await dock.evaluate((element) => document.getElementById('research-assistant-launcher').getBoundingClientRect().left - element.getBoundingClientRect().right >= 11));
                 for (const button of await dock.locator('a, button').all()) {
                     await button.scrollIntoViewIfNeeded();
@@ -229,6 +234,7 @@ test('every fixed page action clears the chatbot across mobile tablet desktop an
                 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
                 await page.emulateMedia({ media: 'print' });
                 assert.equal(await dock.isVisible(), false);
+                assert.equal(await preparedBack.isVisible(), false);
                 assert.equal(await page.locator('#research-assistant-launcher').isVisible(), false);
                 assert.deepEqual(errors, []);
                 await page.close();

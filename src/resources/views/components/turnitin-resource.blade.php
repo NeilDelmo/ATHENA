@@ -1,6 +1,6 @@
 @props(['isHead' => false])
 
-<section id="turnitin" data-turnitin-resource class="athena-readable mb-6 scroll-mt-36 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6" aria-labelledby="turnitin-heading">
+<section data-turnitin-resource class="athena-readable mb-6 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6" aria-labelledby="turnitin-heading">
     <h2 id="turnitin-heading" class="text-xl font-semibold text-slate-950 dark:text-white">Turnitin</h2>
     <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">ATHENA links to Turnitin and its official guidance; it does not submit documents or store similarity reports.</p>
     @if ($isHead)

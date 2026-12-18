@@ -16,6 +16,7 @@ use App\Services\ProposalSignatureWorkflow;
 use App\Services\ResearchHeadAnalytics;
 use App\Services\RmsQuarterlyReportStatus;
 use App\Support\TerminalReportRules;
+use Database\Seeders\FinalDeliverablesDemoSeeder;
 use Database\Seeders\MonitoringDemoSeeder;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -137,8 +138,14 @@ test('monitoring demo connects proposal history to reviewed reports archives lab
             expect((int) round(array_sum($weights)))->toBe($report->progress_percentage);
         }
         expect($project->versions->first()->created_at->lt($project->notice_to_proceed_issued_at))->toBeTrue();
-        $this->actingAs($this->research_head)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD])
+        $response = $this->actingAs($this->research_head)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD])
             ->get(route('topics.show', $project))->assertOk()->assertSeeText($project->title);
+        if ($project->isCompletedProject()) {
+            $response->assertSeeInOrder(['Project archive', 'View terminal report', 'Download signed PDF', 'Quarterly reports', 'Quarter 1', 'Monitoring tool', 'Progress report', 'Budget note']);
+            if (getenv('ATHENA_EXPORT_MONITORING_LAYOUT') === '1') {
+                file_put_contents(storage_path('framework/testing/monitoring-demo-archive.html'), $response->getContent());
+            }
+        }
         $archive = app(ProjectArchive::class)->download($project->fresh(), $this->research_head);
         $path = $archive->getFile()->getPathname();
         $zip = new ZipArchive;
@@ -179,6 +186,11 @@ test('monitoring demo connects proposal history to reviewed reports archives lab
     $this->actingAs($this->research_head)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD]);
     $target = ResearchAnnualTarget::sole();
     expect(app(ResearchHeadAnalytics::class)->topics($target->academic_year, $target->starts_on->toDateString(), $target->ends_on->toDateString())->count())->toBe(2);
+    $this->seed(FinalDeliverablesDemoSeeder::class);
+    $this->seed(FinalDeliverablesDemoSeeder::class);
+    expect($completed->projectDocuments()->whereNotNull('deliverable_type')->count())->toBe(2);
+    $this->get(route('topics.show', $completed))->assertSuccessful()
+        ->assertSee('demo-water-turnitin.pdf')->assertSee('demo-water-manuscript.pdf')->assertSee('12.00% similarity');
     $completed->update(['project_status' => 'ongoing']);
     $this->patch(route('research_head.projects.update-status', $completed), ['project_status' => 'completed', 'completion_confirmed' => '1'])
         ->assertSessionHasNoErrors()->assertRedirect();

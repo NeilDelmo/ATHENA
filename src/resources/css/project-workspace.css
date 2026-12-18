@@ -1,17 +1,23 @@
 .workspace-primary {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-base font-semibold text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50;
 }
+.project-new-action {
+    @apply flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-base text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50 dark:text-slate-100 dark:hover:bg-slate-800;
+}
 .workspace-secondary {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
 }
 .workspace-input {
     @apply min-h-11 rounded-lg border-slate-200 bg-white text-base text-slate-700 focus:border-brand focus:ring-brand disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200;
 }
+.workspace-path-link {
+    @apply min-w-0 break-words rounded-md px-1.5 py-1 text-left text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+}
 .workspace-nav {
     @apply flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-left text-base text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
 }
 .workspace-nav[aria-current="location"] {
-    @apply bg-brand-wash font-semibold text-brand dark:bg-rose-950/50 dark:text-rose-300;
+    @apply bg-brand-wash font-semibold text-brand dark:bg-slate-800 dark:text-rose-300;
 }
 .workspace-count {
     @apply ml-auto text-base tabular-nums text-slate-500 dark:text-slate-400;
@@ -23,7 +29,7 @@
     @apply bg-slate-100 text-slate-950 dark:bg-slate-700 dark:text-white;
 }
 .workspace-view[aria-selected="true"] {
-    @apply bg-brand-wash font-semibold text-brand dark:bg-rose-950/50 dark:text-rose-300;
+    @apply bg-brand-wash font-semibold text-brand dark:bg-slate-800 dark:text-rose-300;
 }
 .workspace-icon {
     @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800;
@@ -106,7 +112,7 @@
     @apply absolute right-0 top-0 h-3.5 w-3.5 rounded-full bg-red-600 ring-2 ring-white dark:bg-red-400 dark:ring-slate-900;
 }
 .workspace-new-label {
-    @apply inline-flex rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold leading-4 text-red-700 dark:bg-red-950/60 dark:text-red-200;
+    @apply inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold leading-4 text-red-700 dark:bg-slate-800 dark:text-red-200;
 }
 .workspace-file-graphic {
     width: var(--workspace-icon-width, 80px);
@@ -164,22 +170,84 @@
     @apply col-start-2;
 }
 .workspace-selected {
-    @apply !border-brand !bg-brand-wash dark:!border-rose-400 dark:!bg-rose-950/30;
+    @apply !border-brand !bg-brand-wash dark:!border-rose-400 dark:!bg-slate-800;
 }
 .workspace-drop-target {
     @apply !bg-amber-50 outline outline-2 outline-offset-[-2px] outline-brand dark:!bg-amber-950/20 dark:outline-rose-400;
 }
 .workspace-status {
-    @apply inline-flex rounded-md bg-slate-100 px-2 py-1 text-base font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300;
+    @apply inline-flex max-w-full rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1 text-sm font-medium leading-5 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200;
 }
-.workspace-completed {
-    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300;
+.workspace-status:is([data-status="completion_pending"], [data-status="delayed"]) {
+    @apply border-brand/20 bg-brand-wash text-brand dark:border-slate-600 dark:bg-slate-800 dark:text-rose-200;
 }
-.workspace-delayed {
-    @apply bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300;
+.project-library-browser {
+    @apply grid min-w-0 grid-cols-1;
 }
-.workspace-pending {
-    @apply bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300;
+.project-library-details-placeholder {
+    @apply hidden;
+}
+.project-library-details-pane {
+    @apply fixed inset-y-0 right-0 z-[65] w-[min(22rem,calc(100%_-_2rem))] overflow-y-auto border-l border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-950;
+    padding-top: max(.75rem, env(safe-area-inset-top));
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+    animation: project-library-details-enter 180ms ease-out;
+}
+.project-item-details-pane {
+    @apply hidden;
+}
+.project-item-details-pane[data-item-details-open="true"] {
+    @apply block;
+}
+@keyframes project-library-details-enter {
+    from { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .project-library-details-pane { animation: none; }
+}
+@media (min-width: 1280px) {
+    [data-project-file-library] [data-item-details-toggle] {
+        display: none;
+    }
+    .project-library-browser:has(> .project-library-details-placeholder) {
+        grid-template-columns: minmax(0, 1fr) clamp(16rem, 29%, 21rem);
+    }
+    .project-library-browser > .project-library-details-placeholder {
+        @apply block border-l border-zinc-200 dark:border-zinc-700;
+    }
+    .project-library-details-pane {
+        @apply static w-auto bg-zinc-50 shadow-none dark:bg-zinc-950/40;
+        animation: none;
+    }
+    .project-item-details-pane {
+        @apply block;
+    }
+}
+.project-library-facts {
+    @apply grid gap-x-4 gap-y-4;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.project-library-facts > div {
+    @apply min-w-0;
+}
+.project-library-facts dt {
+    @apply text-sm leading-5 text-zinc-600 dark:text-zinc-400;
+}
+.project-library-facts dd {
+    @apply mt-1 break-words text-base font-semibold leading-6 text-zinc-950 dark:text-zinc-50;
+}
+.project-library-progress {
+    @apply block h-1.5 w-full max-w-36 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700;
+    appearance: none;
+}
+.project-library-progress::-webkit-progress-bar {
+    background: transparent;
+}
+.project-library-progress::-webkit-progress-value {
+    @apply rounded-full bg-brand dark:bg-rose-400;
+}
+.project-library-progress::-moz-progress-bar {
+    @apply rounded-full bg-brand dark:bg-rose-400;
 }
 [data-library-view-surface]:focus-visible,
 [data-project-records-page] [role="tab"]:focus-visible,

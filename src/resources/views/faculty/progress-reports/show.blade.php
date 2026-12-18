@@ -11,9 +11,9 @@
     <div class="mx-auto max-w-6xl space-y-5" data-report-reader-page data-topic-live-status data-status-url="{{ route('topics.live-status', $topic) }}" data-workspace="{{ Auth::user()->activeWorkspace() }}" data-account-id="{{ Auth::id() }}" data-live-snapshot="{{ json_encode($liveSnapshot) }}">
         @include('topics.partials.live-status-notice')
         @if (session('success'))
-            <p role="status" class="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-brand dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">{{ session('success') }}</p>
+            <p role="status" class="rounded-lg border border-slate-300 bg-gray-50 p-4 text-base text-brand dark:border-slate-600 dark:bg-slate-800 dark:text-red-200">{{ session('success') }}</p>
         @endif
-        <x-narrative-report-history-item :report="$report" :can-review="$canReview" :can-secretary-review="$canSecretaryReview" :can-record-signed-copy="$canRecordSignedCopy" />
+        <x-narrative-report-history-item :report="$report" :can-review="$canReview" :can-secretary-review="$canSecretaryReview" :can-record-signed-copy="$canRecordSignedCopy" :final-deliverables-ready="$finalDeliverablesReady" />
         <x-back-link
             fixed
             x-show="!$store.researchAssistant.drawerOpen && !$store.researchAssistant.workspaceOpen"

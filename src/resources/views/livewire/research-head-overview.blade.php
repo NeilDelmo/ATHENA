@@ -111,10 +111,14 @@
     <div class="divide-y divide-slate-100 dark:divide-slate-800" data-dashboard-queue="reports">
         @forelse ($reportItems as $report)
             @php
-                $reportAnchor = $report->report_type === 'quarterly' ? 'monitoring-tool-'.$report->id : 'narrative-report-'.$report->id;
+                $reportAnchor = match ($report->report_type) {
+                    'final' => 'final-deliverables',
+                    'quarterly' => 'monitoring-tool-'.$report->id,
+                    default => 'narrative-report-'.$report->id,
+                };
                 $receivedAt = $report->received_at ? \Carbon\CarbonImmutable::parse($report->received_at) : null;
                 $waitingDays = $receivedAt ? (int) max(0, $receivedAt->diffInDays(now(), false)) : null;
-                $reportLabel = ['quarterly' => 'Monitoring tool', 'progress' => 'Progress report', 'terminal' => 'Terminal report'][$report->report_type];
+                $reportLabel = \App\Models\ProjectDocument::FINAL_DELIVERABLE_TYPES[$report->deliverable_type] ?? ['quarterly' => 'Monitoring tool', 'progress' => 'Progress report', 'terminal' => 'Terminal report'][$report->report_type];
             @endphp
             <article class="monitoring-action-row" wire:key="overview-report-{{ $report->report_type }}-{{ $report->id }}">
                 <span class="monitoring-action-copy">
@@ -179,18 +183,18 @@
                 ['Analytics', $analyticsUrl, 'M3 3v18h18M7 13v4m5-8v8m5-12v12'],
             ] as [$label, $url, $iconPath])
                 <a wire:navigate href="{{ $url }}" class="secondary-action justify-start px-4">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-brand transition-colors group-hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:group-hover:bg-rose-950/70" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="{{ $iconPath }}" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-brand transition-colors group-hover:bg-slate-200 dark:bg-slate-800 dark:text-rose-300 dark:group-hover:bg-slate-700" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="{{ $iconPath }}" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
                     <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $label }}</span>
                 </a>
             @endforeach
         </div>
         <div class="mt-4 grid gap-4 sm:grid-cols-2" aria-label="Research summary">
         <a wire:navigate href="{{ route('research_head.analytics', [...$filterParams, 'projectStatus' => 'completed']) }}#active-projects" class="secondary-action justify-start px-4">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-brand dark:bg-rose-950/40 dark:text-rose-300" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-brand dark:bg-slate-800 dark:text-rose-300" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             <span class="min-w-0 flex-1 text-sm font-semibold">Completed projects</span><strong class="text-xl font-bold tabular-nums">{{ $analytics['kpis']['completed'] }}</strong>
         </a>
         <a wire:navigate href="{{ route('research_head.faculty-directory.index') }}" class="secondary-action justify-start px-4">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-brand dark:bg-rose-950/40 dark:text-rose-300" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round" /><circle cx="9" cy="7" r="4" /></svg></span>
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-brand dark:bg-slate-800 dark:text-rose-300" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round" /><circle cx="9" cy="7" r="4" /></svg></span>
             <span class="min-w-0 flex-1 text-sm font-semibold">Faculty in active research</span><strong class="text-xl font-bold tabular-nums">{{ $analytics['kpis']['faculty'] }}</strong>
         </a>
         </div>

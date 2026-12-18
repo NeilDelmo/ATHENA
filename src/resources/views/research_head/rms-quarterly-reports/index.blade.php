@@ -17,11 +17,12 @@
     <x-slot name="header">
         <x-page-header :title="'RMS quarterly report · Q'.$quarter.' '.$year" subtitle="Review submitted college outputs, complete the report details, and generate the campus Excel workbook.">
             <x-slot name="actions">
-                <a href="{{ route('research_head.rms-quarterly-reports.index') }}" class="{{ $actionClass }} border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"><x-report-library-icon name="back" class="h-5 w-5" />All RMS reports</a>
                 <a href="{{ route('research_head.quarterly-reports.index', ['year' => $year]) }}" class="{{ $actionClass }} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><x-report-library-icon name="college" class="h-5 w-5" />College reports</a>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link href="{{ route('research_head.rms-quarterly-reports.index') }}">All RMS reports</x-back-link>
 
     <div data-rms-quarterly-reports data-proposal-paper-workspace x-data="reportPaperPreview(@js([
         'previewUrl' => route('research_head.rms-quarterly-reports.preview-draft'), 'title' => 'RMS quarterly report', 'openOnLoad' => request()->boolean('preview'),
@@ -35,7 +36,7 @@
             <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300"><p>Your download should start automatically.</p><a href="{{ session('report_download_url') }}" x-init="window.location.assign($el.href)" class="dashboard-action">Download Excel again</a></div>
         @endif
         @if ($errors->any())
-            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-base text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+            <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-base text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                 <p class="font-semibold">Check the report before saving.</p>
                 <ul class="mt-2 list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             </div>
@@ -73,7 +74,7 @@
                     @foreach ($reportStatus['colleges'] as $college => $collegeStatus)
                         <li class="flex items-start justify-between gap-3 text-sm">
                             <span class="text-slate-600 dark:text-slate-300">{{ $college }}</span>
-                            <span class="shrink-0 rounded-md px-2 py-1 text-xs font-medium {{ match ($collegeStatus) { 'submitted' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300', 'returned' => 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300', default => 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' } }}">{{ match ($collegeStatus) { 'submitted' => 'Received', 'returned' => 'Returned', default => 'Pending' } }}</span>
+                            <span class="shrink-0 rounded-md px-2 py-1 text-xs font-medium {{ match ($collegeStatus) { 'submitted' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300', 'returned' => 'bg-gray-100 text-rose-800 dark:bg-slate-800 dark:text-rose-300', default => 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' } }}">{{ match ($collegeStatus) { 'submitted' => 'Received', 'returned' => 'Returned', default => 'Pending' } }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -119,7 +120,7 @@
 
             <nav data-rms-section-navigation aria-label="Report sections" class="flex flex-wrap gap-2">
                 @foreach ($sections as $section => $label)
-                    <button type="button" @click="openSection('{{ $section }}')" aria-controls="rms-{{ $section }}" :aria-pressed="section === '{{ $section }}'" :class="section === '{{ $section }}' ? 'border-brand bg-brand-wash text-brand dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'" class="{{ $actionClass }} border">
+                    <button type="button" @click="openSection('{{ $section }}')" aria-controls="rms-{{ $section }}" :aria-pressed="section === '{{ $section }}'" :class="section === '{{ $section }}' ? 'border-brand bg-brand-wash text-brand dark:border-rose-800 dark:bg-slate-800 dark:text-rose-200' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'" class="{{ $actionClass }} border">
                         <x-report-library-icon :name="match ($section) { 'presentations' => 'presentation', 'publications' => 'publication', default => 'ip' }" class="h-5 w-5" />
                         {{ $label }}<span class="tabular-nums">({{ count($reportData[$section]) }})</span>
                     </button>

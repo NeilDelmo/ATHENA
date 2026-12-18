@@ -3,9 +3,9 @@
         $liveSnapshot = app(\App\Services\TopicLiveStatus::class)->snapshot($topic, Auth::user(), $latestVersion);
         $statusClass = match ($topic->status) {
             'approved' => 'bg-gray-950 text-white dark:bg-white dark:text-gray-950',
-            'ready_for_signature' => 'bg-red-50 text-red-800',
-            'rejected' => 'bg-red-50 text-red-700',
-            'revision_requested' => 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+            'ready_for_signature' => 'bg-gray-100 text-red-800 dark:text-red-200',
+            'rejected' => 'bg-gray-100 text-red-700',
+            'revision_requested' => 'bg-gray-100 text-red-700 dark:bg-slate-800 dark:text-red-300',
             'resubmitted', 'expert_review', 'for_final_decision' => 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
             default => 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
         };
@@ -38,6 +38,8 @@
               && $hasProjectAccess && (! $topic->hasIssuedNoticeToProceed() || $isResearchHead || $canViewSigningDocuments);
           $canViewMonitoring = ($topic->hasIssuedNoticeToProceed() || $topic->isCompletedProject())
               && $hasProjectAccess && ! $isFacultyWorkspace;
+        $canViewFinal = $canViewMonitoring && ! empty($projectDocumentLibrary['final_deliverables'])
+            && Auth::user()->canAny(['submitFinalDeliverables', 'reviewFinalDeliverables'], $topic);
         [$workspaceBackRoute, $workspaceBackLabel] = match (true) {
             $isResearchHead && $topic->isCompletedProject() => ['research_head.completed-projects.index', 'Back to projects'],
             $isResearchHead && $canViewMonitoring => ['research_head.projects.index', 'Back to projects'],
@@ -95,7 +97,7 @@
                         <a href="{{ route('research.show', $sampleReportProject) }}#project-monitoring" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-red-700 px-5 py-3 text-base font-bold text-white transition hover:bg-red-800">Open editable report sample</a>
                     @endif
                     @if ($topic->isDisseminationAvailable() && Auth::user()->isUsingWorkspace('faculty_researcher') && $topic->isAccessibleTo(Auth::user()))
-                        <a data-find-journals wire:navigate href="{{ route('research-support.index', ['topic' => $topic->id]) }}#journal-finder" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-base font-semibold text-red-800 transition hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200 dark:hover:bg-red-950/70">
+                        <a data-find-journals wire:navigate href="{{ route('research-support.index', ['topic' => $topic->id]) }}#journal-finder" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-700 bg-white px-4 py-2.5 text-base font-semibold text-red-800 transition hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-red-500 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-slate-800">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path stroke-linecap="round" d="m16 16 4 4"/></svg>
                             Find journals
                         </a>
@@ -104,7 +106,7 @@
                         <a href="{{ route('topics.draft-history.index', $topic) }}" class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-700 shadow-sm transition hover:bg-gray-50">Draft history ({{ $draftHistoryCount }})</a>
                     @endif
                     @if ($canAskAthenaAboutProposal)
-                        <button type="button" @click="$store.researchAssistant.openWithContext({{ $topic->id }})" class="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3 py-2 text-sm font-bold text-red-700 shadow-sm transition hover:bg-red-50">
+                        <button type="button" @click="$store.researchAssistant.openWithContext({{ $topic->id }})" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-red-700 shadow-sm transition hover:bg-gray-100">
                             <x-assistant-icon />
                             Ask Athena about this proposal
                         </button>
@@ -125,8 +127,9 @@
         data-workspace="{{ Auth::user()->activeWorkspace() }}" data-account-id="{{ Auth::id() }}"
         data-live-snapshot="{{ json_encode($liveSnapshot) }}"
         x-data="{
+            projectFileCategoryCount: @js($projectDocumentLibrary['categories']->count()),
             activeTopicTab: @js($initialTopicTab) || (
-                ['#project-files', '#final-deliverables'].includes(window.location.hash) ? 'files' :
+                window.location.hash === '#project-files' ? 'files' :
                 ['#proposal-review', '#submit-revision', '#review-and-submit', '#initial-review-workflow'].includes(window.location.hash) || window.location.hash.startsWith('#file-review-card-')
                     ? 'review'
                     : window.location.hash === '#notice-to-proceed'
@@ -145,7 +148,7 @@
                 window.location.hash = hash;
             },
             syncTopicTab() {
-                if (['#project-files', '#final-deliverables'].includes(window.location.hash)) {
+                if (window.location.hash === '#project-files') {
                     this.activeTopicTab = 'files';
                 } else if (['#proposal-review', '#submit-revision', '#review-and-submit', '#initial-review-workflow'].includes(window.location.hash) || window.location.hash.startsWith('#file-review-card-')) {
                     this.activeTopicTab = 'review';
@@ -164,6 +167,12 @@
                 this.scrollToTopicHash();
             },
             scrollToTopicHash() {
+                if (window.location.hash === '#final-deliverables') {
+                    const table = document.getElementById('final-deliverables');
+                    this.activeTopicTab = table ? 'final' : 'files';
+
+                    return;
+                }
                 if (window.location.hash === '#notice-to-proceed') {
                     if (@js($canViewMonitoring)) {
                         this.activeTopicTab = 'files';
@@ -207,6 +216,7 @@
         }"
         @hashchange.window="syncTopicTab()"
         @open-project-documents.window="setTopicTab('files', 'project-files')"
+        @project-library-updated.window="if ($event.detail.topicId === @js($topic->id)) projectFileCategoryCount = $event.detail.count"
     >
         @include('topics.partials.live-status-notice')
         @if (session('revision_submitted'))
@@ -225,7 +235,7 @@
             <div data-topic-success role="status" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">{{ session('success') }}</div>
         @endif
         @if ($errors->any() || $resubmissionErrors->any())
-            <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-700">
                 <p class="font-bold">The action could not be completed.</p>
                 <p class="mt-1 text-sm">{{ $resubmissionErrors->first() ?: $errors->first() }}</p>
             </div>
@@ -249,20 +259,25 @@
                         ['id' => 'version-history', 'tab' => 'history', 'hash' => 'version-history', 'label' => 'Versions'],
                     ]);
                 @endphp
-                <nav data-project-workspace-navigation role="tablist" aria-label="Project workspace sections" class="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-1.5 dark:border-slate-700 dark:bg-slate-900 sm:px-6">
+                <nav data-project-workspace-navigation role="tablist" aria-label="Project workspace sections" class="flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-lg border border-brand/20 bg-gray-50 px-5 py-1.5 dark:border-slate-700 dark:bg-slate-900 sm:px-6">
                     <div class="flex min-w-0 flex-wrap gap-1">
-                    <button id="project-monitoring-tab-button" type="button" role="tab" aria-controls="project-monitoring-tab" :aria-selected="activeTopicTab === 'monitoring'" @click="setTopicTab('monitoring', 'project-monitoring')" :class="activeTopicTab === 'monitoring' ? 'bg-gray-900 text-white shadow-sm dark:bg-white dark:text-gray-950' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 inline-flex min-h-11 shrink-0 items-center rounded-xl px-4 py-2.5 text-base font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
+                    <button id="project-monitoring-tab-button" type="button" role="tab" aria-controls="project-monitoring-tab" :aria-selected="activeTopicTab === 'monitoring'" @click="setTopicTab('monitoring', 'project-monitoring')" class="inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2.5 text-base font-semibold text-slate-700 transition hover:bg-white hover:text-brand focus-visible:outline-brand aria-selected:bg-brand aria-selected:text-white dark:text-slate-200 dark:hover:bg-slate-800 dark:aria-selected:bg-brand dark:aria-selected:text-white">
                         {{ $topic->isCompletedProject() ? 'Archived reports' : 'Monitoring & reports' }}
                     </button>
-                    <button id="project-files-tab-button" type="button" role="tab" aria-controls="project-files-tab" :aria-selected="activeTopicTab === 'files'" @click="setTopicTab('files', 'project-files')" :class="activeTopicTab === 'files' ? 'bg-gray-900 text-white shadow-sm dark:bg-white dark:text-gray-950' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-base font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">Folders <span class="text-sm font-normal">{{ $projectDocumentLibrary['categories']->count() }}</span></button>
+                    @if ($canViewFinal)
+                        <button id="final-deliverables-tab-button" type="button" role="tab" aria-controls="final-deliverables-tab"
+                            :aria-selected="activeTopicTab === 'final'" @click="setTopicTab('final', 'final-deliverables')"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2.5 text-base font-semibold text-slate-700 transition hover:bg-white hover:text-brand focus-visible:outline-brand aria-selected:bg-brand aria-selected:text-white dark:text-slate-200 dark:hover:bg-slate-800 dark:aria-selected:bg-brand dark:aria-selected:text-white">Final deliverables</button>
+                    @endif
+                    <button id="project-files-tab-button" type="button" role="tab" aria-controls="project-files-tab" :aria-selected="activeTopicTab === 'files'" @click="setTopicTab('files', 'project-files')" class="inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2.5 text-base font-semibold text-slate-700 transition hover:bg-white hover:text-brand focus-visible:outline-brand aria-selected:bg-brand aria-selected:text-white dark:text-slate-200 dark:hover:bg-slate-800 dark:aria-selected:bg-brand dark:aria-selected:text-white">Folders <span class="text-sm font-normal" x-text="projectFileCategoryCount">{{ $projectDocumentLibrary['categories']->count() }}</span></button>
                     </div>
                     <details data-project-record-menu x-ref="projectRecordMenu" x-data="{ expanded: false }" @toggle="expanded = $el.open" class="group relative ml-auto shrink-0" @click.outside="$el.open = false" @keydown.escape.prevent.stop="$el.open = false; $el.querySelector('summary').focus()">
-                        <summary aria-label="Project details and history" title="Project details and history" aria-controls="project-record-options-{{ $topic->id }}" :aria-expanded="expanded.toString()" :class="['details', 'review', 'history'].includes(activeTopicTab) ? 'border-brand/30 bg-brand-wash text-brand dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand/30 hover:bg-brand-wash hover:text-brand dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white'" class="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 group-open:ring-2 group-open:ring-brand/20 dark:group-open:ring-rose-400/30 [&::-webkit-details-marker]:hidden">
+                        <summary aria-label="Project details and history" title="Project details and history" aria-controls="project-record-options-{{ $topic->id }}" :aria-expanded="expanded.toString()" :class="['details', 'review', 'history'].includes(activeTopicTab) ? 'border-brand/30 bg-brand-wash text-brand dark:border-rose-800 dark:bg-slate-800 dark:text-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand/30 hover:bg-brand-wash hover:text-brand dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white'" class="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 group-open:ring-2 group-open:ring-brand/20 dark:group-open:ring-rose-400/30 [&::-webkit-details-marker]:hidden">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg>
                         </summary>
                         <div id="project-record-options-{{ $topic->id }}" class="absolute right-0 top-full z-40 mt-2 w-60 max-w-[calc(100vw-2rem)] space-y-1 rounded-xl border border-slate-200 bg-white p-2 shadow-bubble dark:border-slate-700 dark:bg-slate-900">
                             @foreach ($projectRecordSections as $recordSection)
-                                <button id="{{ $recordSection['id'] }}-tab-button" type="button" role="tab" aria-controls="{{ $recordSection['id'] }}-tab" :aria-selected="activeTopicTab === '{{ $recordSection['tab'] }}'" @click="setTopicTab('{{ $recordSection['tab'] }}', '{{ $recordSection['hash'] }}'); $refs.projectRecordMenu.open = false; $refs.projectRecordMenu.querySelector('summary').focus()" :class="activeTopicTab === '{{ $recordSection['tab'] }}' ? 'bg-brand-wash text-brand dark:bg-rose-950/40 dark:text-rose-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700">
+                                <button id="{{ $recordSection['id'] }}-tab-button" type="button" role="tab" aria-controls="{{ $recordSection['id'] }}-tab" :aria-selected="activeTopicTab === '{{ $recordSection['tab'] }}'" @click="setTopicTab('{{ $recordSection['tab'] }}', '{{ $recordSection['hash'] }}'); $refs.projectRecordMenu.open = false; $refs.projectRecordMenu.querySelector('summary').focus()" :class="activeTopicTab === '{{ $recordSection['tab'] }}' ? 'bg-brand-wash text-brand dark:bg-slate-800 dark:text-rose-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700">
                                     <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                         @switch($recordSection['tab'])
                                             @case('details')
@@ -305,7 +320,7 @@
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
                     Versions
                 </button>
-                <button id="project-files-tab-button" type="button" role="tab" aria-controls="project-files-tab" :aria-selected="activeTopicTab === 'files'" @click="setTopicTab('files', 'project-files')" :class="activeTopicTab === 'files' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-base font-semibold transition">Folders <span class="text-sm font-normal">{{ $projectDocumentLibrary['categories']->count() }}</span></button>
+                <button id="project-files-tab-button" type="button" role="tab" aria-controls="project-files-tab" :aria-selected="activeTopicTab === 'files'" @click="setTopicTab('files', 'project-files')" :class="activeTopicTab === 'files' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-base font-semibold transition">Folders <span class="text-sm font-normal" x-text="projectFileCategoryCount">{{ $projectDocumentLibrary['categories']->count() }}</span></button>
                 </div>
                 <div x-show="activeTopicTab === 'history'" x-cloak class="flex shrink-0 items-center justify-end gap-2 border-l border-slate-200 pl-3 dark:border-slate-700">
                     <button
@@ -350,7 +365,7 @@
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-flex w-fit rounded-full px-3 py-1.5 text-xs font-black uppercase tracking-wider {{ $availableSubmittedFileIds->count() === $submittedFiles->count() && $submittedFiles->isNotEmpty() ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950' : 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200' }}">
+                            <span class="inline-flex w-fit rounded-full px-3 py-1.5 text-xs font-black uppercase tracking-wider {{ $availableSubmittedFileIds->count() === $submittedFiles->count() && $submittedFiles->isNotEmpty() ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950' : 'bg-gray-100 text-red-800 dark:bg-slate-800 dark:text-red-200' }}">
                                 {{ $availableSubmittedFileIds->count() }}/{{ $submittedFiles->count() }} files available
                             </span>
                         </div>
@@ -427,7 +442,7 @@
                             </li>
                             @foreach ($topic->collaborators as $collaborator)
                                 <li class="flex items-start gap-3">
-                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-50 text-xs font-black text-red-700">PS</span>
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-black text-red-700">PS</span>
                                     <div class="min-w-0">
                                         <span class="block truncate text-sm font-bold text-gray-900">{{ $collaborator->name }}</span>
                                         <span class="block truncate text-xs text-gray-500">{{ $collaborator->email }}</span>
@@ -555,7 +570,7 @@
                 </section>
             @endif
             @if (! $isResearchHead && ! $canViewLrecProposal && ! $isFacultyRevision)
-                <div class="rounded-2xl border border-red-200 bg-red-50 p-5 sm:p-6">
+                <div class="rounded-2xl border border-slate-300 bg-gray-50 p-5 sm:p-6">
                     <h3 class="text-lg font-black text-gray-900">What happens next</h3>
                     <p class="mt-2 max-w-4xl text-sm leading-6 text-gray-700">
                         @if ($topic->status === 'revision_requested')
@@ -592,7 +607,7 @@
                     <div class="grid lg:grid-cols-[minmax(0,1fr)_21rem]">
                         <div class="p-5 sm:p-7">
                             <div class="flex items-start gap-4">
-                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" aria-hidden="true">
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-red-700 dark:bg-slate-800 dark:text-red-300" aria-hidden="true">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" /><path stroke-linecap="round" d="M8 3v4m8-4v4M4 10h16m-11 5h6" /></svg>
                                 </span>
                                 <div class="min-w-0">
@@ -610,7 +625,7 @@
                                     <span><span class="block font-semibold text-gray-900 dark:text-white">Initial review</span><span class="block text-xs text-gray-500 dark:text-gray-400">Complete</span></span>
                                 </li>
                                 <li class="flex items-center gap-3 text-sm" aria-current="step">
-                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-red-700 bg-red-50 text-red-700 dark:border-red-400 dark:bg-red-950/40 dark:text-red-300" aria-hidden="true"><span class="h-2 w-2 rounded-full bg-current"></span></span>
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-red-700 bg-gray-100 text-red-700 dark:border-red-400 dark:bg-slate-800 dark:text-red-300" aria-hidden="true"><span class="h-2 w-2 rounded-full bg-current"></span></span>
                                     <span><span class="block font-semibold text-gray-900 dark:text-white">Presentation</span><span class="block text-xs font-semibold text-red-700 dark:text-red-300">Awaiting LREC</span></span>
                                 </li>
                                 <li class="flex items-center gap-3 text-sm">
@@ -702,7 +717,7 @@
                                     @foreach ($researchHeadDecisionOptions as $decisionValue => $decisionLabel)
                                         <label
                                             class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-base font-semibold transition focus-within:ring-2 focus-within:ring-red-600 focus-within:ring-offset-2 dark:focus-within:ring-offset-gray-900"
-                                            :class="decision === @js($decisionValue) ? 'border-red-700 bg-red-50 text-red-800 dark:border-red-500 dark:bg-red-950/30 dark:text-red-200' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'"
+                                            :class="decision === @js($decisionValue) ? 'border-red-700 bg-brand-wash text-red-800 dark:border-red-500 dark:bg-slate-700 dark:text-red-200' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'"
                                         >
                                             <input class="h-4 w-4 border-gray-400 text-red-700 focus:ring-red-600" type="radio" name="status" value="{{ $decisionValue }}" x-model="decision" required>
                                             {{ $decisionLabel }}
@@ -851,10 +866,10 @@
                                     <div class="flex flex-wrap items-center gap-2">
                                     <h4 class="text-lg font-bold text-gray-950 dark:text-white">{{ $reviewDocument->label() }}</h4>
                                         @if ($documentDecision)
-                                            <span class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-black text-red-700">{{ str($documentDecision)->replace('_', ' ')->title() }}</span>
+                                            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-black text-red-700">{{ str($documentDecision)->replace('_', ' ')->title() }}</span>
                                         @endif
                                         @if ($documentPurpose)
-                                            <span class="rounded-full px-2.5 py-1 text-xs font-black {{ $documentPurpose === \App\Models\ProposalVersionFile::HEAD_UPLOAD_PURPOSE_SIGNED ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950' : ($documentPurpose === \App\Models\ProposalVersionFile::HEAD_UPLOAD_PURPOSE_REVISION ? 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200') }}">{{ $reviewDocument->headUploadPurposeLabel() }}</span>
+                                            <span class="rounded-full px-2.5 py-1 text-xs font-black {{ $documentPurpose === \App\Models\ProposalVersionFile::HEAD_UPLOAD_PURPOSE_SIGNED ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950' : ($documentPurpose === \App\Models\ProposalVersionFile::HEAD_UPLOAD_PURPOSE_REVISION ? 'bg-gray-100 text-red-800 dark:bg-slate-800 dark:text-red-200' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200') }}">{{ $reviewDocument->headUploadPurposeLabel() }}</span>
                                         @endif
                                     </div>
                                     <p class="mt-1 break-all text-sm font-semibold text-gray-600">{{ $reviewDocument->original_filename }}</p>
@@ -886,7 +901,7 @@
                                     <div class="flex flex-wrap items-center gap-2">
                                         <p class="text-lg font-bold text-gray-900 dark:text-gray-100">{{ str($review->decision)->replace('_', ' ')->title() }}</p>
                                         @if ($loop->first)
-                                            <span class="rounded-full bg-red-50 px-2.5 py-1 text-sm font-bold text-red-700 dark:bg-red-950/40 dark:text-red-300">Latest</span>
+                                            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-sm font-bold text-red-700 dark:bg-slate-800 dark:text-red-300">Latest</span>
                                         @endif
                                     </div>
                                     <time datetime="{{ $review->created_at->toIso8601String() }}" class="text-sm text-gray-500 dark:text-gray-400">{{ $review->created_at->format('M d, Y h:i A') }}</time>
@@ -904,7 +919,7 @@
                                 @if ($review->decision === 'revision_requested')
                                     @can('generateCommentResponseForm', $topic)
                                         <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">This review’s comments and submitted Faculty responses are collected in the Comment Response paper.</p>
-                                        <button type="button" @click="$dispatch('open-modal', 'history-comment-response-{{ $review->id }}')" aria-haspopup="dialog" class="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-800 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200 dark:hover:bg-red-950/70">View this review’s Comment Response Paper</button>
+                                        <button type="button" @click="$dispatch('open-modal', 'history-comment-response-{{ $review->id }}')" aria-haspopup="dialog" class="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl border border-red-700 bg-white px-4 py-2.5 text-sm font-bold text-red-800 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700 dark:border-red-500 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-slate-800">View this review’s Comment Response Paper</button>
                                         <x-modal name="history-comment-response-{{ $review->id }}" maxWidth="6xl" focusable class="!z-[140]" data-history-comment-response-preview>
                                             <template x-if="show">
                                                 <section role="dialog" aria-modal="true" aria-labelledby="history-comment-response-heading-{{ $review->id }}">
@@ -933,7 +948,7 @@
                                             @php
                                                 $annotationVersion = $topic->versions->firstWhere('id', $fileRevision->file?->proposal_version_id);
                                             @endphp
-                                            <div class="rounded-xl border px-4 py-4 text-base {{ $fileRevision->resolved_at ? 'border-gray-300 bg-gray-100 text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200' : 'border-red-300 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200' }}">
+                                            <div class="rounded-xl border px-4 py-4 text-base {{ $fileRevision->resolved_at ? 'border-gray-300 bg-gray-100 text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200' : 'border-slate-300 bg-gray-50 text-red-900 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200' }}">
                                                 <div class="flex flex-wrap items-center justify-between gap-2"><span class="font-bold">{{ $fileRevision->file?->label() ?? str($fileRevision->document_type)->replace('_', ' ')->title() }}</span><span class="text-sm font-bold">{{ ! $fileRevision->resolved_at ? 'Revision required' : ($fileRevision->resolution_type === 'no_file_change' ? 'Resolved — no file change' : 'Resolved — revised file') }}</span></div>
                                                 <p class="mt-1 text-sm opacity-75">{{ $fileRevision->original_filename }}</p>
                                                 @if ($fileRevision->revision_note)<p class="mt-2 leading-6">{{ $fileRevision->revision_note }}</p>@endif
@@ -991,7 +1006,7 @@
                             <thead class="bg-gray-50 text-xs font-black uppercase tracking-wider text-gray-500"><tr><th class="px-5 py-3">Field</th><th class="px-5 py-3">Version {{ $previousVersion->version_number }}</th><th class="px-5 py-3">Version {{ $latestVersion->version_number }}</th></tr></thead>
                             <tbody class="divide-y divide-gray-100">
                                 @foreach ($comparisonRows as $row)
-                                    <tr class="{{ $row['changed'] ? 'bg-red-50/60 dark:bg-red-950/20' : '' }}"><th class="px-5 py-3 font-black text-gray-700">{{ $row['label'] }} @if ($row['changed'])<span class="ml-1 text-xs uppercase text-red-700 dark:text-red-400">Changed</span>@endif</th><td class="max-w-xs px-5 py-3 text-gray-500">{{ $row['previous'] }}</td><td class="max-w-xs px-5 py-3 font-semibold text-gray-700">{{ $row['latest'] }}</td></tr>
+                                    <tr class="{{ $row['changed'] ? 'bg-gray-50 dark:bg-slate-800' : '' }}"><th class="px-5 py-3 font-black text-gray-700">{{ $row['label'] }} @if ($row['changed'])<span class="ml-1 text-xs uppercase text-red-700 dark:text-red-400">Changed</span>@endif</th><td class="max-w-xs px-5 py-3 text-gray-500">{{ $row['previous'] }}</td><td class="max-w-xs px-5 py-3 font-semibold text-gray-700">{{ $row['latest'] }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>
@@ -1000,7 +1015,7 @@
                         <p class="text-sm font-black text-gray-700">Files changed in version {{ $latestVersion->version_number }}</p>
                         <div class="mt-2 flex flex-wrap gap-2">
                             @forelse ($latestVersion->files->where('is_carried_forward', false)->whereNotIn('document_type', [\App\Models\ProposalVersionFile::TYPE_COMMENT_RESPONSE, \App\Models\ProposalVersionFile::TYPE_HEAD_UPLOAD]) as $file)
-                                <span class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700 dark:bg-red-950/40 dark:text-red-300">{{ $file->label() }}</span>
+                                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold text-red-700 dark:bg-slate-800 dark:text-red-300">{{ $file->label() }}</span>
                             @empty
                                 <span class="text-xs text-gray-400">No submitted documents were replaced.</span>
                             @endforelse
@@ -1028,6 +1043,11 @@
             <section id="project-monitoring-tab" x-show="activeTopicTab === 'monitoring'" x-cloak role="tabpanel" aria-labelledby="project-monitoring-tab-button">
                 @include('topics.partials.project-monitoring')
             </section>
+            @if ($canViewFinal)
+                <section id="final-deliverables-tab" x-show="activeTopicTab === 'final'" x-cloak role="tabpanel" aria-labelledby="final-deliverables-tab-button">
+                    <x-final-project-deliverables :topic="$topic" :rows="$projectDocumentLibrary['final_deliverables']" />
+                </section>
+            @endif
         @endif
 
         <section id="project-files-tab" x-show="activeTopicTab === 'files'" x-cloak role="tabpanel" aria-labelledby="project-files-tab-button">

@@ -15,9 +15,9 @@
         <x-page-header title="Research-call schedule" subtitle="Official submission and review milestones for this announcement." />
     </x-slot>
 
-    <div class="mx-auto max-w-6xl space-y-5">
-        <a href="{{ route('research-calls.index') }}" class="secondary-action"><span aria-hidden="true">←</span>{{ $isResearchHead ? 'All research calls' : 'All announcements' }}</a>
+    <x-back-link href="{{ route('research-calls.index') }}">{{ $isResearchHead ? 'All research calls' : 'All announcements' }}</x-back-link>
 
+    <div class="mx-auto max-w-6xl space-y-5">
         <article data-research-call-announcement class="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="call-title">
             <header class="flex items-start gap-4 bg-[#800020] p-5 text-white sm:p-7">
                 <span class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 sm:inline-flex" aria-hidden="true">

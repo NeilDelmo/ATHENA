@@ -6,7 +6,9 @@ use App\Models\ProposalDraft;
 use App\Models\ProposalDraftDocument;
 use App\Models\ProposalSignatory;
 use App\Models\ResearchCall;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -26,6 +28,54 @@ class ProposalDraftReadiness
             && $draft->planned_end->greaterThanOrEqualTo($draft->planned_start);
     }
 
+    /** @return array{completed: int, total: int, percentage: int} */
+    public function dashboardProgress(ProposalDraft $draft): array
+    {
+        ['completed' => $completed, 'total' => $total] = $this->paperSummary($draft);
+
+        return [
+            'completed' => $completed,
+            'total' => $total,
+            'percentage' => $total === 0 ? 0 : (int) round(($completed / $total) * 100),
+        ];
+    }
+
+    /** @return array{completed: int, total: int, remaining: array<string, array{label: string, status: string}>} */
+    public function paperSummary(ProposalDraft $draft): array
+    {
+        $draft->loadMissing(['documents', 'researchCall']);
+        $papers = $this->catalog->all();
+        [$uploads, $forms] = $papers->partition(fn (array $paper): bool => $paper['mode'] === 'upload');
+
+        // Edits can share a timestamp. Include saved inputs, but ignore list-only flags.
+        $fingerprint = hash('sha256', serialize([
+            Arr::except($draft->getAttributes(), ['is_pinned', 'accepted_members_exists', 'submitted_document_versions_exists']),
+            $draft->researchCall?->maximum_budget,
+            $draft->documents->map(fn (ProposalDraftDocument $document): array => $document->getAttributes())->all(),
+            $forms->all(), config('work_plan'), config('detailed_proposal'),
+        ]));
+        $remaining = Cache::remember('draft:papers:v2:'.$fingerprint, now()->addWeek(), fn (): array => $this->checklistFor($draft, $forms)
+            ->reject(fn (array $item): bool => $item['complete'] && ! $item['needs_attention'])
+            ->map(fn (array $item): array => ['label' => $item['paper']['label'], 'status' => $item['status']])
+            ->all()
+        );
+
+        // An upload can disappear from disk without a database edit.
+        foreach ($uploads as $paper) {
+            $documents = $draft->documents->where('document_type', $paper['document_type']);
+            if (! $this->paperIsComplete($draft, $paper, $documents)) {
+                $remaining[$paper['slug']] = [
+                    'label' => $paper['label'],
+                    'status' => $documents->isEmpty() ? 'Not started' : 'In progress',
+                ];
+            }
+        }
+
+        $total = $papers->count();
+
+        return ['completed' => $total - count($remaining), 'total' => $total, 'remaining' => $remaining];
+    }
+
     /**
      * @return Collection<string, array{
      *     paper: array<string, mixed>,
@@ -39,11 +89,17 @@ class ProposalDraftReadiness
      */
     public function checklist(ProposalDraft $draft): Collection
     {
+        return $this->checklistFor($draft, $this->catalog->all());
+    }
+
+    /** @param Collection<string, array<string, mixed>> $papers */
+    private function checklistFor(ProposalDraft $draft, Collection $papers): Collection
+    {
         $draft->loadMissing('documents');
         $budgetComparison = $this->proposalBudgetConsistency->compare($draft);
         $budgetNeedsAttention = $budgetComparison['available'] && ! $budgetComparison['consistent'];
 
-        return $this->catalog->all()->mapWithKeys(function (array $paper) use ($budgetNeedsAttention, $draft): array {
+        return $papers->mapWithKeys(function (array $paper) use ($budgetNeedsAttention, $draft): array {
             $documents = $draft->documents
                 ->where('document_type', $paper['document_type'])
                 ->sortBy('position')

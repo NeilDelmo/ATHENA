@@ -10,7 +10,7 @@
     $terminalReview = ! $isMonitoringTool && $report->report_type === 'terminal';
 @endphp
 
-@error('review')<p role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-base font-medium text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{{ $message }}</p>@enderror
+@error('review')<p role="alert" class="rounded-lg border border-red-600 bg-gray-50 px-4 py-3 text-base font-medium text-red-700 dark:border-red-500 dark:bg-slate-800 dark:text-red-300">{{ $message }}</p>@enderror
 
 @if ($report->secretary_remarks)
     <section class="rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-950/50" aria-label="Research Office Secretary remarks">

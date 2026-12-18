@@ -50,7 +50,7 @@
         <p data-revision-progress role="status" aria-live="polite" aria-atomic="true" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Step 1 of 4 · Read feedback</p>
         <ol class="mt-4 grid grid-cols-4" aria-label="Revision steps">
             @foreach (['Read feedback', 'Revise and respond', 'Confirm details', 'Submit'] as $stepLabel)
-                <li data-revision-progress-step="{{ $loop->iteration }}" data-state="{{ $loop->first ? 'current' : 'upcoming' }}" @if ($loop->first) aria-current="step" @endif class="group relative flex min-w-0 flex-col items-center gap-3 rounded-lg px-1 py-3 data-[state=current]:bg-brand-wash dark:data-[state=current]:bg-rose-950/40 md:px-3">
+                <li data-revision-progress-step="{{ $loop->iteration }}" data-state="{{ $loop->first ? 'current' : 'upcoming' }}" @if ($loop->first) aria-current="step" @endif class="group relative flex min-w-0 flex-col items-center gap-3 rounded-lg px-1 py-3 data-[state=current]:bg-brand-wash dark:data-[state=current]:bg-slate-800 md:px-3">
                     @unless ($loop->last)
                         <span data-revision-progress-connector aria-hidden="true" class="absolute left-[calc(50%+1.25rem)] right-[calc(-50%+1.25rem)] top-7 z-10 h-px bg-slate-200 group-data-[state=complete]:bg-brand dark:bg-slate-700 dark:group-data-[state=complete]:bg-rose-400"></span>
                     @endunless
@@ -118,7 +118,7 @@
         </header>
         @foreach ($revisionErrors->get('feedback_responses*') as $feedbackErrors)
             @foreach ((array) $feedbackErrors as $feedbackError)
-                <p role="alert" class="mx-5 mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300">{{ $feedbackError }}</p>
+                <p role="alert" class="mx-5 mb-3 rounded-lg bg-gray-50 p-3 text-sm text-red-700 dark:bg-slate-800 dark:text-red-300">{{ $feedbackError }}</p>
             @endforeach
         @endforeach
         @if ($commentResponseRows !== [] && $latestRevisionReview)
@@ -200,7 +200,7 @@
                 <div><dt class="text-slate-500 dark:text-slate-400">Duration</dt><dd data-revision-summary-duration class="mt-1 font-semibold text-slate-900 dark:text-white"></dd></div>
             </dl>
             <p class="text-sm leading-6 text-slate-600 dark:text-slate-300">Submitting saves your responses in the Comment Response paper and creates the next proposal version. Papers you did not replace carry forward automatically.</p>
-            <div data-revision-submit-error role="alert" hidden class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"><p class="font-bold">Revision not sent</p><p data-revision-submit-error-message class="mt-1"></p></div>
+            <div data-revision-submit-error role="alert" hidden class="rounded-lg border border-red-600 bg-gray-50 p-4 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200"><p class="font-bold">Revision not sent</p><p data-revision-submit-error-message class="mt-1"></p></div>
         </div>
     </section>
 

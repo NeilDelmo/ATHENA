@@ -154,7 +154,11 @@ class AccessibleRecordSearch
             'draft' => $this->matching(clone $drafts, ['project_title', 'project_leader'], $term),
             'draft_file' => $this->matching(ProposalDraftDocument::query()->whereIn('proposal_draft_id', (clone $drafts)->select('id')), ['original_filename', 'document_type'], $term),
             'version' => $this->matching(ProposalVersion::query()->whereIn('topic_id', clone $topics), ['title', 'description', 'original_filename', 'change_summary'], $term),
-            'document' => $this->matching(ProjectDocument::query()->whereIn('topic_id', clone $topics), ['title', 'original_filename', 'note'], $term),
+            'document' => $this->matching(ProjectDocument::query()->whereIn('topic_id', clone $topics)
+                ->when($user->isUsingWorkspace(User::WORKSPACE_RESEARCH_HEAD), fn (Builder $query) => $query->where(fn (Builder $visible) => $visible
+                    ->where('category', '!=', ProjectDocument::CATEGORY_FINAL_DELIVERABLES)
+                    ->orWhereNull('review_status')
+                    ->orWhereNotIn('review_status', ProjectDocument::OFFICE_ONLY_STATUSES))), ['title', 'original_filename', 'note'], $term),
             'manual' => $this->matching(ResearchManual::query()->when(! $user->isUsingWorkspace(User::WORKSPACE_RESEARCH_HEAD), fn (Builder $query): Builder => $query->whereNotNull('activated_at')), ['title', 'edition', 'version'], $term),
         ];
 

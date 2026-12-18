@@ -47,7 +47,7 @@
                         </label>
                         <div class="flex flex-wrap gap-2">
                             <template x-for="context in literatureSearchContextOptions()" :key="context.key">
-                                <button type="button" x-show="context.available" x-on:click="toggleLiteratureSearchContext(context.key)" x-bind:aria-pressed="literatureSearchContext[context.key] ? 'true' : 'false'" x-bind:class="literatureSearchContext[context.key] ? 'border-red-600 bg-red-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-red-300 hover:bg-red-50 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-red-900 dark:hover:bg-red-950/30'" class="rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-red-600" x-text="context.label"></button>
+                                <button type="button" x-show="context.available" x-on:click="toggleLiteratureSearchContext(context.key)" x-bind:aria-pressed="literatureSearchContext[context.key] ? 'true' : 'false'" x-bind:class="literatureSearchContext[context.key] ? 'border-red-600 bg-red-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-red-700 hover:bg-gray-100 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-red-500 dark:hover:bg-slate-700'" class="rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-red-600" x-text="context.label"></button>
                             </template>
                         </div>
                         <div class="grid gap-3 sm:grid-cols-3">
@@ -63,11 +63,11 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
                             <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200"><input type="checkbox" x-model="literatureSearchFilters.open_access" class="rounded border-slate-300 text-red-700 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950"> Open access only</label>
-                            <button type="button" x-on:click="literatureSearchFilters.year_from = '{{ now()->year - 4 }}'; literatureSearchFilters.year_to = '{{ now()->year }}'" class="rounded-lg px-2 py-1 text-xs font-semibold text-red-800 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 dark:text-red-200 dark:hover:bg-red-950/30">Last 5 years</button>
+                            <button type="button" x-on:click="literatureSearchFilters.year_from = '{{ now()->year - 4 }}'; literatureSearchFilters.year_to = '{{ now()->year }}'" class="rounded-lg px-2 py-1 text-xs font-semibold text-red-800 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 dark:text-red-200 dark:hover:bg-slate-700">Last 5 years</button>
                             <button type="button" x-on:click="literatureSearchFilters = { year_from: '', year_to: '', min_citations: '', open_access: false }" class="secondary-action">Clear filters</button>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <button type="button" x-on:click="refreshSuggestedLiteratureQuery()" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[10px] font-semibold text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200">Refresh from proposal</button>
+                            <button type="button" x-on:click="refreshSuggestedLiteratureQuery()" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[10px] font-semibold text-slate-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200">Refresh from proposal</button>
                         </div>
                     </div>
                 </div>
@@ -76,7 +76,7 @@
                     <svg class="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none text-red-800 dark:text-red-300" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" /><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
                     <p class="text-sm text-slate-600 dark:text-slate-300">Searching academic papers…</p>
                 </div>
-                <p x-show="literatureSearchError" x-cloak class="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs font-semibold leading-5 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200" x-text="literatureSearchError" role="alert"></p>
+                <p x-show="literatureSearchError" x-cloak class="mt-3 rounded-xl border border-red-600 bg-gray-50 px-3.5 py-3 text-xs font-semibold leading-5 text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200" x-text="literatureSearchError" role="alert"></p>
                 <p x-show="literatureSearchNotice" x-cloak class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-semibold leading-5 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" x-text="literatureSearchNotice" role="status"></p>
 
                 <div x-show="literatureSearchResults.length" x-cloak class="mt-5">
@@ -96,10 +96,10 @@
                                         <p x-show="result.match_reason" class="mt-2 text-[11px] leading-4 text-slate-600 dark:text-slate-300" x-text="result.match_reason"></p>
                                     </div>
                                     <div class="flex shrink-0 flex-wrap items-center gap-1.5 text-[9px] font-semibold">
-                                        <span class="rounded bg-red-100 px-2 py-1 text-red-800 dark:bg-red-950/50 dark:text-red-200" x-text="result.relevance_label || 'Potential match'"></span>
+                                        <span class="rounded bg-gray-100 px-2 py-1 text-red-800 dark:bg-slate-800 dark:text-red-200" x-text="result.relevance_label || 'Potential match'"></span>
                                         <span class="rounded bg-slate-200 px-2 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-200" x-text="result.access_label || 'Access not listed'"></span>
                                         <span x-show="result._linked" class="rounded bg-slate-900 px-2 py-1 text-white dark:bg-white dark:text-slate-900">Saved</span>
-                                        <span x-show="result._linkedSource && literatureSourceUsage(result._linkedSource).usedInProposal" class="rounded bg-red-100 px-2 py-1 text-red-800 dark:bg-red-950/50 dark:text-red-200" x-text="`Cited [${literatureSourceUsage(result._linkedSource).referenceNumber}]`"></span>
+                                        <span x-show="result._linkedSource && literatureSourceUsage(result._linkedSource).usedInProposal" class="rounded bg-gray-100 px-2 py-1 text-red-800 dark:bg-slate-800 dark:text-red-200" x-text="`Cited [${literatureSourceUsage(result._linkedSource).referenceNumber}]`"></span>
                                     </div>
                                 </div>
                                 <div x-show="result.description && result.description !== 'No description available from source.'" class="mt-3">
@@ -108,7 +108,7 @@
                                 </div>
                                 <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                                     <button type="button" x-on:click="prepareSuggestedLiteratureReview(result)" x-bind:disabled="isSavingSuggestedLiterature(result)" class="gap-2 inline-flex min-h-9 items-center justify-center rounded-lg bg-red-700 px-3 text-[10px] font-semibold text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40"><x-assistant-icon /><span x-text="isSavingSuggestedLiterature(result) ? 'Opening…' : 'Review evidence'"></span></button>
-                                    <button type="button" x-on:click="saveSuggestedLiterature(result)" x-bind:disabled="isSavingSuggestedLiterature(result) || result._linked" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[10px] font-semibold text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200" x-text="result._linked ? 'Saved' : 'Save source'"></button>
+                                    <button type="button" x-on:click="saveSuggestedLiterature(result)" x-bind:disabled="isSavingSuggestedLiterature(result) || result._linked" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[10px] font-semibold text-slate-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200" x-text="result._linked ? 'Saved' : 'Save source'"></button>
                                     <a x-show="result.url" x-bind:href="result.url" target="_blank" rel="noopener noreferrer" class="secondary-action">Open source</a>
                                     <p x-show="result._actionNotice" x-cloak class="basis-full text-[10px] font-semibold text-slate-700 dark:text-slate-200" x-text="result._actionNotice" role="status"></p>
                                 </div>
@@ -123,7 +123,7 @@
                         <template x-for="entry in literatureSearchHistory" :key="entry.id">
                             <div class="flex flex-col gap-2 rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
                                 <p class="min-w-0 text-[11px] leading-5 text-slate-600 dark:text-slate-300" x-bind:title="entry.query"><span class="font-semibold text-slate-900 dark:text-white" x-text="literatureSearchHistoryTitle(entry)"></span><span class="text-slate-400"> · </span><span x-text="literatureSearchHistorySummary(entry)"></span></p>
-                                <button type="button" x-on:click="runLiteratureSearchHistory(entry)" class="inline-flex min-h-8 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-[10px] font-semibold text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200">Run again</button>
+                                <button type="button" x-on:click="runLiteratureSearchHistory(entry)" class="inline-flex min-h-8 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-[10px] font-semibold text-slate-700 hover:border-red-700 hover:bg-gray-100 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200">Run again</button>
                             </div>
                         </template>
                     </div>
@@ -136,7 +136,7 @@
                         <h4 id="saved-literature-sources-heading" class="text-sm font-semibold text-slate-950 dark:text-white">Saved sources</h4>
                         <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Sources are shared-library records linked to this proposal. Highlight a claim in any supported narrative section, choose Support with source, and ATHENA will synchronize its reference.</p>
                     </div>
-                    <span class="rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-semibold text-red-800 dark:bg-red-950/50 dark:text-red-200" x-text="`${literatureSources.length} saved`"></span>
+                    <span class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-red-800 dark:bg-slate-800 dark:text-red-200" x-text="`${literatureSources.length} saved`"></span>
                 </div>
                 <p x-show="literatureSourceNotice" x-cloak class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-semibold leading-5 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" x-text="literatureSourceNotice" role="status"></p>
                 <div x-show="!literatureSources.length" class="mt-5 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
@@ -152,20 +152,20 @@
                                     <p class="mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400"><span x-text="source.authors || 'Authors not listed'"></span><span x-show="source.year"> · <span x-text="source.year"></span></span><span x-show="source.source"> · <span x-text="source.source"></span></span></p>
                                     <div x-show="literatureSourceUsage(source).sections.length" x-cloak class="mt-2 flex flex-wrap gap-1.5">
                                         <template x-for="section in literatureSourceUsage(source).sections" :key="`${source.id}-${section}`">
-                                            <span class="rounded-full border border-red-200 bg-red-50 px-2 py-1 text-[9px] font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200" x-text="section"></span>
+                                            <span class="rounded-full border border-slate-300 bg-gray-100 px-2 py-1 text-[9px] font-semibold text-red-800 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200" x-text="section"></span>
                                         </template>
                                     </div>
                                 </div>
                                 <div class="flex shrink-0 flex-wrap gap-1.5 text-[9px] font-semibold">
                                     <span class="rounded bg-slate-900 px-2 py-1 text-white dark:bg-white dark:text-slate-900">Saved</span>
-                                    <span x-show="literatureSourceUsage(source).usedInProposal" class="rounded bg-red-100 px-2 py-1 text-red-800 dark:bg-red-950/50 dark:text-red-200" x-text="`Cited [${literatureSourceUsage(source).referenceNumber}]`"></span>
-                                    <span x-show="literatureSourceUsage(source).addedToReferences" class="rounded bg-red-100 px-2 py-1 text-red-800 dark:bg-red-950/50 dark:text-red-200">Reference synchronized</span>
+                                    <span x-show="literatureSourceUsage(source).usedInProposal" class="rounded bg-gray-100 px-2 py-1 text-red-800 dark:bg-slate-800 dark:text-red-200" x-text="`Cited [${literatureSourceUsage(source).referenceNumber}]`"></span>
+                                    <span x-show="literatureSourceUsage(source).addedToReferences" class="rounded bg-gray-100 px-2 py-1 text-red-800 dark:bg-slate-800 dark:text-red-200">Reference synchronized</span>
                                 </div>
                             </div>
                             <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                                 <button x-show="!literatureSourceUsage(source).usedInRrl" type="button" x-on:click="source.rrl_draft_status === 'confirmed' ? addLiteratureSourceToRrl(source) : prepareLinkedLiteratureReview(source)" class="gap-2 inline-flex min-h-9 items-center justify-center rounded-lg bg-red-700 px-3 text-[10px] font-semibold text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600"><x-assistant-icon x-show="source.rrl_draft_status !== 'confirmed'" /><span x-text="source.rrl_draft_status === 'confirmed' ? 'Add to Section XI' : (source.rrl_draft_status === 'draft' ? 'Review research notes' : 'Review evidence')"></span></button>
                                 <a x-show="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" class="secondary-action">Open source</a>
-                                <button x-show="literatureSourceUsage(source).usedInProposal" type="button" x-on:click="removeCitationSource(source)" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-red-200 bg-white px-3 text-[10px] font-semibold text-red-800 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-red-900 dark:bg-slate-950">Remove proposal citations</button>
+                                <button x-show="literatureSourceUsage(source).usedInProposal" type="button" x-on:click="removeCitationSource(source)" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[10px] font-semibold text-red-800 dark:text-red-200 transition hover:bg-gray-100 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950">Remove proposal citations</button>
                             </div>
                         </article>
                     </template>
@@ -177,7 +177,7 @@
             <section class="border-b border-slate-200 bg-slate-50/80 p-5 dark:border-slate-700 dark:bg-slate-900 lg:overflow-y-auto lg:border-b-0 lg:border-r sm:p-6">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200" x-text="literatureReviewBasis === 'full_text' ? 'Paper text' : 'Needs paper review'"></span>
-                    <span x-show="literatureReviewSource?.reference_incomplete" class="rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-semibold text-red-800 dark:bg-red-950/50 dark:text-red-200">Review citation metadata</span>
+                    <span x-show="literatureReviewSource?.reference_incomplete" class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-red-800 dark:bg-slate-800 dark:text-red-200">Review citation metadata</span>
                 </div>
                 <p x-show="!hasLiteratureReviewEvidence()" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200" x-text="literatureReviewEvidenceMessage()" role="status"></p>
                 <h4 class="mt-4 text-base font-semibold leading-6 text-slate-950 dark:text-white" x-text="literatureReviewSource?.title || 'Selected paper'"></h4>
@@ -185,7 +185,7 @@
                 <div class="mt-4 flex flex-wrap gap-2">
                     <button type="button" x-show="literatureReviewSource?.full_text_token" x-on:click="loadLiteratureReviewFullText()" x-bind:disabled="literatureReviewLoadingFullText" x-bind:class="literatureReviewBasis === 'full_text' ? 'bg-red-700 text-white' : 'border border-red-200 bg-white text-red-800 dark:border-red-900 dark:bg-slate-950 dark:text-red-200'" class="rounded-lg px-3 py-2 text-[10px] font-semibold focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40" x-text="literatureReviewLoadingFullText ? 'Loading…' : (literatureReviewFullText ? 'Use full text' : 'Load public full text')"></button>
                 </div>
-                <p x-show="literatureReviewFullTextError" x-cloak class="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold leading-5 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200" x-text="literatureReviewFullTextError"></p>
+                <p x-show="literatureReviewFullTextError" x-cloak class="mt-3 rounded-xl border border-slate-300 bg-gray-50 px-3 py-2.5 text-xs font-semibold leading-5 text-red-800 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200" x-text="literatureReviewFullTextError"></p>
                 <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-950">
                     <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">Source-paper text</p>
                     <p class="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600 dark:text-slate-300" x-text="literatureReviewEvidence()"></p>
@@ -201,12 +201,12 @@
                     </div>
                     <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
                         <button type="button" x-on:click="generateLiteratureReviewDraft('auto')" x-bind:disabled="literatureReviewGenerating || !hasLiteratureReviewEvidence()" class="gap-2 inline-flex min-h-10 items-center justify-center rounded-xl bg-red-700 px-3.5 text-xs font-semibold text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"><x-assistant-icon /><span x-text="literatureReviewGenerating ? 'Drafting…' : (literatureReviewPreviousContext ? (literatureReviewDraft ? 'Regenerate connection' : 'Generate connected draft') : 'Generate RRL draft')"></span></button>
-                        <button x-show="literatureReviewPreviousContext" x-cloak type="button" x-on:click="generateLiteratureReviewDraft('standalone')" x-bind:disabled="literatureReviewGenerating || !hasLiteratureReviewEvidence()" class="gap-2 inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"><x-assistant-icon />Keep standalone</button>
+                        <button x-show="literatureReviewPreviousContext" x-cloak type="button" x-on:click="generateLiteratureReviewDraft('standalone')" x-bind:disabled="literatureReviewGenerating || !hasLiteratureReviewEvidence()" class="gap-2 inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"><x-assistant-icon />Keep standalone</button>
                     </div>
                 </div>
 
                 <div x-show="literatureReviewPreviousContext" x-cloak class="mt-4 overflow-hidden rounded-2xl border border-red-200 bg-white shadow-sm dark:border-red-900 dark:bg-slate-900" data-literature-connection-preview>
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-100 bg-red-50/70 px-4 py-3 dark:border-red-950 dark:bg-red-950/25">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-gray-50 px-4 py-3 dark:border-slate-600 dark:bg-slate-800">
                         <div>
                             <p class="text-xs font-semibold text-slate-950 dark:text-white">Connection preview</p>
                             <p class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">Review the relationship before inserting the paragraph.</p>
@@ -219,7 +219,7 @@
                             <p class="mt-2 text-xs font-semibold leading-5 text-slate-700 dark:text-slate-200" x-text="literatureReviewPreviousContext"></p>
                         </div>
                         <div class="hidden items-center justify-center text-xl font-semibold text-red-700 sm:flex" aria-hidden="true">→</div>
-                        <div class="rounded-xl border border-red-100 bg-red-50/60 p-3 dark:border-red-950 dark:bg-red-950/20">
+                        <div class="rounded-xl border border-slate-300 bg-gray-50 p-3 dark:border-slate-600 dark:bg-slate-800">
                             <p class="text-[9px] font-semibold text-red-800 dark:text-red-200">Proposed relationship</p>
                             <p class="mt-2 text-xs font-semibold text-slate-900 dark:text-white" x-text="literatureReviewDraft ? literatureReviewRelationshipLabel() : 'Generate to analyze the connection'"></p>
                             <p class="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300" x-text="literatureReviewDraft ? literatureReviewRelationshipDescription() : 'ATHENA will use the previous ending for flow, but the new paper remains the only evidence for its claims.'"></p>
@@ -236,9 +236,9 @@
                     <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200" x-text="literatureReviewBasis === 'full_text' ? 'Paper text based' : 'Needs paper review'"></span>
                 </div>
                 <p x-show="literatureReviewNotice" x-cloak class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-semibold leading-5 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" x-text="literatureReviewNotice" role="status"></p>
-                <p x-show="literatureReviewError" x-cloak class="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs font-semibold leading-5 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200" x-text="literatureReviewError" role="alert"></p>
+                <p x-show="literatureReviewError" x-cloak class="mt-3 rounded-xl border border-red-600 bg-gray-50 px-3.5 py-3 text-xs font-semibold leading-5 text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200" x-text="literatureReviewError" role="alert"></p>
                 <div class="mt-5 flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 dark:border-slate-700 sm:flex-row sm:justify-end">
-                    <button type="button" x-on:click="saveLiteratureReview()" x-bind:disabled="literatureReviewSaving || literatureReviewGenerating || literatureReviewLoadingFullText || literatureReviewDraft.trim().length < 40" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" x-text="literatureReviewSaving ? 'Saving…' : 'Save research notes'"></button>
+                    <button type="button" x-on:click="saveLiteratureReview()" x-bind:disabled="literatureReviewSaving || literatureReviewGenerating || literatureReviewLoadingFullText || literatureReviewDraft.trim().length < 40" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" x-text="literatureReviewSaving ? 'Saving…' : 'Save research notes'"></button>
                     <button type="button" x-on:click="saveLiteratureReview(true)" x-bind:disabled="literatureReviewSaving || literatureReviewGenerating || literatureReviewLoadingFullText || literatureReviewDraft.trim().length < 40" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-700 px-4 text-sm font-semibold text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40" x-text="literatureReviewSaving ? 'Adding…' : (literatureReviewHasConnection() ? 'Insert connected RRL + reference' : 'Add to RRL + reference')"></button>
                 </div>
             </section>

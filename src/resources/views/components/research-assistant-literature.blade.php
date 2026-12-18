@@ -29,7 +29,7 @@
                     <summary class="disclosure-summary cursor-pointer px-4 py-3 text-base font-medium text-gray-800 dark:text-slate-100" x-show="message.literature.intent === 'draft'">Found studies (<span x-text="message.literature.results.length"></span>)</summary>
                     <div class="divide-y divide-gray-200 dark:divide-slate-700">
                         <template x-for="source in message.literature.results" :key="source.source_token">
-                            <article class="flex gap-3 px-4 py-4" :class="$store.researchAssistant.literatureSourceSelected(message, source.source_token) ? 'bg-red-50/50 dark:bg-red-950/20' : ''">
+                            <article class="flex gap-3 px-4 py-4" :class="$store.researchAssistant.literatureSourceSelected(message, source.source_token) ? 'bg-brand-wash dark:bg-slate-700' : ''">
                                 <input
                                     x-show="message.literature.intent !== 'draft'" type="checkbox"
                                     :checked="$store.researchAssistant.literatureSourceSelected(message, source.source_token)"
@@ -130,7 +130,7 @@
                     <p x-show="!message.literature.applied" class="text-xs leading-5 text-gray-500 dark:text-slate-400">To improve paragraph flow, open Use AI in the RRL section and choose Revise RRL.</p>
                     <div class="flex flex-wrap gap-2">
                         <button x-show="message.literature.editor_url" type="button" @click="$store.researchAssistant.openLiteraturePaper(message)" :disabled="$store.researchAssistant.isLoading" class="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-40 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800" x-text="message.literature.applied ? 'View in paper' : 'Open paper'"></button>
-                        <button x-show="message.literature.applied" type="button" @click="$store.researchAssistant.reviewLiteratureFlow(message)" :disabled="!$store.researchAssistant.canReviewLiteratureFlow(message)" class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200 dark:hover:bg-red-950/50"><x-assistant-icon />Review RRL flow</button>
+                        <button x-show="message.literature.applied" type="button" @click="$store.researchAssistant.reviewLiteratureFlow(message)" :disabled="!$store.researchAssistant.canReviewLiteratureFlow(message)" class="inline-flex items-center gap-2 rounded-lg border border-red-700 bg-white px-3 py-2 text-xs font-bold text-red-800 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-500 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-slate-800"><x-assistant-icon />Review RRL flow</button>
                     </div>
                 </div>
             </template>

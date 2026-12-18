@@ -3,15 +3,16 @@
         <x-page-header title="Journal Finder &amp; Conferences" :subtitle="$topic->title">
             <x-slot name="actions">
                 <span class="rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ $topic->project_status }} project</span>
-                <x-back-link href="{{ route('topics.show', $topic) }}">Back to project</x-back-link>
             </x-slot>
         </x-page-header>
     </x-slot>
 
+    <x-back-link href="{{ route('topics.show', $topic) }}">Back to project</x-back-link>
+
     <div class="mx-auto max-w-6xl space-y-6">
         <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-950 sm:p-6">
             <div class="flex items-start gap-4">
-                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-red-700 dark:bg-slate-800 dark:text-red-300">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.75 5.75A1.75 1.75 0 0 1 6.5 4h11A1.75 1.75 0 0 1 19.25 5.75v12.5A1.75 1.75 0 0 1 17.5 20h-11a1.75 1.75 0 0 1-1.75-1.75V5.75Z"></path><path stroke-linecap="round" d="M8 8h8M8 12h8M8 16h5"></path></svg>
                 </span>
                 <div>
@@ -56,7 +57,7 @@
                 <p role="status" class="mb-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700 dark:bg-slate-900 dark:text-slate-200">{{ session('success') }}</p>
             @endif
             @if ($restoreConferenceInput && $errors->any())
-                <ul role="alert" class="mb-4 list-inside list-disc rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                <ul role="alert" class="mb-4 list-inside list-disc rounded-lg bg-gray-50 p-3 text-sm text-red-800 dark:bg-slate-800 dark:text-red-200">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             @endif
             <p x-show="error" x-cloak role="alert" class="mb-4 text-sm text-red-700 dark:text-red-300" x-text="error"></p>
             @include('research.dissemination-conferences')

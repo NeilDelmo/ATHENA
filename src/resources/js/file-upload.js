@@ -41,6 +41,20 @@ function progressPanel(root) {
     };
 }
 
+export function guardUploadNavigation() {
+    activeUploads++;
+    return () => { activeUploads--; };
+}
+
+export function newUploadId() {
+    if (globalThis.crypto.randomUUID) return globalThis.crypto.randomUUID();
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
 function transfer(url, options, headers, update) {
     return new Promise((resolve, reject) => {
         const request = new XMLHttpRequest();
@@ -50,6 +64,7 @@ function transfer(url, options, headers, update) {
         if (signal?.aborted) { reject(new DOMException('Upload cancelled', 'AbortError')); return; }
         request.open(options.method || 'POST', url);
         request.withCredentials = true;
+        if (options.timeout) request.timeout = options.timeout;
         headers.forEach((value, name) => request.setRequestHeader(name, value));
         request.upload.addEventListener('progress', event => {
             const percent = event.lengthComputable ? Math.min(100, Math.floor(event.loaded / event.total * 100)) : null;
@@ -69,6 +84,7 @@ function transfer(url, options, headers, update) {
             resolve(response);
         }));
         request.addEventListener('error', () => finish(() => reject(new TypeError('Upload connection interrupted'))));
+        request.addEventListener('timeout', () => finish(() => reject(new TypeError('The upload connection timed out'))));
         request.addEventListener('abort', () => finish(() => reject(new DOMException('Upload cancelled', 'AbortError'))));
         signal?.addEventListener('abort', abort, { once: true });
         request.send(options.body);
@@ -85,7 +101,7 @@ export async function uploadRequest(url, options = {}, { root, onProgress, retry
     const update = state => { render(state); onProgress?.(state); };
     const key = operationKey(String(url), options);
     for (const [storedKey, operation] of interrupted) if (operation.expires < Date.now()) interrupted.delete(storedKey);
-    const operation = interrupted.get(key) || { id: crypto.randomUUID(), attempted: false, expires: Date.now() + 10 * 60 * 1000 };
+    const operation = interrupted.get(key) || { id: newUploadId(), attempted: false, expires: Date.now() + 10 * 60 * 1000 };
     interrupted.set(key, operation);
     while (interrupted.size > 12) interrupted.delete(interrupted.keys().next().value);
     const headers = new Headers(options.headers);

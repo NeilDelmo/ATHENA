@@ -104,7 +104,7 @@ test('the estimated expense paper opens as a structured editor instead of a PDF 
         ->assertSee('Institutional budget limit')
         ->assertSee('150,000.00')
         ->assertSee('Budget limit exceeded')
-        ->assertSee('border-red-200 bg-red-50', false)
+        ->assertSee('border-slate-300 bg-gray-50', false)
         ->assertSee('expense-breakdown-preview-panel')
         ->assertSee('data-proposal-paper-workspace', false)
         ->assertSee('data-expense-breakdown-workspace', false)

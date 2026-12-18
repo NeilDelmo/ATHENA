@@ -191,7 +191,7 @@ test('post approval UI demos provide accessible reports and completion stages wi
         ->get(route('topics.show', $topics['ongoing']))->assertSuccessful()->assertSee('Complete budget');
     $this->get(route('project-budget.edit', [$topics['ongoing'], $prepared]))->assertSuccessful();
     $readerResponse = $this->get(route('topics.show', $topics['delayed']))->assertSuccessful()->assertSee('Report corrections requested');
-    $this->get(route('topics.show', $topics['completed-presented']))->assertSuccessful()->assertSee('Signed terminal PDF uploaded');
+    $this->get(route('topics.show', $topics['completed-presented']))->assertSuccessful()->assertSee('Download signed PDF');
     $this->actingAs($head)->withSession(['workspace' => User::WORKSPACE_RESEARCH_HEAD])
         ->get(route('project-narrative-reports.show', $topics['delayed-second']->narrativeReports()->where('report_type', 'terminal')->first()))->assertSuccessful()->assertSee('Signed terminal report');
 
@@ -201,6 +201,10 @@ test('post approval UI demos provide accessible reports and completion stages wi
     expect($interim->submission_date->lt($final->submission_date))->toBeTrue()
         ->and($interim->accomplishments)->toHaveCount(2)
         ->and($final->accomplishments)->toHaveCount(3);
+    $this->get(route('topics.show', $clinic))->assertSuccessful()
+        ->assertSee('Awaiting Research Office Secretary review.')
+        ->assertDontSee('data-narrative-history-entry="'.$final->id.'"', false);
+    $final->update(['review_stage' => 'head', 'forwarded_at' => now()]);
     $response = $this->get(route('topics.show', $clinic))->assertSuccessful();
     $document = new DOMDocument;
     @$document->loadHTML('<?xml encoding="utf-8" ?>'.$response->getContent());

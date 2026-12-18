@@ -98,7 +98,7 @@
                 type="button"
                 x-on:click="changeMonth(-1)"
                 x-bind:disabled="!canChangeMonth(-1)"
-                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30"
                 aria-label="Previous month"
             >
                 <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" /></svg>
@@ -135,7 +135,7 @@
                 type="button"
                 x-on:click="changeMonth(1)"
                 x-bind:disabled="!canChangeMonth(1)"
-                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30"
                 aria-label="Next month"
             >
                 <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" /></svg>
@@ -162,7 +162,7 @@
                     x-bind:aria-pressed="day.isSelected"
                     x-bind:class="{
                         'bg-red-600 text-white shadow-sm hover:bg-red-700': day.isSelected,
-                        'text-gray-900 hover:bg-red-50 hover:text-red-700': day.isCurrentMonth && !day.isSelected && day.selectable,
+                        'text-gray-900 hover:bg-gray-100 hover:text-red-700': day.isCurrentMonth && !day.isSelected && day.selectable,
                         'text-gray-300 hover:bg-gray-50': !day.isCurrentMonth && !day.isSelected && day.selectable,
                         'ring-1 ring-inset ring-red-300': day.isToday && !day.isSelected,
                         'cursor-not-allowed text-gray-300 opacity-40': !day.selectable,

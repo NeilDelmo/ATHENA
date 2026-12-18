@@ -33,7 +33,7 @@
             @php
                 $selected = $key === 'review' ? $pipeline === 'awaiting_review' && $projectStatus === '' && ! $showFaculty : ($key === 'faculty' ? $showFaculty : $projectStatus === $key);
             @endphp
-            <button type="button" x-ref="metric_{{ $key }}" wire:click="{{ $action }}" wire:loading.attr="disabled" aria-pressed="{{ $selected ? 'true' : 'false' }}" class="flex flex-col justify-between gap-3 p-5 text-left hover:bg-brand-wash focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:hover:bg-slate-800 {{ $key === 'review' ? 'rh-analytics-review' : '' }} {{ $selected ? 'bg-brand-wash dark:bg-rose-950/40' : '' }}">
+            <button type="button" x-ref="metric_{{ $key }}" wire:click="{{ $action }}" wire:loading.attr="disabled" aria-pressed="{{ $selected ? 'true' : 'false' }}" class="flex flex-col justify-between gap-3 p-5 text-left hover:bg-brand-wash focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:hover:bg-slate-800 {{ $key === 'review' ? 'rh-analytics-review' : '' }} {{ $selected ? 'bg-brand-wash dark:bg-slate-800' : '' }}">
                 <span class="text-sm font-semibold rh-muted">{{ $label }}</span>
                 <strong class="text-4xl font-bold tracking-tight tabular-nums {{ $key === 'review' ? 'text-brand dark:text-rose-300' : ($key === 'delayed' && $analytics['kpis'][$key] ? 'text-red-700 dark:text-red-300' : '') }}">{{ $analytics['kpis'][$key] }}</strong>
                 <span class="inline-flex items-center gap-2 text-xs font-semibold text-brand dark:text-rose-300">{{ $actionLabel }} <span aria-hidden="true">&rarr;</span></span>
@@ -91,7 +91,7 @@
                             </div>
                             <div class="relative flex gap-2">
                                 @foreach ($analytics['trend'] as $month)
-                                    <button type="button" wire:click="showSubmissionMonth('{{ $month['key'] }}')" class="min-w-12 flex-1 rounded-md px-1 text-center hover:bg-brand-wash dark:hover:bg-rose-950/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand {{ $submissionMonth === $month['key'] ? 'bg-brand-wash dark:bg-rose-950/40 ring-1 ring-brand' : '' }}" aria-label="{{ $month['label'] }}: {{ $month['new'] }} new proposals and {{ $month['revision'] }} revisions. Filter inbox." aria-pressed="{{ $submissionMonth === $month['key'] ? 'true' : 'false' }}" title="{{ $month['label'] }}: {{ $month['new'] }} new · {{ $month['revision'] }} revisions">
+                                    <button type="button" wire:click="showSubmissionMonth('{{ $month['key'] }}')" class="min-w-12 flex-1 rounded-md px-1 text-center hover:bg-brand-wash dark:hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand {{ $submissionMonth === $month['key'] ? 'bg-brand-wash dark:bg-slate-800 ring-1 ring-brand' : '' }}" aria-label="{{ $month['label'] }}: {{ $month['new'] }} new proposals and {{ $month['revision'] }} revisions. Filter inbox." aria-pressed="{{ $submissionMonth === $month['key'] ? 'true' : 'false' }}" title="{{ $month['label'] }}: {{ $month['new'] }} new · {{ $month['revision'] }} revisions">
                                         <span class="flex h-52 items-end justify-center gap-1.5" aria-hidden="true">
                                             <span class="w-4 rounded-t-md bg-brand dark:bg-rose-400 sm:w-5" style="height: {{ 100 * $month['new'] / $chartAxisMax }}%"></span>
                                             <span class="w-4 rounded-t-md bg-slate-400 sm:w-5" style="height: {{ 100 * $month['revision'] / $chartAxisMax }}%"></span>
@@ -120,7 +120,7 @@
             <p class="mt-2 text-xs rh-muted">Current stages in the selected cohort. Click a stage to inspect its proposals.</p>
             <div class="mt-4 flex flex-col gap-1">
                 @foreach ($analytics['pipeline'] as $stage)
-                    <button type="button" wire:click="setPipeline('{{ $stage['key'] }}')" aria-pressed="{{ $pipeline === $stage['key'] ? 'true' : 'false' }}" class="rounded-xl px-2 py-1.5 text-left hover:bg-brand-wash dark:hover:bg-rose-950/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand {{ $pipeline === $stage['key'] ? 'bg-brand-wash dark:bg-rose-950/40' : '' }}">
+                    <button type="button" wire:click="setPipeline('{{ $stage['key'] }}')" aria-pressed="{{ $pipeline === $stage['key'] ? 'true' : 'false' }}" class="rounded-xl px-2 py-1.5 text-left hover:bg-brand-wash dark:hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand {{ $pipeline === $stage['key'] ? 'bg-brand-wash dark:bg-slate-800' : '' }}">
                         <span class="flex items-center justify-between gap-3 text-sm font-semibold"><span>{{ $stage['label'] }} @if ($pipeline === $stage['key'])<span class="ml-1 text-xs text-brand dark:text-rose-300">Selected</span>@endif</span><strong class="text-lg tabular-nums">{{ $stage['count'] }}</strong></span>
                         <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true"><span class="block h-full rounded-full bg-brand dark:bg-rose-400" style="width: {{ 100 * $stage['count'] / $pipelineMax }}%"></span></span>
                     </button>
@@ -234,7 +234,7 @@
                 <button type="button" wire:click="showProjects('{{ $projectStatus === $stage['key'] ? '' : $stage['key'] }}')"
                     aria-pressed="{{ $projectStatus === $stage['key'] ? 'true' : 'false' }}"
                     aria-label="Filter {{ $stage['label'] }} projects: {{ $stage['count'] }} of {{ $projectTotal }}"
-                    class="grid w-full gap-2 rounded-lg border p-3 text-left hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:grid-cols-[15rem_minmax(0,1fr)_5rem] sm:items-center {{ $projectStatus === $stage['key'] ? 'border-brand bg-brand-wash dark:border-rose-400 dark:bg-rose-950/40' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800' }}">
+                    class="grid w-full gap-2 rounded-lg border p-3 text-left hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:grid-cols-[15rem_minmax(0,1fr)_5rem] sm:items-center {{ $projectStatus === $stage['key'] ? 'border-brand bg-brand-wash dark:border-rose-400 dark:bg-slate-800' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800' }}">
                     <span class="text-sm font-medium">{{ $stage['label'] }} @if ($projectStatus === $stage['key'])<span class="block text-xs font-semibold text-brand dark:text-rose-300">Selected filter</span>@endif</span>
                     <span class="block h-5 overflow-hidden rounded bg-slate-100 dark:bg-slate-800" aria-hidden="true">
                         <span class="block h-full rounded {{ $stage['key'] === 'delayed' ? 'bg-red-600 dark:bg-red-400' : ($stage['key'] === 'completed' ? 'bg-emerald-600 dark:bg-emerald-400' : ($stage['key'] === 'awaiting' ? 'bg-slate-500 dark:bg-slate-400' : 'bg-brand dark:bg-rose-400')) }}" style="width: {{ $share }}%"></span>
@@ -319,7 +319,7 @@
                                 </td>
                                 <td>
                                     <span class="rh-muted block text-sm">{{ $topic->researchHeadQueueStatusLabel($version) }}</span>
-                                    <a href="{{ $proposalUrl }}" aria-label="Open {{ $topic->title }}" class="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-wash px-3 text-sm font-semibold text-brand hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300">{{ $topic->status === 'ready_for_signature' ? 'Sign' : 'Open' }}<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+                                    <a href="{{ $proposalUrl }}" aria-label="Open {{ $topic->title }}" class="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-wash px-3 text-sm font-semibold text-brand hover:bg-slate-200 dark:bg-slate-800 dark:text-rose-300">{{ $topic->status === 'ready_for_signature' ? 'Sign' : 'Open' }}<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
                                 </td>
                             </tr>
                         @empty

@@ -1,11 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header title="Faculty Announcements" subtitle="Publish visual notices and control exactly when research-call posters appear.">
-            <x-slot name="actions">
-                <x-back-link href="{{ route('research-calls.index') }}">Back to research calls</x-back-link>
-            </x-slot>
-        </x-page-header>
+        <x-page-header title="Faculty Announcements" subtitle="Publish visual notices and control exactly when research-call posters appear." />
     </x-slot>
+
+    <x-back-link href="{{ route('research-calls.index') }}">Back to research calls</x-back-link>
 
     <div class="space-y-6" data-announcement-palette="red-black-white">
         @if (session('success'))
@@ -20,7 +18,7 @@
             <div class="pointer-events-none absolute bottom-0 right-1/4 h-28 w-72 bg-red-700/25 blur-3xl" aria-hidden="true"></div>
             <div class="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                 <div class="max-w-2xl">
-                    <span class="inline-flex rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-700 dark:border-red-400/20 dark:bg-red-500/10 dark:text-red-200">Announcement visibility</span>
+                    <span class="inline-flex rounded-full border border-slate-300 bg-gray-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-700 dark:border-red-400/20 dark:bg-red-500/10 dark:text-red-200">Announcement visibility</span>
                     <h3 id="announcement-overview-heading" class="mt-4 text-2xl font-black tracking-tight sm:text-3xl">Publish with the right audience.</h3>
                     <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">Linked posters show only while submissions are open. General notices stay visible until archived.</p>
                 </div>
@@ -47,7 +45,7 @@
 
             <form method="POST" action="{{ route('announcement-images.store') }}" enctype="multipart/form-data" class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start sm:p-6" data-announcement-image-form>
                 @csrf
-                <label for="announcement-image" data-announcement-image-dropzone tabindex="0" class="group flex min-h-72 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-red-200 bg-red-50/40 p-4 text-center transition hover:border-red-500 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-700 dark:border-red-900/70 dark:bg-red-950/20 dark:hover:border-red-700">
+                <label for="announcement-image" data-announcement-image-dropzone tabindex="0" class="group flex min-h-72 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-brand-wash p-4 text-center transition hover:border-red-500 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-red-700 dark:border-slate-600 dark:bg-slate-700 dark:hover:border-red-700">
                     <input id="announcement-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-announcement-image class="sr-only">
                     <span data-announcement-image-empty class="flex flex-col items-center gap-3 px-5 py-8">
                         <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-red-700 shadow-sm dark:bg-slate-900 dark:text-red-300">
@@ -80,7 +78,7 @@
                         <button type="submit" class="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-red-700 px-5 py-3 text-xs font-black text-white shadow-sm transition hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-red-400 dark:focus:ring-offset-gray-950 disabled:cursor-not-allowed disabled:opacity-60">Publish announcement</button>
                         <p data-announcement-image-status role="status" class="mt-3 hidden text-xs font-semibold text-green-700 dark:text-green-300"></p>
                         @if ($errors->any())
-                            <p class="mt-3 rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">{{ $errors->first() }}</p>
+                            <p class="mt-3 rounded-xl bg-gray-50 p-3 text-xs font-semibold text-red-800 dark:bg-slate-800 dark:text-red-200">{{ $errors->first() }}</p>
                         @endif
                     </div>
                 </div>
@@ -126,7 +124,7 @@
                                             <option value="{{ $researchCall->id }}" @selected($announcementImage->research_call_id === $researchCall->id)>{{ $researchCall->title }}</option>
                                         @endforeach
                                     </select>
-                                    <button type="submit" class="shrink-0 rounded-xl bg-gray-950 px-3 py-2 text-[11px] font-black text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 dark:bg-white dark:text-gray-950 dark:hover:bg-red-200">Save</button>
+                                    <button type="submit" class="shrink-0 rounded-xl bg-gray-950 px-3 py-2 text-[11px] font-black text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 dark:bg-white dark:text-gray-950 dark:hover:bg-slate-200">Save</button>
                                 </div>
                             </form>
 
@@ -171,7 +169,7 @@
                                 <form method="POST" action="{{ route('announcement-images.restore', $announcementImage) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs font-black text-gray-800 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-red-900 dark:hover:bg-red-950/40 dark:hover:text-red-300">Restore announcement</button>
+                                    <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs font-black text-gray-800 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-red-500 dark:hover:bg-slate-700 dark:hover:text-red-300">Restore announcement</button>
                                 </form>
                             </div>
                         </article>

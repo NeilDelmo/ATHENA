@@ -1,11 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header title="Review and Turn In" subtitle="Review the project team and all seven PDFs, including the completed GAD Checklist.">
-            <x-slot name="actions">
-                <x-back-link fixed href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}">Back to project</x-back-link>
-            </x-slot>
-        </x-page-header>
+        <x-page-header title="Review and Turn In" subtitle="Review the project team and all seven PDFs, including the completed GAD Checklist." />
     </x-slot>
+
+    <x-back-link fixed href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}">Back to project</x-back-link>
 
     <div class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         @if ($errors->any())

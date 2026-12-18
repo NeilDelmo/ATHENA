@@ -14,12 +14,12 @@
 @endphp
 
 <section
-    id="rrl-finder"
-    x-data="{ workspaceMode: window.location.hash === '#shared-literature-library' ? 'library' : 'find', saveOptionsOpen: false, filtersOpen: false, externalSourceOpen: false }"
+    x-data="{ saveOptionsOpen: false, filtersOpen: false, externalSourceOpen: false }"
     x-init="$store.literatureSearch.initializeLibrary($el)"
-    @hashchange.window="workspaceMode = window.location.hash === '#shared-literature-library' ? 'library' : 'find'"
-    class="athena-readable mb-5 scroll-mt-36 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-    aria-label="Literature search"
+    x-show="['shared-literature-library', 'rrl-finder'].includes($store.researchSupport.active)"
+    x-cloak
+    class="athena-readable mb-5 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+    aria-label="Literature"
     data-rrl-workspace
     data-literature-library-save-url="{{ route('research-support.literature-library.store') }}"
     data-literature-synthesis-url="{{ route('research-support.literature-synthesis') }}"
@@ -34,13 +34,105 @@
 >
 
     <div x-show="$store.literatureSearch.saveNotice" x-cloak class="mx-4 mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-xs font-semibold text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-200 sm:mx-5" x-text="$store.literatureSearch.saveNotice" role="status"></div>
-    <div x-show="$store.literatureSearch.saveError" x-cloak class="mx-4 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200 sm:mx-5" x-text="$store.literatureSearch.saveError" role="alert"></div>
+    <div x-show="$store.literatureSearch.saveError" x-cloak class="mx-4 mt-4 rounded-xl border border-red-600 bg-gray-50 px-4 py-3 text-xs font-semibold text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200 sm:mx-5" x-text="$store.literatureSearch.saveError" role="alert"></div>
 
-    <div id="literature-save-options" x-show="workspaceMode === 'find' && saveOptionsOpen" x-cloak x-transition class="border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/55 sm:px-6">
+    <section id="shared-literature-library" role="tabpanel" aria-labelledby="shared-literature-library-tab" x-show="$store.researchSupport.active === 'shared-literature-library'" x-cloak class="p-5 sm:p-7">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Saved literature</h2>
+            <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem] xl:w-[32rem]">
+                <label class="relative block">
+                    <span class="sr-only">Search the shared literature library</span>
+                    <svg class="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" /></svg>
+                    <input type="search" x-model.debounce.200ms="$store.literatureSearch.libraryQuery" placeholder="Search saved papers" class="block h-11 w-full rounded-xl border-slate-200 bg-white pl-10 text-sm focus:border-red-500 focus:ring-red-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500">
+                </label>
+                <x-literature-picker id="library-literature-collection" label="Filter shared papers by collection" model="$store.literatureSearch.libraryCollectionFilter" :options-expression="$collectionOptions" placeholder="All collections" search-placeholder="Search collections" described-by="library-collection-help" />
+            </div>
+        </div>
+        <p id="library-collection-help" class="sr-only">Collections group shared papers by topic.</p>
+
+        <div class="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-5 dark:border-slate-700 lg:flex-row lg:items-center lg:justify-between">
+            <div class="min-w-0">
+                <label for="library-literature-proposal" class="text-sm font-semibold text-slate-800 dark:text-slate-100">Use papers in a proposal</label>
+                <p id="library-proposal-help" class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    @if ($proposalDrafts->isEmpty())
+                        Create a proposal draft to use saved papers in your RRL or references.
+                    @else
+                        <strong class="font-semibold">Add to proposal</strong> saves the paper to cite later.
+                        <strong class="font-semibold">Draft RRL</strong> also prepares a paragraph for review.
+                    @endif
+                </p>
+            </div>
+            <div class="w-full min-w-0 lg:w-96 lg:shrink-0">
+                <x-literature-picker id="library-literature-proposal" label="Proposal to use shared papers with" model="$store.literatureSearch.selectedProposalId" :options="$proposalOptions" :placeholder="$proposalDrafts->isEmpty() ? 'No editable proposal' : 'Choose a proposal'" search-placeholder="Search titles or owners" :disabled="$proposalDrafts->isEmpty()" described-by="library-proposal-help" />
+            </div>
+        </div>
+
+        <div x-show="$store.literatureSearch.filteredLibrarySources().length === 0" class="mt-6 rounded-xl bg-slate-50 px-5 py-12 text-center dark:bg-slate-950/40">
+            <svg class="mx-auto mb-4 h-8 w-8 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.75A2.25 2.25 0 0 1 6.75 4.5h10.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25H6.75a2.25 2.25 0 0 1-2.25-2.25V6.75ZM8.25 9h7.5M8.25 12h7.5M8.25 15h4.5" /></svg>
+            <p class="text-base font-semibold text-slate-800 dark:text-slate-100" x-text="$store.literatureSearch.sharedSources.length ? 'No shared papers match these filters' : 'The shared library is empty' "></p>
+            <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400" x-text="$store.literatureSearch.sharedSources.length ? 'Try a different title, author, or collection.' : 'Find a paper first, then save it here for everyone to reuse.'"></p>
+            <button x-show="!$store.literatureSearch.sharedSources.length" type="button" @click="window.location.hash = 'rrl-finder'" class="mt-5 min-h-11 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:bg-red-700 dark:hover:bg-red-600">Find new papers</button>
+        </div>
+
+        <div x-show="$store.literatureSearch.filteredLibrarySources().length" x-cloak class="mt-6">
+            <p
+                class="border-b border-slate-200 pb-3 text-xs font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                aria-live="polite"
+                x-text="$store.literatureSearch.filteredLibrarySources().length === $store.literatureSearch.sharedSources.length
+                    ? $store.literatureSearch.sharedSources.length + ($store.literatureSearch.sharedSources.length === 1 ? ' paper' : ' papers')
+                    : $store.literatureSearch.filteredLibrarySources().length + ' of ' + $store.literatureSearch.sharedSources.length + ' papers'"
+            ></p>
+            <template x-for="source in $store.literatureSearch.filteredLibrarySources()" :key="`library-${source.id}`">
+                <article class="flex min-w-0 flex-col gap-4 border-b border-slate-200 py-5 last:border-b-0 last:pb-0 dark:border-slate-700 xl:flex-row xl:items-center xl:gap-6">
+                    <div class="flex min-w-0 flex-1 flex-col gap-1 [overflow-wrap:anywhere]">
+                        <h3 class="text-[1.0625rem] font-semibold leading-6 tracking-tight text-slate-950 dark:text-white" x-text="source.title"></h3>
+                        <p class="text-[0.9375rem] leading-6 text-slate-600 dark:text-slate-300" x-text="source.authors || 'Authors not listed'"></p>
+                        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.875rem] text-slate-500 dark:text-slate-400">
+                            <span class="font-semibold tabular-nums text-brand dark:text-red-300" x-text="source.year || 'Year not listed'"></span>
+                            <span x-show="source.collections?.length" x-text="(source.collections || []).map(collection => collection.name).join(', ')"></span>
+                            <span x-text="`Added by ${source.added_by_name || 'a faculty member'}`"></span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 xl:w-80 xl:shrink-0">
+                        <button
+                            type="button"
+                            aria-describedby="library-proposal-help"
+                            @click="$store.literatureSearch.useLibrarySource(source, 'reference')"
+                            :disabled="!$store.literatureSearch.selectedProposalId || $store.literatureSearch.isSavingLibrarySource(source)"
+                            class="min-h-11 rounded-lg enabled:bg-red-700 px-2 py-2 text-[0.9375rem] font-semibold text-white transition-colors enabled:hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:enabled:hover:bg-red-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-400"
+                        >Add to proposal</button>
+                        <button
+                            type="button"
+                            aria-describedby="library-proposal-help"
+                            @click="$store.literatureSearch.useLibrarySource(source, 'rrl')"
+                            :disabled="!$store.literatureSearch.selectedProposalId || $store.literatureSearch.isSavingLibrarySource(source)"
+                            class="min-h-11 rounded-lg border border-slate-300 px-2 py-2 text-[0.9375rem] font-semibold text-slate-700 transition-colors enabled:hover:border-red-700 enabled:hover:bg-slate-50 enabled:hover:text-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-slate-100 disabled:text-slate-500 dark:enabled:border-slate-600 dark:text-slate-200 dark:enabled:hover:border-red-500 dark:enabled:hover:bg-slate-800 dark:enabled:hover:text-white dark:disabled:bg-slate-800 dark:disabled:text-slate-400"
+                        >Draft RRL</button>
+                        <a
+                            x-show="source.url"
+                            :href="source.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-red-700 px-3 py-2 text-[0.9375rem] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                            :class="$store.literatureSearch.selectedProposalId
+                                ? 'bg-white text-red-700 hover:bg-slate-50 dark:border-red-500 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800'
+                                : 'bg-red-700 text-white hover:bg-red-800 dark:hover:bg-red-600'"
+                        >
+                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H18m0 0v4.5M18 6l-7.5 7.5M6 7.5v10.125A1.875 1.875 0 0 0 7.875 19.5H18" /></svg>
+                            Read publication
+                        </a>
+                    </div>
+                </article>
+            </template>
+        </div>
+    </section>
+
+    <div id="rrl-finder" role="tabpanel" aria-labelledby="rrl-finder-tab" x-show="$store.researchSupport.active === 'rrl-finder'" x-cloak>
+    <div id="literature-save-options" x-show="saveOptionsOpen" x-cloak x-transition class="scroll-mt-48 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/55 sm:px-6">
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div class="flex items-start gap-3">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#7A0019] ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900/60">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-[#7A0019] ring-1 ring-slate-300 dark:bg-slate-800 dark:text-red-200 dark:ring-red-900/60">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.75A2.25 2.25 0 0 1 6.75 4.5h10.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25H6.75a2.25 2.25 0 0 1-2.25-2.25V6.75Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9h7.5M8.25 12h7.5M8.25 15h4.5" /></svg>
                     </span>
                     <div>
@@ -64,7 +156,7 @@
             <div class="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center">
                 <label for="new-literature-collection" class="sr-only">New shared collection name</label>
                 <input id="new-literature-collection" type="text" maxlength="120" x-model="$store.literatureSearch.collectionName" @keydown.enter.prevent="$store.literatureSearch.createCollection()" placeholder="Create a collection, e.g. Environment" class="block h-10 min-w-0 flex-1 rounded-xl border-slate-200 text-xs shadow-sm focus:border-red-500 focus:ring-red-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500">
-                <button type="button" @click="$store.literatureSearch.createCollection()" :disabled="$store.literatureSearch.isCreatingCollection || !$store.literatureSearch.collectionName.trim()" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-[10px] font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-red-900 dark:hover:bg-red-950/30">
+                <button type="button" @click="$store.literatureSearch.createCollection()" :disabled="$store.literatureSearch.isCreatingCollection || !$store.literatureSearch.collectionName.trim()" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-[10px] font-semibold text-slate-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-red-500 dark:hover:bg-slate-700">
                     <span x-text="$store.literatureSearch.isCreatingCollection ? 'Creating…' : 'Create collection'"></span>
                 </button>
             </div>
@@ -72,13 +164,10 @@
         </div>
     </div>
 
-    <div id="literature-find-workspace" x-show="workspaceMode === 'find'" class="border-b border-slate-200 bg-slate-50/50 p-5 dark:border-slate-800 dark:bg-slate-950/20 sm:p-7" role="region" aria-labelledby="literature-find-heading">
-        <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <h2 id="literature-find-heading" class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Literature search</h2>
-                <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">Search by topic, research question, or paper title.</p>
-            </div>
-            <a href="#shared-literature-library" @click="workspaceMode = 'library'; saveOptionsOpen = false" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200">Saved literature <span class="tabular-nums" x-text="$store.literatureSearch.sharedSources.length"></span></a>
+    <div id="literature-find-workspace" class="border-b border-slate-200 bg-slate-50/50 p-5 dark:border-slate-800 dark:bg-slate-950/20 sm:p-7" role="region" aria-labelledby="literature-find-heading">
+        <div class="mb-6">
+            <h2 id="literature-find-heading" class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Literature search</h2>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">Search by topic, research question, or paper title.</p>
         </div>
         <form @submit.prevent="$store.literatureSearch.search()" class="space-y-4">
             <div class="rounded-2xl border border-slate-300 bg-white p-2 shadow-sm transition-colors focus-within:border-[#7A0019] focus-within:ring-2 focus-within:ring-red-100 dark:border-slate-700 dark:bg-slate-900 dark:focus-within:border-red-400 dark:focus-within:ring-red-950/40">
@@ -115,7 +204,7 @@
                 </div>
                 <button type="button" @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen.toString()" aria-controls="literature-search-filters" class="secondary-action">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M5 7h14M8 12h8M10 17h4" /></svg>
-                    Filters <span x-show="$store.literatureSearch.activeFilterCount()" x-cloak class="rounded-full bg-red-50 px-2 text-xs text-red-800 dark:bg-red-950 dark:text-red-200" x-text="$store.literatureSearch.activeFilterCount()"></span>
+                    Filters <span x-show="$store.literatureSearch.activeFilterCount()" x-cloak class="rounded-full bg-gray-100 px-2 text-xs text-red-800 dark:bg-slate-800 dark:text-red-200" x-text="$store.literatureSearch.activeFilterCount()"></span>
                     <span aria-hidden="true" x-text="filtersOpen ? '−' : '+'"></span>
                 </button>
                 <button type="button" @click="externalSourceOpen = !externalSourceOpen" :aria-expanded="externalSourceOpen.toString()" aria-controls="literature-external-source" class="secondary-action">
@@ -177,85 +266,7 @@
         </div>
     </div>
 
-    <section id="shared-literature-library" x-show="workspaceMode === 'library'" x-cloak class="p-5 sm:p-7" aria-labelledby="shared-literature-heading">
-        <div class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <h3 id="shared-literature-heading" class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Saved literature</h3>
-                    <a href="#rrl-finder" @click="workspaceMode = 'find'" class="secondary-action">Find papers</a>
-                </div>
-                <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Find and reuse papers saved by faculty.</p>
-            </div>
-            <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem] xl:w-[32rem]">
-                <label class="relative block">
-                    <span class="sr-only">Search the shared literature library</span>
-                    <svg class="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" /></svg>
-                    <input type="search" x-model.debounce.200ms="$store.literatureSearch.libraryQuery" placeholder="Search saved papers" class="block h-11 w-full rounded-xl border-slate-200 bg-white pl-10 text-sm focus:border-red-500 focus:ring-red-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500">
-                </label>
-                <x-literature-picker id="library-literature-collection" label="Filter shared papers by collection" model="$store.literatureSearch.libraryCollectionFilter" :options-expression="$collectionOptions" placeholder="All collections" search-placeholder="Search collections" described-by="library-collection-help" />
-            </div>
-        </div>
-        <p id="library-collection-help" class="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">Collections group shared papers by topic. Choose one to narrow the library, or browse all papers.</p>
-
-        <div class="mt-6 flex flex-col gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/50 lg:flex-row lg:items-center lg:justify-between">
-            <div class="min-w-0">
-                <label for="library-literature-proposal" class="text-sm font-semibold text-slate-800 dark:text-slate-100">Use papers in a proposal</label>
-                <p id="library-proposal-help" class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    @if ($proposalDrafts->isEmpty())
-                        Create a proposal draft to use saved papers in your RRL or references.
-                    @else
-                        Choose a draft to add a source or prepare a reviewed RRL paragraph. References are added when you cite the source.
-                    @endif
-                </p>
-            </div>
-            <div class="w-full min-w-0 lg:w-96 lg:shrink-0">
-                <x-literature-picker id="library-literature-proposal" label="Proposal to use shared papers with" model="$store.literatureSearch.selectedProposalId" :options="$proposalOptions" :placeholder="$proposalDrafts->isEmpty() ? 'No editable proposal' : 'Choose a proposal'" search-placeholder="Search titles or owners" :disabled="$proposalDrafts->isEmpty()" described-by="library-proposal-help" />
-            </div>
-        </div>
-
-        <div x-show="$store.literatureSearch.filteredLibrarySources().length === 0" class="mt-6 rounded-xl bg-slate-50 px-5 py-12 text-center dark:bg-slate-950/40">
-            <svg class="mx-auto mb-4 h-8 w-8 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.75A2.25 2.25 0 0 1 6.75 4.5h10.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25H6.75a2.25 2.25 0 0 1-2.25-2.25V6.75ZM8.25 9h7.5M8.25 12h7.5M8.25 15h4.5" /></svg>
-            <p class="text-base font-semibold text-slate-800 dark:text-slate-100" x-text="$store.literatureSearch.sharedSources.length ? 'No shared papers match these filters' : 'The shared library is empty' "></p>
-            <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400" x-text="$store.literatureSearch.sharedSources.length ? 'Try a different title, author, or collection.' : 'Find a paper first, then save it here for everyone to reuse.'"></p>
-            <button x-show="!$store.literatureSearch.sharedSources.length" type="button" @click="workspaceMode = 'find'" class="mt-5 min-h-11 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:bg-red-700 dark:hover:bg-red-600">Find new papers</button>
-        </div>
-
-        <div x-show="$store.literatureSearch.filteredLibrarySources().length" x-cloak class="mt-6">
-            <p class="mb-2 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400" aria-live="polite" x-text="`${$store.literatureSearch.filteredLibrarySources().length} papers available`"></p>
-            <div class="divide-y divide-slate-200 dark:divide-slate-800">
-            <template x-for="source in $store.literatureSearch.filteredLibrarySources()" :key="`library-${source.id}`">
-                <article class="flex min-w-0 flex-col gap-4 py-5 xl:flex-row xl:items-center xl:gap-6">
-                    <div class="flex min-w-0 flex-1 items-start gap-4">
-                        <span class="hidden h-12 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 sm:flex" aria-hidden="true">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3.75h12A.75.75 0 0 1 18.75 4.5v15a.75.75 0 0 1-.75.75H6a.75.75 0 0 1-.75-.75v-15A.75.75 0 0 1 6 3.75ZM8.5 8h7M8.5 12h7M8.5 16h4" /></svg>
-                        </span>
-                        <div class="min-w-0">
-                            <h4 class="break-words text-base font-semibold leading-7 tracking-tight text-slate-900 dark:text-white" x-text="source.title"></h4>
-                            <p class="mt-1 break-words text-sm leading-6 text-slate-500 dark:text-slate-400" x-text="source.authors || 'Authors not listed'"></p>
-                            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <span class="font-medium tabular-nums" x-text="source.year || 'Year not listed'"></span>
-                                <span class="h-3 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
-                                <template x-for="collection in source.collections || []" :key="`${source.id}-${collection.id}`">
-                                    <span class="rounded-md bg-red-50 px-2 py-1 font-medium text-[#7A0019] dark:bg-red-950/30 dark:text-red-200" x-text="collection.name"></span>
-                                </template>
-                                <span x-show="!source.collections?.length">Unfiled</span>
-                                <span class="basis-full sm:basis-auto" x-text="`Added by ${source.added_by_name || 'a faculty member'}`"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 xl:w-80 xl:shrink-0">
-                        <button type="button" @click="$store.literatureSearch.useLibrarySource(source, 'reference')" :disabled="!$store.literatureSearch.selectedProposalId || $store.literatureSearch.isSavingLibrarySource(source)" class="min-h-11 rounded-lg bg-red-700 px-2 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:bg-red-700 dark:hover:bg-red-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-400">Add to proposal</button>
-                        <button type="button" @click="$store.literatureSearch.useLibrarySource(source, 'rrl')" :disabled="!$store.literatureSearch.selectedProposalId || $store.literatureSearch.isSavingLibrarySource(source)" class="min-h-11 rounded-lg border border-slate-200 px-2 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-[#7A0019] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:text-slate-200 dark:hover:border-red-900 dark:hover:bg-red-950/30 dark:disabled:bg-slate-800 dark:disabled:text-slate-400">Draft RRL</button>
-                        <a x-show="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" class="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 transition-colors hover:border-red-200 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200 dark:hover:bg-red-950/60"><svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H18m0 0v4.5M18 6l-7.5 7.5M6 7.5v10.125A1.875 1.875 0 0 0 7.875 19.5H18" /></svg>Read publication</a>
-                    </div>
-                </article>
-            </template>
-            </div>
-        </div>
-    </section>
-
-    <div x-show="workspaceMode === 'find'">
-    <div x-show="$store.literatureSearch.error" x-cloak class="m-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-5 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200 sm:m-5">
+    <div x-show="$store.literatureSearch.error" x-cloak class="m-4 rounded-xl border border-red-600 bg-gray-50 px-4 py-3 text-xs leading-5 text-red-700 dark:border-red-500 dark:bg-slate-800 dark:text-red-200 sm:m-5">
         <p class="font-semibold">Search unavailable</p>
         <p class="mt-1" x-text="$store.literatureSearch.error"></p>
     </div>
@@ -288,7 +299,7 @@
                 <p class="text-sm font-semibold tabular-nums text-slate-900 dark:text-white"><span x-text="$store.literatureSearch.results.length"></span> papers found</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button type="button" @click="saveOptionsOpen = !saveOptionsOpen; if (saveOptionsOpen) $nextTick(() => document.getElementById('literature-save-options')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }))" :aria-expanded="saveOptionsOpen.toString()" aria-controls="literature-save-options" class="min-h-11 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-[#7A0019] focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-red-900 dark:hover:bg-red-950/30">Collections</button>
+                <button type="button" @click="saveOptionsOpen = !saveOptionsOpen; if (saveOptionsOpen) $nextTick(() => document.getElementById('literature-save-options')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }))" :aria-expanded="saveOptionsOpen.toString()" aria-controls="literature-save-options" class="min-h-11 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:border-red-700 hover:bg-gray-100 hover:text-[#7A0019] focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-red-500 dark:hover:bg-slate-700">Collections</button>
                 <button type="button" @click="$store.literatureSearch.clear()" class="secondary-action">Clear</button>
                 <button type="button" @click="$store.literatureSearch.askAthena()" :disabled="$store.researchAssistant.isLoading" class="inline-flex items-center gap-2 min-h-11 rounded-lg bg-red-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-600"><x-assistant-icon />Analyze results</button>
             </div>
@@ -328,7 +339,7 @@
                 <div x-show="$store.literatureSearch.selectedResult()" x-cloak>
                     <div class="flex items-center justify-between gap-3">
                         <p class="text-xs font-medium text-gray-500 dark:text-slate-400">Paper details</p>
-                        <span class="rounded-md bg-red-50 px-2.5 py-1 text-xs font-medium text-[#7A0019] dark:bg-red-950/40 dark:text-red-300" x-text="$store.literatureSearch.selectedResult()?.relevance_label || 'Potential match'"></span>
+                        <span class="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-[#7A0019] dark:bg-slate-800 dark:text-red-300" x-text="$store.literatureSearch.selectedResult()?.relevance_label || 'Potential match'"></span>
                     </div>
                     <h4 class="mt-4 break-words text-xl font-semibold leading-8 tracking-tight text-slate-950 dark:text-white" x-text="$store.literatureSearch.selectedResult()?.title"></h4>
                     <p class="mt-3 break-words text-sm leading-6 text-slate-500 dark:text-slate-400" x-text="$store.literatureSearch.selectedResult()?.authors || 'Authors not listed'"></p>
@@ -354,7 +365,7 @@
                             x-show="String($store.literatureSearch.selectedResult()?.description || '').length > 720"
                             @click="abstractExpanded = !abstractExpanded"
                             :aria-expanded="abstractExpanded.toString()"
-                            class="mt-3 inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-[11px] font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-red-900 dark:hover:bg-red-950/30 dark:hover:text-red-200"
+                            class="mt-3 inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-[11px] font-semibold text-slate-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-red-500 dark:hover:bg-slate-700 dark:hover:text-red-200"
                         >
                             <span x-text="abstractExpanded ? 'Show less' : 'Show full abstract'"></span>
                         </button>
@@ -383,7 +394,7 @@
                             <x-literature-picker id="detail-literature-proposal" label="Proposal" model="$store.literatureSearch.selectedProposalId" :options="$proposalOptions" placeholder="Choose a proposal" search-placeholder="Search titles or owners" class="mt-1.5" />
                             <div class="mt-3 grid gap-2 sm:grid-cols-2">
                                 <button type="button" @click="$store.literatureSearch.saveResult($store.literatureSearch.selectedResult(), 'reference')" :disabled="!$store.literatureSearch.selectedProposalId || $store.literatureSearch.isSavingResult($store.literatureSearch.selectedResult())" class="min-h-11 rounded-xl bg-red-700 px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 dark:bg-red-700 dark:hover:bg-red-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-400">Add to proposal</button>
-                                <button type="button" @click="$store.literatureSearch.prepareSynthesis($store.literatureSearch.selectedResult())" :disabled="!$store.literatureSearch.selectedProposalId || $store.literatureSearch.isSavingResult($store.literatureSearch.selectedResult())" class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:border-red-200 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:disabled:border-slate-800 dark:disabled:bg-slate-800 dark:disabled:text-slate-400 dark:text-slate-100 dark:hover:border-red-900 dark:hover:bg-red-950/30"><x-assistant-icon />Draft RRL</button>
+                                <button type="button" @click="$store.literatureSearch.prepareSynthesis($store.literatureSearch.selectedResult())" :disabled="!$store.literatureSearch.selectedProposalId || $store.literatureSearch.isSavingResult($store.literatureSearch.selectedResult())" class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:border-red-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:disabled:border-slate-800 dark:disabled:bg-slate-800 dark:disabled:text-slate-400 dark:text-slate-100 dark:hover:border-red-500 dark:hover:bg-slate-700"><x-assistant-icon />Draft RRL</button>
                             </div>
                         @endif
 
@@ -391,7 +402,7 @@
                             <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Read or save for later</p>
                             <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 <button type="button" @click="$store.literatureSearch.saveResult($store.literatureSearch.selectedResult())" :disabled="$store.literatureSearch.isSavingResult($store.literatureSearch.selectedResult())" class="inline-flex min-h-11 items-center justify-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" /></svg><span x-text="$store.literatureSearch.isSavedResult($store.literatureSearch.selectedResult()) ? 'Saved to shared library' : 'Save to shared library'"></span></button>
-                                <a x-show="$store.literatureSearch.selectedResult()?.url" :href="$store.literatureSearch.selectedResult()?.url" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-red-800 transition hover:bg-red-50 dark:border-slate-700 dark:bg-slate-950 dark:text-red-200 dark:hover:bg-red-950/30">Read publication<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H18m0 0v4.5M18 6l-7.5 7.5M6 7.5v10.125A1.875 1.875 0 0 0 7.875 19.5H18" /></svg></a>
+                                <a x-show="$store.literatureSearch.selectedResult()?.url" :href="$store.literatureSearch.selectedResult()?.url" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-red-800 transition hover:border-red-700 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-950 dark:text-red-200 dark:hover:bg-slate-700">Read publication<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H18m0 0v4.5M18 6l-7.5 7.5M6 7.5v10.125A1.875 1.875 0 0 0 7.875 19.5H18" /></svg></a>
                             </div>
                         </div>
                     </div>
@@ -490,14 +501,14 @@
                                 <label for="literature-synthesis-draft" class="text-sm font-semibold text-slate-950 dark:text-white">Editable research notes</label>
                                 <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Revise the wording so it fits your study. Do not treat this as a direct quotation.</p>
                             </div>
-                            <button type="button" x-show="$store.literatureSearch.hasSynthesisEvidence()" @click="$store.literatureSearch.generateSynthesis()" :disabled="$store.literatureSearch.isSynthesizing" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-red-900 dark:hover:bg-red-950/30">
+                            <button type="button" x-show="$store.literatureSearch.hasSynthesisEvidence()" @click="$store.literatureSearch.generateSynthesis()" :disabled="$store.literatureSearch.isSynthesizing" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-red-500 dark:hover:bg-slate-700">
                                 <x-assistant-icon x-show="!$store.literatureSearch.isSynthesizing" />
                                 <svg x-show="$store.literatureSearch.isSynthesizing" :class="$store.literatureSearch.isSynthesizing ? 'animate-spin' : ''" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9" /></svg>
                                 <span x-text="$store.literatureSearch.isSynthesizing ? 'Reading and drafting…' : 'Read paper and generate'"></span>
                             </button>
                         </div>
 
-                        <div x-show="$store.literatureSearch.isSynthesizing && !$store.literatureSearch.synthesisDraft" class="mt-4 flex min-h-56 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-red-200 bg-red-50/60 p-6 text-center dark:border-red-900 dark:bg-red-950/20" role="status">
+                        <div x-show="$store.literatureSearch.isSynthesizing && !$store.literatureSearch.synthesisDraft" class="mt-4 flex min-h-56 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-gray-50 p-6 text-center dark:border-slate-600 dark:bg-slate-800" role="status">
                             <span class="h-8 w-8 animate-spin rounded-full border-2 border-red-200 border-t-red-700 dark:border-red-950 dark:border-t-red-300"></span>
                             <p class="mt-4 text-sm font-semibold text-red-900 dark:text-red-100">Preparing editable research notes</p>
                             <p class="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">Athena reads the complete source paper before drafting.</p>
@@ -521,11 +532,11 @@
                         </div>
 
                         <p x-show="$store.literatureSearch.synthesisNotice" x-cloak class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-semibold leading-5 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200" x-text="$store.literatureSearch.synthesisNotice" role="status"></p>
-                        <p x-show="$store.literatureSearch.synthesisError" x-cloak class="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs font-semibold leading-5 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200" x-text="$store.literatureSearch.synthesisError" role="alert"></p>
+                        <p x-show="$store.literatureSearch.synthesisError" x-cloak class="mt-3 rounded-xl border border-red-600 bg-gray-50 px-3.5 py-3 text-xs font-semibold leading-5 text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200" x-text="$store.literatureSearch.synthesisError" role="alert"></p>
 
                         <div class="mt-5 flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 dark:border-slate-700 sm:flex-row sm:flex-wrap sm:justify-end">
                             <button type="button" @click="$store.literatureSearch.closeSynthesisReview()" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Cancel</button>
-                            <button type="button" @click="$store.literatureSearch.discardSynthesisDraft()" :disabled="$store.literatureSearch.isDiscardingDraft || !$store.literatureSearch.synthesisDraft" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 px-4 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-40 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30">Discard draft</button>
+                            <button type="button" @click="$store.literatureSearch.discardSynthesisDraft()" :disabled="$store.literatureSearch.isDiscardingDraft || !$store.literatureSearch.synthesisDraft" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 text-sm font-bold text-red-700 transition hover:border-red-700 hover:bg-gray-100 disabled:opacity-40 dark:border-slate-600 dark:text-red-300 dark:hover:bg-slate-700">Discard draft</button>
                             <button type="button" @click="$store.literatureSearch.persistSynthesisDraft('draft')" :disabled="$store.literatureSearch.isSavingDraft || $store.literatureSearch.synthesisDraft.trim().length < 40" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" x-text="$store.literatureSearch.isSavingDraft ? 'Saving...' : 'Save draft'"></button>
                             <button type="button" @click="$store.literatureSearch.confirmSynthesis()" :disabled="$store.literatureSearch.isSynthesizing || $store.literatureSearch.isSavingDraft || $store.literatureSearch.isSavingResult($store.literatureSearch.synthesisSource) || $store.literatureSearch.synthesisDraft.trim().length < 40" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-red-700 dark:hover:bg-red-600">
                                 <span>Insert reviewed RRL</span>

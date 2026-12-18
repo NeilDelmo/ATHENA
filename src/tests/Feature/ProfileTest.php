@@ -13,24 +13,76 @@ test('authenticated users can view their Google managed profile', function () {
         'name' => 'Red Spartan Faculty',
         'email' => 'faculty@g.batstate-u.edu.ph',
         'google_id' => 'google-user-123',
+        'avatar' => 'https://lh3.googleusercontent.com/a/faculty=s96-c',
     ]);
 
-    $this->actingAs($user)
+    $response = $this->actingAs($user)
         ->get('/profile')
         ->assertOk()
-        ->assertSee('Red Spartan Faculty')
-        ->assertSee('faculty@g.batstate-u.edu.ph')
-        ->assertSee('BatStateU Google Workspace')
-        ->assertSee('managed by Batangas State University')
+        ->assertSeeInOrder(['data-account-profile', $user->avatar, $user->name, $user->email, 'Google account connected'])
+        ->assertDontSee('Institutional account')
+        ->assertDontSee('Sign out securely')
         ->assertSee('Proposal defaults')
-        ->assertSee('Curriculum vitae defaults')
-        ->assertSee('Agency, education, and areas of specialization used in proposal documents.')
-        ->assertSee('Access and permissions')
+        ->assertSee('Curriculum vitae')
+        ->assertSee('Saved documents stay unchanged.')
         ->assertDontSee('Recent proposals')
-        ->assertSee('Sign out securely')
         ->assertSee('data-confirm-title="Log out of ATHENA?"', false)
         ->assertSee('Profile')
         ->assertSee(route('profile.edit'), false);
+
+    expect(substr_count($response->getContent(), 'action="'.route('logout').'"'))->toBe(1);
+});
+
+test('an unlinked profile uses the account initial without claiming a Google connection', function () {
+    $this->withoutVite();
+    $user = User::factory()->create(['name' => 'Mara Cruz', 'google_id' => null, 'avatar' => null]);
+
+    $this->actingAs($user)->get(route('profile.edit'))
+        ->assertOk()
+        ->assertSeeInOrder(['data-account-profile', 'data-user-avatar', '>M</span>', $user->name, 'Google account not connected'], false)
+        ->assertDontSee('data-user-avatar-image')
+        ->assertDontSee('Google account connected');
+});
+
+test('profile distinguishes assigned roles from additional workspace access', function () {
+    $this->withoutVite();
+    Role::findOrCreate('research_head');
+    $user = User::factory()->create();
+    $user->assignRole('research_head');
+
+    $response = $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY])
+        ->actingAs($user)->get(route('profile.edit'))->assertOk();
+
+    $dom = new DOMDocument;
+    @$dom->loadHTML($response->getContent());
+    $xpath = new DOMXPath($dom);
+    $access = $xpath->query('//*[@data-account-profile]//details[summary[contains(., "Account details")]]')->item(0);
+    $roles = $xpath->query('.//ul[@aria-label="Roles"]', $access)->item(0);
+
+    expect($roles->textContent)->toContain('Research Head')->not->toContain('Faculty')
+        ->and($access->hasAttribute('open'))->toBeFalse()
+        ->and($access->textContent)->toContain('Member since', 'Workspace access', 'Research Head', 'Faculty')
+        ->and($xpath->query('.//dt[span[contains(., "Current")]]', $access)->item(0)->textContent)->toContain('Faculty');
+});
+
+test('the profile shows only the signed-in researcher links', function () {
+    $this->withoutVite();
+    $user = User::factory()->create();
+    $user->researcherProfile()->create([
+        'display_name' => 'M. Cruz',
+        'orcid' => '0000-0002-1825-0097',
+        'scholar_url' => 'https://scholar.google.com/citations?user=local_test',
+        'openalex_id' => 'A12345678',
+    ]);
+    User::factory()->create()->researcherProfile()->create(['openalex_id' => 'A87654321']);
+
+    $this->actingAs($user)->get(route('profile.edit'))
+        ->assertOk()
+        ->assertSee('M. Cruz')
+        ->assertSee('https://orcid.org/0000-0002-1825-0097')
+        ->assertSee('https://scholar.google.com/citations?user=local_test')
+        ->assertSee('https://openalex.org/A12345678')
+        ->assertDontSee('https://openalex.org/A87654321');
 });
 
 test('profile credentials cannot be changed or deleted locally', function () {
@@ -57,7 +109,7 @@ test('users can save their college from their profile', function () {
         ->get(route('profile.edit'))
         ->assertOk()
         ->assertSee('Set your college')
-        ->assertSee('value="'.$college.'" selected', false);
+        ->assertSee('value="'.$college.'" selected>CICS · '.$college, false);
 });
 
 test('users can save their contact number from their profile', function () {
@@ -253,8 +305,8 @@ test('research coordinators see that their college is locked', function () {
         ->get(route('profile.edit'))
         ->assertOk()
         ->assertSee('data-college-locked', false)
-        ->assertSee('College is locked while you are a Research Coordinator.')
-        ->assertSee('Ask the Research Head to remove your Research Coordinator assignment before changing it.')
+        ->assertSee('CICS · '.User::COLLEGES['CICS'])
+        ->assertSee('Ask the Research Head to remove your coordinator assignment before changing colleges.')
         ->assertDontSee('data-missing-college-reminder', false)
         ->assertDontSee('action="'.route('profile.college.update').'"', false);
 });
@@ -339,7 +391,12 @@ test('account profiles focus on reusable details across workspaces', function (s
 test('users can save reusable proposal and curriculum vitae details', function () {
     $this->withoutVite();
     Role::firstOrCreate(['name' => 'faculty']);
-    $user = User::factory()->create(['name' => 'Faculty Profile Example', 'email' => 'profile.example@g.batstate-u.edu.ph']);
+    $user = User::factory()->create([
+        'name' => 'Faculty Profile Example',
+        'email' => 'profile.example@g.batstate-u.edu.ph',
+        'google_id' => 'google-profile-example',
+        'avatar' => 'https://lh3.googleusercontent.com/a/profile-example=s96-c',
+    ]);
     $user->assignRole('faculty');
     $cvDefaults = [
         'agency' => 'Batangas State University',

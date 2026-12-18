@@ -80,7 +80,7 @@
                                 @endif
                                 <ul class="flex flex-wrap gap-2" aria-label="College submission status for {{ $reportYear }} Q{{ $reportQuarter }}">
                                     @foreach ($status['colleges'] as $college => $collegeStatus)
-                                        <li class="rounded-md px-2.5 py-1 text-xs font-medium {{ match ($collegeStatus) { 'submitted' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300', 'returned' => 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300', default => 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' } }}">
+                                        <li class="rounded-md px-2.5 py-1 text-xs font-medium {{ match ($collegeStatus) { 'submitted' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300', 'returned' => 'bg-gray-100 text-rose-800 dark:bg-slate-800 dark:text-rose-300', default => 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' } }}">
                                             <abbr title="{{ $college }}" class="no-underline">{{ array_search($college, \App\Models\User::COLLEGES, true) ?: $college }}</abbr> · {{ match ($collegeStatus) { 'submitted' => 'Received', 'returned' => 'Returned', default => 'Pending' } }}
                                         </li>
                                     @endforeach

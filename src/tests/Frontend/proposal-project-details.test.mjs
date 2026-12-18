@@ -116,6 +116,7 @@ test('project details completion updates after autosave without reopening the wo
         await page.addScriptTag({ path: 'node_modules/alpinejs/dist/cdn.js' });
         const badge = page.locator('#project-details-heading + span');
         await expect(badge).toHaveText('Incomplete');
+        await expect(badge).toHaveClass(/\btext-red-700\b/);
 
         await page.locator('[name="duration_months"]').fill('8');
         await page.locator('[name="planned_start"]').fill('2026-10-14');
@@ -123,7 +124,7 @@ test('project details completion updates after autosave without reopening the wo
         await expect(page.locator('[data-proposal-autosave-message]')).toHaveText('Saved just now.');
         await expect(badge).toHaveText('Complete');
         assert.equal(await page.locator('[name="draft_version"]').inputValue(), '1');
-        assert.equal(await badge.evaluate((element) => element.classList.contains('bg-red-50')), false);
+        await expect(badge).not.toHaveClass(/\btext-red-700\b/);
 
         await page.locator('[name="project_title"]').fill('');
         await expect(badge).toHaveText('Incomplete');

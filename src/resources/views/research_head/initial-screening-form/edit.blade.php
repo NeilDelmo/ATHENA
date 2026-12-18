@@ -1,18 +1,16 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header title="Initial Screening Form" :subtitle="$screeningForm['project_title'].' · Version '.$version->version_number">
-            <x-slot name="actions">
-                <x-back-link fixed :href="route('topics.show', $topic).'#proposal-review'">Back to review</x-back-link>
-            </x-slot>
-        </x-page-header>
+        <x-page-header title="Initial Screening Form" :subtitle="$screeningForm['project_title'].' · Version '.$version->version_number" />
     </x-slot>
+
+    <x-back-link fixed :href="route('topics.show', $topic).'#proposal-review'">Back to review</x-back-link>
 
     <div class="mx-auto max-w-5xl space-y-5">
         @if (session('success'))
             <p role="status" class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-200">{{ session('success') }}</p>
         @endif
         @if ($errors->any())
-            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
+            <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                 <p class="font-bold">Check the form before saving.</p>
                 <ul class="mt-2 list-disc space-y-1 pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             </div>

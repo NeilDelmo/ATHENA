@@ -26,9 +26,9 @@
 @endphp
 
 @if ($preparedReport)
-    <section class="rounded-2xl border border-red-200 bg-red-50 p-5 dark:border-red-950 dark:bg-slate-950">
+    <section class="rounded-2xl border border-red-600 bg-gray-50 p-5 dark:border-red-500 dark:bg-slate-950">
         @if ($errors->has('preparation'))
-            <p class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">{{ $errors->first('preparation') }}</p>
+            <p class="mb-4 rounded-xl border border-red-600 bg-gray-50 px-4 py-3 text-xs font-semibold text-red-700">{{ $errors->first('preparation') }}</p>
         @endif
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -43,10 +43,10 @@
                     @endif
                 @endif
             </div>
+            @if ($standalone)
+                <x-back-link data-paper-cancel-exit href="{{ route('research.show', $topic) }}#project-monitoring">Back to monitoring</x-back-link>
+            @endif
             <x-monitoring-action-dock :fixed="$standalone">
-                @if ($standalone)
-                    <x-back-link data-paper-cancel-exit href="{{ route('research.show', $topic) }}#project-monitoring">Back to monitoring</x-back-link>
-                @endif
                 <a href="{{ route('project-progress.monitoring-tool', $preparedReport) }}" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-900 shadow-sm transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800">Download prepared PDF</a>
                 @if ($topic->research_secretary_id && ! $preparedReport->hasPreparedBudget())
                     <a href="{{ route('project-budget.edit', [$topic, $preparedReport]) }}" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-5 py-3 text-sm font-bold text-amber-900 shadow-sm transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2">Complete budget utilization</a>
@@ -63,7 +63,7 @@
                 <form method="POST" action="{{ route('project-progress.discard-prepared', [$topic, $preparedReport]) }}" onsubmit="return confirm('Discard this prepared PDF? You will need to prepare it again.')">
                     @csrf
                     @method('DELETE')
-                    <button class="inline-flex min-h-12 items-center justify-center rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-bold text-red-700 shadow-sm transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 dark:border-red-900 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950">Discard</button>
+                    <button class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-red-700 shadow-sm transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-slate-700">Discard</button>
                 </form>
                 @endif
             </x-monitoring-action-dock>
@@ -183,7 +183,7 @@
         <x-assistant-report-editor :context="['report_type' => 'monitoring-tool', 'topic_id' => $topic->id, 'source_key' => $revisionReport ? 'revision:'.$revisionReport->id : 'new']" />
 
         @if ($errors->any())
-            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
+            <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-xs text-red-700">
                 <p class="font-semibold">Please correct the highlighted monitoring fields.</p>
                 <ul class="mt-2 list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
@@ -363,7 +363,7 @@
 
             <div x-show="!hasApprovedEntries()" class="flex flex-wrap items-center justify-between gap-3">
                 <p role="status" aria-live="polite" class="text-sm text-slate-500 dark:text-slate-400"><span x-text="entries.length"></span> of 11 activities <span x-show="entries.length >= 11">· Activity limit reached</span></p>
-                <button type="button" @click="addEntry" :disabled="entries.length >= 11" class="min-h-11 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">Add Activity</button>
+                <button type="button" @click="addEntry" :disabled="entries.length >= 11" class="min-h-11 rounded-xl border border-red-700 bg-white px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-500 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-red-200">Add Activity</button>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 dark:border-slate-700 dark:bg-slate-950">

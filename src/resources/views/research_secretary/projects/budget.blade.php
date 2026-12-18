@@ -1,11 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header title="Budget utilization" :subtitle="$topic->title">
-            <x-slot name="actions">
-                <x-back-link href="{{ request()->routeIs('project-budget.edit') ? route('research.show', $topic).'#project-monitoring' : route('research_secretary.dashboard') }}">Back to project monitoring</x-back-link>
-            </x-slot>
-        </x-page-header>
+        <x-page-header title="Budget utilization" :subtitle="$topic->title" />
     </x-slot>
+
+    <x-back-link href="{{ request()->routeIs('project-budget.edit') ? route('research.show', $topic).'#project-monitoring' : route('research_secretary.dashboard') }}">Back to project monitoring</x-back-link>
+
 
     @php
         $defaultRows = collect(['Purchase Request', 'Cash Advance', 'Request of Payment'])->map(fn ($type) => [
@@ -66,7 +65,7 @@
                 </x-proposal-writing-toolbar>
 
                 @if ($restoreBudget)
-                    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
+                    <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-xs text-red-700">
                         <p class="font-black">Please correct the budget entries.</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                         @if ($errors->has('budget_token'))<a href="{{ url()->current() }}" class="mt-2 secondary-action">Reload current budget</a>@endif
@@ -75,7 +74,7 @@
 
                 <div class="grid gap-3 sm:grid-cols-3">
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950"><p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Requested</p><p class="mt-2 text-xl font-black tabular-nums text-slate-950 dark:text-white" x-text="currency(requestedTotal())"></p></div>
-                    <div class="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30"><p class="text-[10px] font-black uppercase tracking-wider text-red-500">Utilized</p><p class="mt-2 text-xl font-black tabular-nums text-red-900 dark:text-red-100" x-text="currency(spentTotal())"></p><p class="mt-1 text-[11px] font-bold text-red-600" x-text="`${utilizationPercentage().toFixed(1)}% utilized`"></p></div>
+                    <div class="rounded-xl border border-slate-300 bg-gray-50 p-4 dark:border-slate-600 dark:bg-slate-800"><p class="text-[10px] font-black uppercase tracking-wider text-red-500">Utilized</p><p class="mt-2 text-xl font-black tabular-nums text-red-900 dark:text-red-100" x-text="currency(spentTotal())"></p><p class="mt-1 text-[11px] font-bold text-red-600" x-text="`${utilizationPercentage().toFixed(1)}% utilized`"></p></div>
                     <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/30"><p class="text-[10px] font-black uppercase tracking-wider text-emerald-600">Remaining</p><p class="mt-2 text-xl font-black tabular-nums text-emerald-900 dark:text-emerald-100" x-text="currency(remainingBudget())"></p></div>
                 </div>
 

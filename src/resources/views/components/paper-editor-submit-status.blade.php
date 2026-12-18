@@ -17,7 +17,7 @@
                 <p class="mt-0.5 text-xs font-semibold text-gray-500">Please keep this page open while ATHENA updates the paper.</p>
             </div>
         </div>
-        <div class="h-1.5 overflow-hidden bg-red-100">
+        <div class="h-1.5 overflow-hidden bg-gray-100">
             <div class="h-full w-2/3 animate-pulse rounded-r-full bg-red-600"></div>
         </div>
     </div>

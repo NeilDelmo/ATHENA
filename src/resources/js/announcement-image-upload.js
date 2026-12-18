@@ -28,7 +28,7 @@ function initializeAnnouncementImageUploads() {
 
         const setDropzoneActive = (isActive) => {
             dropzone?.classList.toggle('border-red-500', isActive);
-            dropzone?.classList.toggle('bg-red-50', isActive);
+            dropzone?.classList.toggle('bg-slate-200', isActive);
             dropzone?.classList.toggle('dark:border-red-600', isActive);
             dropzone?.classList.toggle('dark:bg-red-950/40', isActive);
         };

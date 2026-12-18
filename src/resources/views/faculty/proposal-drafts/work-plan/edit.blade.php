@@ -3,10 +3,11 @@
         <x-page-header :title="$paper['label']" :subtitle="$proposalDraft->project_title">
             <x-slot name="actions">
                 <span data-work-plan-completion-status role="status" class="text-base font-semibold text-slate-700 dark:text-slate-200">{{ $workPlanComplete ? 'Complete' : ($workPlanDocument ? 'In progress' : 'Not started') }}</span>
-                <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
 
     @php
         $initialEntries = $sourceData['entries'] ?? [];
@@ -69,7 +70,7 @@
             </x-proposal-alert>
         @endif
 
-        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" x-text="validationMessage"></div>
+        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm font-semibold text-red-800 dark:text-red-200" x-text="validationMessage"></div>
         <div x-show="proposalChangeNotice || proposalChangeError" x-cloak class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900" aria-live="polite" data-proposal-change-status>
             <p x-show="proposalChangeNotice" class="text-slate-700 dark:text-slate-200" x-text="proposalChangeNotice"></p>
             <p x-show="proposalChangeError" role="alert" class="text-red-800 dark:text-red-200" x-text="proposalChangeError"></p>
@@ -102,7 +103,7 @@
                 <div><h3 class="text-base font-black text-gray-900">Shared project information</h3><p class="mt-1 text-xs text-gray-500">Edit these values from Project Details; they are applied automatically to the paper.</p></div>
                 <div class="flex gap-2">
                     @if ($sampleAvailable)<a href="{{ route('proposal-samples.show', $paper['sample_slug']) }}" target="_blank" rel="noopener" class="inline-flex rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-600 focus:ring-offset-2">View sample</a>@endif
-                    <a href="{{ route('faculty.proposal-drafts.details.edit', $proposalDraft) }}" class="inline-flex rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Edit details</a>
+                    <a href="{{ route('faculty.proposal-drafts.details.edit', $proposalDraft) }}" class="inline-flex rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Edit details</a>
                 </div>
             </div>
             <dl class="mt-5 grid gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2">
@@ -169,7 +170,7 @@
                                 <p x-show="!isEntryExpanded(entry)" x-cloak class="mt-1 text-xs text-gray-500" x-text="entryScheduleSummary(entry)"></p>
                             </div>
                             <div class="flex shrink-0 items-center gap-2">
-                                <button type="button" x-on:click="toggleEntry(entry)" x-bind:aria-expanded="isEntryExpanded(entry)" x-bind:aria-controls="`work-plan-editor-${entry.id}`" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">
+                                <button type="button" x-on:click="toggleEntry(entry)" x-bind:aria-expanded="isEntryExpanded(entry)" x-bind:aria-controls="`work-plan-editor-${entry.id}`" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">
                                     <span x-show="isEntryExpanded(entry)">Collapse</span>
                                     <span x-show="!isEntryExpanded(entry)" x-cloak>Edit</span>
                                 </button>
@@ -232,7 +233,7 @@
                                                         <button
                                                             type="button"
                                                             class="relative flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-xs font-black transition focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-                                                            x-bind:class="entry.months.includes(month) ? 'border-red-600 bg-red-50 text-red-700' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'"
+                                                            x-bind:class="entry.months.includes(month) ? 'border-red-700 bg-red-700 text-white dark:border-red-600 dark:bg-red-700 dark:text-white' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'"
                                                             x-bind:data-work-plan-month="month"
                                                             x-bind:aria-pressed="entry.months.includes(month)"
                                                             x-bind:disabled="!isMonthSelectable(index, month)"
@@ -264,7 +265,7 @@
             </noscript>
         </form>
 
-        <div x-show="downloadError" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" x-text="downloadError"></div>
+        <div x-show="downloadError" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:text-red-200" x-text="downloadError"></div>
 
         </div>
         <x-proposal-paper-preview

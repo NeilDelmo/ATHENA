@@ -8,10 +8,11 @@
         <x-page-header :title="$paper['label']" :subtitle="$proposalDraft->project_title">
             <x-slot name="actions">
                 <span class="rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider {{ ! $needsGadUpload && $documents->count() >= $paper['min_files'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">{{ ! $needsGadUpload && $documents->count() >= $paper['min_files'] ? 'Uploaded' : 'Upload required' }}</span>
-                <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
 
     @php
         $sampleDefinition = filled($paper['sample_slug']) ? config('proposal_samples.'.$paper['sample_slug']) : null;
@@ -100,7 +101,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="document_version" value="{{ old('document_version', $currentVersions->get($document->position, $document->lock_version)) }}">
-                                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Remove</button>
+                                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Remove</button>
                                         </form>
                                         @endif
                                     </div>

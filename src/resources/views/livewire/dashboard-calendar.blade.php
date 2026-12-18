@@ -26,7 +26,7 @@
             <p class="mt-1 text-sm text-red-100">Official dates, project dates, and personal reminders · {{ config('app.timezone') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" wire:click="addReminder" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-semibold text-brand hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>Add reminder</button>
+            <button type="button" wire:click="addReminder" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-semibold text-brand dark:text-red-200 hover:bg-gray-100 dark:hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>Add reminder</button>
             <button type="button" x-data x-on:click="$dispatch('open-modal', 'calendar-expanded')" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/40 px-4 py-2 text-base font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Expand calendar</button>
         </div>
     </header>
@@ -69,7 +69,7 @@
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800"><p class="text-sm font-bold uppercase tracking-wider text-[#800000] dark:text-red-300">Event details</p><button type="button" x-on:click="$dispatch('close-modal', 'calendar-event')" class="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-bold text-slate-600 transition hover:border-[#800000] hover:text-[#800000] dark:border-slate-700 dark:text-slate-300">Close</button></div>
             @if ($event)
 
-                <div class="mt-4 flex flex-wrap items-center gap-2"><span class="text-base font-medium text-slate-700 dark:text-slate-200">{{ $event['display_at'] }}</span><span class="rounded-full px-2 py-1 text-sm font-bold bg-red-50 text-brand dark:bg-red-950/40 dark:text-red-200">{{ $event['label'] ?? ($event['kind'] === 'personal' ? 'Personal reminder' : ($event['deadline'] ? 'Deadline' : 'Official schedule')) }}</span></div>
+                <div class="mt-4 flex flex-wrap items-center gap-2"><span class="text-base font-medium text-slate-700 dark:text-slate-200">{{ $event['display_at'] }}</span><span class="rounded-full px-2 py-1 text-sm font-bold bg-gray-100 text-brand dark:bg-slate-800 dark:text-red-200">{{ $event['label'] ?? ($event['kind'] === 'personal' ? 'Personal reminder' : ($event['deadline'] ? 'Deadline' : 'Official schedule')) }}</span></div>
                 <h3 class="mt-4 text-xl font-semibold tracking-tight">{{ $event['title'] }}</h3>
                 <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ $event['context'] }}</p>
                 <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{{ config('app.timezone') }}{{ $event['draft'] ? ' · Draft schedule' : '' }}</p>
@@ -77,7 +77,7 @@
                 @if ($event['url'])
                     <a href="{{ $event['url'] }}" class="mt-5 inline-flex rounded-md bg-[#800000] px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-900">{{ $event['url_label'] ?? 'Open research call' }}</a>
                 @else
-                    <div class="mt-5 flex gap-2"><button wire:click="editReminder({{ $event['reminder_id'] }})" type="button" class="rounded-md bg-[#800000] px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-900">Edit reminder</button><button type="button" wire:click="deleteReminder({{ $event['reminder_id'] }})" wire:confirm="Delete this personal reminder?" class="rounded-md border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">Delete</button></div>
+                    <div class="mt-5 flex gap-2"><button wire:click="editReminder({{ $event['reminder_id'] }})" type="button" class="rounded-md bg-[#800000] px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-900">Edit reminder</button><button type="button" wire:click="deleteReminder({{ $event['reminder_id'] }})" wire:confirm="Delete this personal reminder?" class="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold text-rose-700 dark:text-red-200 hover:bg-gray-100 dark:hover:bg-slate-700">Delete</button></div>
                 @endif
             @else
                 <p class="py-4 text-sm text-slate-600">This event is no longer available. Select it again from the calendar.</p>

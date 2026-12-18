@@ -1,5 +1,9 @@
 <x-app-layout>
-    <x-slot name="header"><x-page-header variant="hero" eyebrow="Research office / Directory" title="Faculty Members" :subtitle="'Faculty members assigned to '.($coordinator->college ?: 'your college').'.'"><x-slot name="actions"><x-back-link href="{{ route('research_coordinator.dashboard') }}">Back to dashboard</x-back-link></x-slot></x-page-header></x-slot>
+    <x-slot name="header"><x-page-header variant="hero" eyebrow="Research office / Directory" title="Faculty Members" :subtitle="'Faculty members assigned to '.($coordinator->college ?: 'your college').'.'" />
+    </x-slot>
+
+    <x-back-link href="{{ route('research_coordinator.dashboard') }}">Back to dashboard</x-back-link>
+
     <div class="secretary-workspace" data-coordinator-workspace="members">
         <section class="secretary-directory-heading" aria-label="College directory summary"><div><p class="secretary-eyebrow">Your college community</p><h2>The people behind the research.</h2><p>Find faculty members and their university contact details.</p></div><div class="secretary-directory-total"><strong>{{ $memberCount }}</strong><span>college<br>{{ str('member')->plural($memberCount) }}</span></div></section>
         <section class="secretary-panel" aria-label="Faculty directory">

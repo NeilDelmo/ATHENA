@@ -3,10 +3,11 @@
         <x-page-header :title="$paper['label']" subtitle="Create one official CV form for every member of the research team.">
             <x-slot name="actions">
                 <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $curriculumVitaeDocument?->completed_at ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700' }}">{{ $curriculumVitaeDocument?->completed_at ? 'Complete' : ($curriculumVitaeDocument ? 'In progress' : 'Not started') }}</span>
-                <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
 
     @php
         $initialPeople = old('people', $sourceData['people'] ?? []);
@@ -61,7 +62,7 @@
             </x-proposal-alert>
         @endif
 
-        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" x-text="validationMessage"></div>
+        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm font-semibold text-red-800 dark:text-red-200" x-text="validationMessage"></div>
 
         <x-proposal-revision-context :proposal-draft="$proposalDraft" :document-type="$paper['document_type']" />
         <x-proposal-autosave-status />
@@ -88,7 +89,7 @@
             </div>
 
             <div class="cv-writing-add-member mt-5 grid gap-4 border-t border-gray-100 pt-5">
-                <div class="rounded-2xl border border-red-100 bg-red-50/50 p-4 sm:p-5">
+                <div class="rounded-2xl border border-slate-300 bg-gray-50 p-4 sm:p-5">
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                             <h4 class="text-sm font-black text-gray-900">Add from the project team</h4>
@@ -105,8 +106,8 @@
                         </div>
                         <div id="workspace-cv-person-options" x-show="workspacePickerOpen" x-transition.origin.top x-cloak role="listbox" class="absolute z-30 mt-2 max-h-72 w-full overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-xl shadow-gray-900/10">
                             <template x-for="person in filteredWorkspacePeople()" :key="person.key">
-                                <button type="button" role="option" x-on:click="addWorkspacePerson(person.key)" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-red-50 focus:bg-red-50 focus:outline-none">
-                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-100 text-xs font-black text-red-700 ring-1 ring-red-200">
+                                <button type="button" role="option" x-on:click="addWorkspacePerson(person.key)" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-gray-100 focus:bg-gray-100 focus:outline-none">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-xs font-black text-red-700 ring-1 ring-slate-300">
                                         <img x-show="person.avatar" x-bind:src="person.avatar" x-bind:alt="personDisplayName(person.name)" x-on:error="person.avatar = ''" class="h-full w-full object-cover">
                                         <span x-show="!person.avatar" x-text="personInitials(person.name)"></span>
                                     </span>
@@ -189,7 +190,7 @@
                         <details data-cv-section="{{ $sectionKey }}" :data-revision-section="`section-cv-${personIndex + 1}-{{ $sectionKey }}`" :id="`cv-${person.id}-{{ $sectionKey }}`" class="rounded-xl border border-gray-200">
                             <summary class="disclosure-summary secondary-action w-full justify-start text-left">{{ $section['label'] }} <span class="font-semibold text-gray-400" x-text="`(${person.{{ $sectionKey }}.length})`"></span></summary>
                             <div class="space-y-4 border-t border-gray-100 p-4">
-                                <div class="flex justify-end"><button type="button" x-on:click="addSectionRow(personIndex, '{{ $sectionKey }}')" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 sm:w-auto">{{ $section['add_label'] }}</button></div>
+                                <div class="flex justify-end"><button type="button" x-on:click="addSectionRow(personIndex, '{{ $sectionKey }}')" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-red-700 hover:border-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 sm:w-auto">{{ $section['add_label'] }}</button></div>
                                 <p x-show="person.{{ $sectionKey }}.length === 0" class="rounded-xl bg-gray-50 px-4 py-3 text-xs text-gray-500">No entries. Preview and Word output will retain {{ $section['default_rows'] }} blank rows for this section.</p>
                                 <template x-for="(row, rowIndex) in person.{{ $sectionKey }}" :key="row.id">
                                     <div :data-cv-row-id="row.id" :data-repeatable-entry="`cv-row-${row.id}`" class="rounded-xl border border-gray-200 bg-gray-50 p-4">
@@ -240,7 +241,7 @@
             <noscript><button type="submit" class="inline-flex w-full items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Save Curriculum Vitae</button></noscript>
         </form>
 
-        <div x-show="downloadError" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" x-text="downloadError"></div>
+        <div x-show="downloadError" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:text-red-200" x-text="downloadError"></div>
         </div>
 
         <x-proposal-paper-preview

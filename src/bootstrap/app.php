@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trimStrings(except: [fn (Request $request): bool => $request->is('topics/*/library-uploads/*')]);
         $middleware->web(prepend: [MeasureRequestPerformance::class], append: [RememberWorkspacePage::class, HandleFileUploads::class]);
         $middleware->prependToPriorityList(SubstituteBindings::class, RememberWorkspacePage::class);
         $middleware->appendToPriorityList(SubstituteBindings::class, EnsureWorkspace::class);

@@ -119,9 +119,9 @@ class TopicLiveStatus
         $label = $topic->isCompletedProject() ? 'Completed - archived' : ($topic->isAwaitingNoticeToProceed() ? 'Final signing' : $topic->workflowStatusLabel($version));
         $class = match ($topic->status) {
             'approved' => $topic->isAwaitingNoticeToProceed() ? 'bg-amber-100 text-amber-800' : 'bg-gray-950 text-white dark:bg-white dark:text-gray-950',
-            'ready_for_signature' => 'bg-red-50 text-red-800',
-            'rejected' => 'bg-red-50 text-red-700',
-            'revision_requested' => 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+            'ready_for_signature' => 'bg-gray-100 text-red-800 dark:text-red-200',
+            'rejected' => 'bg-gray-100 text-red-700',
+            'revision_requested' => 'bg-gray-100 text-red-700 dark:bg-slate-800 dark:text-red-300',
             'resubmitted', 'expert_review', 'for_final_decision' => 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
             default => 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
         };

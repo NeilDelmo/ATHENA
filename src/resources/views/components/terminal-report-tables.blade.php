@@ -30,7 +30,7 @@
         <article class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <header class="flex flex-col gap-3 border-b border-gray-200 bg-gray-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800">
                 <h4 class="text-xl font-bold text-gray-950 dark:text-white" x-text="'Table ' + (ti + 1)"></h4>
-                <button type="button" @click="tables.splice(ti, 1); $dispatch('input')" class="min-h-11 rounded-xl border border-red-200 bg-white px-4 py-2 font-bold text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950">Remove table</button>
+                <button type="button" @click="tables.splice(ti, 1); $dispatch('input')" class="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 font-bold text-red-700 transition hover:bg-gray-100 dark:border-slate-600 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-slate-700">Remove table</button>
             </header>
 
             <div class="space-y-5 p-5">

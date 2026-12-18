@@ -1,5 +1,9 @@
 <x-app-layout>
-    <x-slot name="header"><x-page-header variant="hero" title="Projects" subtitle="Monitor project status and reported budgets."><x-slot name="actions"><x-back-link href="{{ route('research_secretary.dashboard') }}">Back to dashboard</x-back-link></x-slot></x-page-header></x-slot>
+    <x-slot name="header"><x-page-header variant="hero" title="Projects" subtitle="Monitor project status and reported budgets." />
+    </x-slot>
+
+    <x-back-link href="{{ route('research_secretary.dashboard') }}">Back to dashboard</x-back-link>
+
     <div class="secretary-workspace" data-secretary-workspace="projects">
 
         <section class="secretary-panel" aria-label="Project directory">

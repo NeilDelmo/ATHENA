@@ -1,4 +1,4 @@
-@props(['report', 'canReview' => false, 'canSecretaryReview' => false, 'canRecordSignedCopy' => false])
+@props(['report', 'canReview' => false, 'canSecretaryReview' => false, 'canRecordSignedCopy' => false, 'finalDeliverablesReady' => false])
 
 @php
     $isTerminalReport = $report->report_type === 'terminal';
@@ -147,14 +147,19 @@
             <div class="flex flex-col gap-3 lg:flex-row lg:items-end">
                 <div class="min-w-0 flex-1 space-y-2">
                     <label for="narrative-signed-report-{{ $report->id }}" class="block text-sm font-medium text-brand dark:text-red-200">{{ $signedCopy ? 'Replace signed PDF' : 'Signed PDF' }}</label>
-                    <input id="narrative-signed-report-{{ $report->id }}" name="signed_report" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-red-300 bg-white p-3 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand dark:border-red-800 dark:bg-slate-950 dark:text-slate-200 dark:file:bg-red-950 dark:file:text-red-200">
+                    <input id="narrative-signed-report-{{ $report->id }}" name="signed_report" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-gray-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand dark:border-red-800 dark:bg-slate-950 dark:text-slate-200 dark:file:bg-red-950 dark:file:text-red-200">
                 </div>
                 <button type="submit" class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ $signedCopy ? 'Replace signed PDF' : 'Record signed PDF' }}</button>
             </div>
             @error('signed_report')<p class="text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
         </form>
     @endif
-    @if ($canRecordSignedCopy && $signedCopy)
+    @if ($canRecordSignedCopy && $signedCopy && ! $finalDeliverablesReady)
+        <p class="border-t border-slate-100 px-5 py-5 text-sm dark:border-slate-800 sm:px-8">
+            Completion requires the Research Head’s acceptance of the Turnitin report and manuscript.
+            <a class="font-semibold text-brand underline dark:text-red-200" href="{{ route('topics.show', $report->topic) }}#final-deliverables">View final deliverables</a>
+        </p>
+    @elseif ($canRecordSignedCopy && $signedCopy)
         <form method="POST" action="{{ route('research_head.projects.update-status', $report->topic) }}" x-data="projectStatusManager('completed')" @submit.prevent="submitStatus($event)" class="space-y-3 border-t border-slate-100 px-5 py-5 dark:border-slate-800 sm:px-8" data-terminal-project-completion>
             @csrf
             @method('PATCH')

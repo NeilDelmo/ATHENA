@@ -6,7 +6,7 @@
 @endphp
 
 @if ($hasMismatches || $overBudget)
-    <section role="alert" {{ $attributes->merge(['class' => 'border-l-4 border-red-600 bg-red-50 p-5 text-red-950 dark:bg-red-950/40 dark:text-red-100']) }}>
+    <section role="alert" {{ $attributes->merge(['class' => 'border-l-4 border-red-600 bg-gray-50 p-5 text-red-950 dark:bg-slate-800 dark:text-red-100']) }}>
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
                 <h3 class="text-sm font-black">{{ $overBudget ? 'Budget limit exceeded' : 'Budget totals do not match' }}</h3>
@@ -47,7 +47,7 @@
 
         <div class="mt-4 flex flex-col gap-2 sm:flex-row">
             <a href="{{ route('faculty.proposal-drafts.line-item-budget.edit', $proposalDraft) }}" class="inline-flex w-full items-center justify-center rounded-lg bg-gray-950 px-4 py-2.5 text-xs font-black text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-white dark:text-gray-950 sm:w-auto">Review Attachment B</a>
-            <a href="{{ route('faculty.proposal-drafts.expense-breakdown.edit', $proposalDraft) }}" class="inline-flex w-full items-center justify-center rounded-lg border border-red-300 bg-white px-4 py-2.5 text-xs font-black text-red-950 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-transparent dark:text-red-100 sm:w-auto">Review Expense Breakdown</a>
+            <a href="{{ route('faculty.proposal-drafts.expense-breakdown.edit', $proposalDraft) }}" class="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-red-950 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-transparent dark:text-red-100 sm:w-auto">Review Expense Breakdown</a>
         </div>
     </section>
 @endif

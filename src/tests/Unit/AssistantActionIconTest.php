@@ -70,7 +70,10 @@ test('AI assistance actions display the chatbot icon', function (string $compone
     'paper revision assistance' => ['', ['requestRrlRevision('], ['faculty/proposal-drafts/detailed-proposal/edit', 'requestRrlRevision(']],
     'connected literature drafts' => ['', ['generateLiteratureReviewDraft('], ['faculty/proposal-drafts/detailed-proposal/partials/literature-workspace', "generateLiteratureReviewDraft('auto')"]],
     'standalone literature drafts' => ['', ['generateLiteratureReviewDraft('], ['faculty/proposal-drafts/detailed-proposal/partials/literature-workspace', "generateLiteratureReviewDraft('standalone')"]],
-    'literature tool identity' => ['', ["window.location.hash = 'rrl-finder'"], ['faculty/research_support/index', "window.location.hash = 'rrl-finder'"]],
+    'literature assistance within research support' => [
+        '@include("faculty.research_support.tools", ["canUseResearcherTools" => false, "journalTopic" => null, "proposalDrafts" => $drafts, "literatureCollections" => collect(), "sharedLiteratureSources" => collect()])',
+        ['askAthena()'],
+    ],
     'manual sample question' => ['', ['askGuidance('], ['components/research-manual-reader', 'askGuidance(@js($question))']],
     'manual suggested checks' => ['', ['runGuidanceChecks('], ['components/research-manual-reader', 'runGuidanceChecks()']],
     'manual guidance question' => ['', ['guidanceLoading || suiteRunning || !question.trim()'], ['components/research-manual-reader', "x-text=\"guidanceLoading ? 'Checking…'"]],

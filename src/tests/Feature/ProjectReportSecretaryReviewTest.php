@@ -176,6 +176,27 @@ test('terminal acceptance and signatures precede explicit Head completion with p
     $this->post(route('research_head.narrative-progress-reports.signed-copy.store', $report), [
         'signed_report' => UploadedFile::fake()->createWithContent('signed-terminal.pdf', '%PDF-1.7 signed terminal report'),
     ])->assertSessionHasNoErrors();
+    $this->get(route('project-narrative-reports.show', $report))->assertOk()->assertSee('View final deliverables')->assertDontSee('data-terminal-project-completion', false);
+    $this->get(route('topics.show', $this->topic))->assertOk()->assertSee('value="completed" disabled', false);
+    $complete = fn () => $this->patch(route('research_head.projects.update-status', $this->topic), ['project_status' => 'completed', 'completion_confirmed' => true]);
+    $complete()->assertSessionHasErrors('project_status');
+    expect(session('errors')->first('project_status'))->toContain('Turnitin Similarity Report', 'Publishable manuscript');
+    recordAcceptedFinalDeliverables($this->topic);
+    $file = $this->topic->projectDocuments()->where('deliverable_type', 'manuscript')->sole();
+    $replacement = $file->replicate();
+    foreach (['pending', 'awaiting_head', 'corrections_requested'] as $status) {
+        $replacement->review_status = $status;
+        $replacement->save();
+        $complete()->assertSessionHasErrors('project_status');
+        expect(session('errors')->first('project_status'))->toContain('Publishable manuscript')->not->toContain('Turnitin');
+    }
+    $replacement->update(['review_status' => 'accepted']);
+    $pdf = Storage::disk('local')->get($file->file_path);
+    Storage::disk('local')->delete($file->file_path);
+    $complete()->assertSessionHasErrors('project_status');
+    Storage::disk('local')->put($file->file_path, str_repeat('x', strlen($pdf)));
+    $complete()->assertSessionHasErrors('project_status');
+    Storage::disk('local')->put($file->file_path, $pdf);
     $this->get(route('project-narrative-reports.show', $report))->assertOk()->assertSee('data-terminal-project-completion', false)->assertSee('Mark project completed');
     expect($this->topic->fresh()->project_status)->toBe('ongoing');
     $this->patch(route('research_head.projects.update-status', $this->topic), ['project_status' => 'completed', 'completion_confirmed' => true])->assertSessionHasNoErrors();

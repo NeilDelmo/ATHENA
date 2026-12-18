@@ -39,8 +39,8 @@
         @drop.prevent="drop($event)"
         @keydown.enter.prevent="browse()"
         @keydown.space.prevent="browse()"
-        :class="dragging ? 'border-red-500 bg-red-50' : 'border-gray-200 bg-gray-50'"
-        class="mt-1 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-4 text-center transition hover:border-red-400 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500"
+        :class="dragging ? 'border-red-500 bg-slate-200' : 'border-gray-200 bg-gray-50'"
+        class="mt-1 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-4 text-center transition hover:border-red-400 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-500"
     >
         <input
             id="{{ $id }}"

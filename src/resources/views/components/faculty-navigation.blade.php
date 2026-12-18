@@ -42,19 +42,23 @@
             ...($isResearcher ? [['Journal Finder', 'research-support.index', [], 'document', null]] : []),
         ],
     ];
-    $resourceAnchors = [
-        'Saved literature' => '#shared-literature-library',
-        'Literature search' => '#rrl-finder',
-        'Turnitin' => '#turnitin',
-        'Journal Finder' => '#journal-finder',
+    $resourceIds = [
+        'Saved literature' => 'shared-literature-library',
+        'Literature search' => 'rrl-finder',
+        'Turnitin' => 'turnitin',
+        'Journal Finder' => 'journal-finder',
     ];
     $linkClasses = 'relative flex min-h-[44px] w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-white';
-    $activeClasses = '!bg-brand-wash !text-brand !font-semibold before:absolute before:left-0 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-brand dark:!bg-red-950/30 dark:!text-red-200';
+    $activeClasses = '!bg-brand-wash !text-brand !font-semibold before:absolute before:left-0 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-brand dark:!bg-slate-800 dark:before:bg-red-500 dark:!text-white';
 @endphp
 
 <nav aria-label="{{ $isResearcher ? 'Faculty Researcher' : 'Faculty' }} navigation" class="space-y-4"
     x-data="{
-        activeHash: window.location.hash === '#journal-submissions' ? '#journal-finder' : (window.location.hash || '#rrl-finder'),
+        get currentResource() {
+            return this.$store.sidebar.currentPath === @js(parse_url(route('research-support.index'), PHP_URL_PATH))
+                ? this.$store.researchSupport.active
+                : null;
+        },
         journalFinderUrl: @js(route('research-support.index').'#journal-finder'),
         syncJournalFinderUrl() {
             this.journalFinderUrl = document.querySelector('[data-journal-finder-url]')?.dataset.journalFinderUrl
@@ -63,8 +67,7 @@
         },
     }"
     x-init="syncJournalFinderUrl()"
-    @hashchange.window="activeHash = window.location.hash === '#journal-submissions' ? '#journal-finder' : (window.location.hash || '#rrl-finder')"
-    x-on:livewire:navigated.window="activeHash = window.location.hash === '#journal-submissions' ? '#journal-finder' : (window.location.hash || '#rrl-finder'); syncJournalFinderUrl()"
+    x-on:livewire:navigated.window="syncJournalFinderUrl()"
     data-faculty-navigation>
     @foreach ($sections as $heading => $links)
         <section aria-label="{{ $heading }}" @if ($heading === 'Resources') data-research-help-menu @endif>
@@ -74,15 +77,16 @@
             <div class="space-y-1">
                 @foreach ($links as [$label, $routeName, $parameters, $icon, $attentionArea])
                     @php
-                        $resourceAnchor = $resourceAnchors[$label] ?? '';
-                        $url = route($routeName, $parameters).$resourceAnchor;
+                        $resourceId = $resourceIds[$label] ?? null;
+                        $url = route($routeName, $parameters).($resourceId ? '#'.$resourceId : '');
                     @endphp
-                    <a wire:navigate href="{{ $url }}"
+                    <a @unless ($resourceId) wire:navigate @endunless href="{{ $url }}"
                        @if ($label === 'Journal Finder') :href="journalFinderUrl" @endif
-                       @if ($resourceAnchor)
+                       @if ($resourceId)
+                           :aria-current="currentResource === @js($resourceId) ? 'page' : null"
                            :class="[
                                $store.sidebar.open ? '' : '!justify-center !gap-0 !px-0',
-                               $store.sidebar.currentPath === @js(parse_url(route('research-support.index'), PHP_URL_PATH)) && activeHash === @js($resourceAnchor) ? @js($activeClasses) : '',
+                               currentResource === @js($resourceId) ? @js($activeClasses) : '',
                            ]"
                        @elseif (in_array($routeName, ['research.index', 'research-outcomes.index'], true))
                            wire:current="{{ $activeClasses }}"
@@ -92,7 +96,7 @@
                            :class="$store.sidebar.open ? '' : '!justify-center !gap-0 !px-0'"
                        @endif
                        @if ($attentionArea) data-sidebar-attention-url="{{ route('sidebar-attention.open', $attentionArea) }}" @endif
-                       @click="if (window.innerWidth < 640) $store.sidebar.setOpen(false)"
+                       @click="@if ($resourceId) $store.researchSupport.follow($event); @endif if (window.innerWidth < 640) $store.sidebar.setOpen(false)"
                        aria-label="{{ $label === 'Dashboard' ? ($isResearcher ? 'Faculty Researcher Dashboard' : 'Faculty Dashboard') : $label }}" title="{{ $label }}" class="{{ $linkClasses }}">
                         <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons[$icon] }}" />

@@ -39,7 +39,7 @@
 
             @if ($report->attachment_path || $canCorrectReport)
                 <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-4 dark:border-slate-700">
-                    @if ($report->attachment_path)<a href="{{ route('project-progress.download', $report) }}" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-bold text-gray-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Download attachment</a>@endif
+                    @if ($report->attachment_path)<a href="{{ route('project-progress.download', $report) }}" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-bold text-gray-700 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Download attachment</a>@endif
                     @if ($canCorrectReport)<a href="{{ route('project-progress.create', ['topic' => $topic, 'revise_monitoring_report' => $report->id]) }}" class="inline-flex min-h-9 items-center justify-center rounded-lg bg-red-700 px-3 py-2 text-base font-bold text-white transition hover:bg-red-800">Correct {{ $report->quarter_label }} submission</a>@endif
                 </div>
             @endif

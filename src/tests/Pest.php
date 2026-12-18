@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\ProjectDocument;
 use App\Models\ProposalVersion;
 use App\Models\ProposalVersionFile;
+use App\Models\TopicProposal;
 use App\Support\InitialScreeningSubmissionOrder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,6 +50,39 @@ expect()->extend('toBeOne', function () {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+function libraryPdf(string $marker = 'sample'): string
+{
+    $pdf = "%PDF-1.7\n% {$marker}\n";
+    $xref = "0000000000 65535 f \n";
+    foreach ([
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>',
+    ] as $index => $object) {
+        $xref .= sprintf("%010d 00000 n \n", strlen($pdf));
+        $pdf .= ($index + 1)." 0 obj\n".$object."\nendobj\n";
+    }
+
+    return $pdf."xref\n0 4\n".$xref."trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n".strlen($pdf)."\n%%EOF\n";
+}
+
+function recordAcceptedFinalDeliverables(TopicProposal $topic): void
+{
+    foreach (ProjectDocument::FINAL_DELIVERABLE_TYPES as $type => $label) {
+        $pdf = libraryPdf($type);
+        $path = "final-deliverables/{$topic->id}/{$type}.pdf";
+        Storage::disk('local')->put($path, $pdf);
+        ProjectDocument::factory()->create([
+            'topic_id' => $topic->id, 'uploaded_by' => $topic->user_id,
+            'category' => ProjectDocument::CATEGORY_FINAL_DELIVERABLES,
+            'title' => $label, 'deliverable_type' => $type,
+            'similarity_percentage' => $type === ProjectDocument::DELIVERABLE_TURNITIN ? 0 : null,
+            'file_path' => $path, 'file_size' => strlen($pdf), 'checksum' => hash('sha256', $pdf),
+            'review_status' => ProjectDocument::REVIEW_ACCEPTED, 'reviewed_at' => now(),
+        ]);
+    }
+}
 
 function something()
 {

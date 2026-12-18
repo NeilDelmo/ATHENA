@@ -1,4 +1,5 @@
 import { reportLibrary } from './report-library.js';
+import { libraryFolderPath, projectLibraryUpload } from './project-library-upload.js';
 import { workspacePageState } from './workspace-switching.js';
 
 export function projectRecordsPage({ initialView = 'monitoring' } = {}) {
@@ -50,6 +51,7 @@ export function projectWorkspace(config = {}) {
 
     return {
         ...display,
+        ...projectLibraryUpload(),
         menuLabel: 'File actions',
         projects: config.projects || [],
         workspace: initialWorkspace,
@@ -62,9 +64,12 @@ export function projectWorkspace(config = {}) {
         page: 1,
         pageSize: 24,
         selectedIds: [],
+        projectDetailsDismissed: false,
         selectedFolderId: null,
         selectedYear: null,
         selectedDocumentKey: null,
+        documentFolderId: null,
+        selectedDocumentFolderId: null,
         selectedShortcutId: null,
         clipboard: null,
         previewDocument: null,
@@ -113,17 +118,40 @@ export function projectWorkspace(config = {}) {
         get activeProject() { return this.projects.find((project) => `project:${project.id}` === this.location) || null; },
         get projectDocuments() { return this.documentsByProject[this.activeProject?.id]?.documents || []; },
         get documentCategories() { return this.documentsByProject[this.activeProject?.id]?.categories || []; },
-        get finalDeliverables() { return this.documentsByProject[this.activeProject?.id]?.final_deliverables || []; },
+        get documentFolders() { return this.documentsByProject[this.activeProject?.id]?.folders || []; },
+        get documentFolderPath() { return libraryFolderPath(this.documentFolders, this.documentFolderId); },
+        get selectedDocumentFolder() { return this.documentFolders.find(folder => folder.id === this.selectedDocumentFolderId); },
+        applyLibraryUpload(topicId, library) {
+            this.documentsByProject = { ...this.documentsByProject, [topicId]: library };
+            if (this.activeProject?.id === topicId) this.documentsError = '';
+        },
+        openDocumentFolder(id) {
+            if (id !== null && !this.documentFolders.some(folder => folder.id === id)) return;
+            this.documentFolderId = id;
+            this.query = '';
+            this.clearSelection();
+        },
+        selectDocumentFolder(id) {
+            this.clearSelection();
+            this.selectedDocumentFolderId = id;
+        },
         get documentGroups() {
             const query = this.query.trim().toLocaleLowerCase();
-            const documents = this.projectDocuments.filter((document) => !query || [document.title, document.filename, document.note, document.source, document.uploaded_by]
-                .some((value) => String(value || '').toLocaleLowerCase().includes(query))).sort((first, second) => this.compareDocuments(first, second));
-            const categories = [...this.documentCategories];
+            const documents = this.projectDocuments.filter((document) => (document.folder_id ?? null) === this.documentFolderId
+                && (!query || [document.title, document.filename, document.note, document.source, document.uploaded_by]
+                    .some(value => String(value || '').toLocaleLowerCase().includes(query)))).sort((first, second) => this.compareDocuments(first, second));
+            const folders = this.documentFolders.filter(folder => folder.parent_id === this.documentFolderId
+                && folder.name.toLocaleLowerCase().includes(query));
+            const categories = this.documentFolderId
+                ? [{ key: 'supporting_files', label: this.documentFolderPath.at(-1)?.name }]
+                : [...this.documentCategories];
             documents.forEach((document) => {
                 if (!categories.some((category) => category.key === document.category)) categories.push({ key: document.category, label: 'Files', description: '' });
             });
-            return categories.map((category) => ({ ...category, documents: documents.filter((document) => document.category === category.key) }))
-                .filter((category) => category.documents.length);
+            return categories.map(category => ({
+                ...category, documents: documents.filter(document => document.category === category.key),
+                folders: category.key === 'supporting_files' ? folders : [],
+            })).filter(category => category.documents.length || category.folders.length);
         },
         get folderShortcuts() {
             const query = this.query.trim().toLocaleLowerCase();
@@ -133,12 +161,15 @@ export function projectWorkspace(config = {}) {
                 return [{ ...document, ...shortcut, key: shortcut.id }];
             }).sort((first, second) => this.compareDocuments(first, second));
         },
-        get selectedCount() { return this.selectedIds.length + Number(Boolean(this.selectedFolderId)) + Number(Boolean(this.selectedYear)) + Number(Boolean(this.selectedDocumentKey)) + Number(Boolean(this.selectedShortcutId)); },
+        get selectedCount() { return this.selectedIds.length + Number(Boolean(this.selectedFolderId)) + Number(Boolean(this.selectedYear)) + Number(Boolean(this.selectedDocumentKey)) + Number(Boolean(this.selectedDocumentFolderId)) + Number(Boolean(this.selectedShortcutId)); },
         get selectedProject() { return this.selectedIds.length === 1 ? this.projects.find((project) => project.id === this.selectedIds[0]) || null : null; },
+        get showSelectedProjectDetails() { return Boolean(this.selectedProject) && !this.activeProject && !this.projectDetailsDismissed; },
         get selectedFolder() { return this.folders.find((folder) => folder.id === this.selectedFolderId) || null; },
         get selectedDocument() { return this.projectDocuments.find((document) => document.key === this.selectedDocumentKey) || null; },
         get selectedShortcut() { return this.folderShortcuts.find(shortcut => shortcut.id === this.selectedShortcutId) || null; },
-        get canOpenSelection() { return this.selectedCount === 1 && Boolean(this.selectedFolder || this.selectedYear || this.selectedDocument || this.selectedProject || this.selectedShortcut); },
+        get selectedFile() { return this.selectedDocument || this.selectedShortcut; },
+        get hasItemDetails() { return Boolean(this.selectedFile || this.selectedFolder || this.selectedYear || this.selectedDocumentFolder); },
+        get canOpenSelection() { return this.selectedCount === 1 && Boolean(this.selectedFolder || this.selectedYear || this.selectedDocument || this.selectedProject || this.selectedShortcut || this.selectedDocumentFolder); },
         get canMoveSelection() { return Boolean(this.selectedFolder || this.selectedIds.length || this.selectedShortcut); },
         get canRenameSelection() { return Boolean(this.selectedFolder); },
         get canCopySelection() { return !this.saving && !this.stale && Boolean(this.selectedFolder || this.selectedIds.length || this.selectedDocument || this.selectedShortcut); },
@@ -146,7 +177,7 @@ export function projectWorkspace(config = {}) {
         get canPaste() { return !this.saving && !this.stale && Boolean(this.clipboard) && !this.activeProject && (Boolean(this.currentFolder) || (this.location === 'all' && (this.clipboard.type === 'folder' || (this.clipboard.type === 'projects' && this.clipboard.mode === 'cut')))); },
         get selectionLabel() { return this.selectedFolder?.name || this.selectedProject?.title || this.selectedDocument?.filename || this.selectedShortcut?.filename || this.selectedYear || (this.selectedCount ? `${this.selectedCount} projects selected` : ''); },
         get locationLabel() { return this.activeProject?.title || this.currentFolder?.name || (this.location.startsWith('year:') ? this.location.slice(5) : this.location === 'unfiled' ? 'Unfiled' : 'Projects'); },
-        get canGoBack() { return this.locationHistory.slice(0, this.historyIndex).some((id) => this.isLocation(id)); },
+        get canGoBack() { return Boolean(this.documentFolderId) || this.locationHistory.slice(0, this.historyIndex).some((id) => this.isLocation(id)); },
         get canGoUp() { return this.location !== 'all'; },
         get canUndo() { return Boolean(this.undoWorkspace) && !this.saving && !this.stale; },
         get unfiledCount() {
@@ -308,6 +339,7 @@ export function projectWorkspace(config = {}) {
                 this.historyIndex = this.locationHistory.length - 1;
             }
             this.location = id;
+            this.documentFolderId = null;
             this.page = 1;
             this.clearSelection();
             this.dropTarget = null;
@@ -318,6 +350,7 @@ export function projectWorkspace(config = {}) {
             if (this.currentFolder) return this.loadShortcuts();
         },
         back() {
+            if (this.documentFolderId) return this.up();
             while (this.historyIndex > 0) {
                 this.historyIndex--;
                 if (this.isLocation(this.locationHistory[this.historyIndex])) {
@@ -326,6 +359,7 @@ export function projectWorkspace(config = {}) {
             }
         },
         up() {
+            if (this.documentFolderId) return this.openDocumentFolder(this.documentFolderPath.at(-1)?.parent_id ?? null);
             if (!this.canGoUp) return;
             const projectParent = this.projectParentLocations[this.location];
             this.openLocation(this.activeProject
@@ -334,9 +368,11 @@ export function projectWorkspace(config = {}) {
         },
         setPage(page) { this.page = Math.max(1, Math.min(Number(page) || 1, this.pageCount)); this.clearSelection(); },
         resetFilters() { this.query = ''; this.statusFilter = 'all'; this.page = 1; this.clearSelection(); },
-        clearSelection() { this.selectedIds = []; this.selectedFolderId = null; this.selectedYear = null; this.selectedDocumentKey = null; this.selectedShortcutId = null; },
+        clearSelection() { this.itemDetailsOpen = false; this.projectDetailsDismissed = false; this.selectedIds = []; this.selectedFolderId = null; this.selectedYear = null; this.selectedDocumentKey = null; this.selectedDocumentFolderId = null; this.selectedShortcutId = null; },
         selectProject(id, event = false) {
             if (!this.projects.some((project) => project.id === id)) return;
+            this.itemDetailsOpen = false;
+            this.projectDetailsDismissed = false;
             this.selectedFolderId = null;
             this.selectedYear = null;
             this.selectedDocumentKey = null;
@@ -344,6 +380,12 @@ export function projectWorkspace(config = {}) {
             this.selectedIds = additiveSelection(event)
                 ? this.selectedIds.includes(id) ? this.selectedIds.filter((selectedId) => selectedId !== id) : [...this.selectedIds, id]
                 : [id];
+        },
+        dismissProjectDetails(control) {
+            const workspace = control.closest('[data-project-workspace]');
+            const tile = workspace?.querySelector('[data-workspace-project][aria-pressed="true"]');
+            this.projectDetailsDismissed = true;
+            this.$nextTick(() => (tile || workspace?.querySelector('[data-workspace-items]'))?.focus({ preventScroll: true }));
         },
         activateProject(id, event = null) {
             const project = this.projects.find((item) => item.id === id);
@@ -357,6 +399,7 @@ export function projectWorkspace(config = {}) {
             this.selectedIds = this.filteredProjects.map((project) => project.id);
         },
         selectFolder(id, event = false) {
+            this.itemDetailsOpen = false;
             this.selectedIds = [];
             this.selectedYear = null;
             this.selectedDocumentKey = null;
@@ -387,13 +430,16 @@ export function projectWorkspace(config = {}) {
         },
         prepareContextMenu(event) {
             const item = event.target?.closest?.('[data-workspace-item]');
-            if (item) this.selectContextItem(item.dataset.itemType, item.dataset.itemId);
+            const folder = event.target?.closest?.('[data-project-upload-folder]');
+            if (folder) this.selectDocumentFolder(Number(folder.dataset.projectUploadFolder));
+            else if (item) this.selectContextItem(item.dataset.itemType, item.dataset.itemId);
             else if (event.target?.closest?.('[data-workspace-items]')) this.clearSelection();
         },
         openSelection() {
             if (!this.canOpenSelection) return;
             if (this.selectedFolder) return this.openLocation(this.selectedFolder.id);
             if (this.selectedYear) return this.openLocation(`year:${this.selectedYear}`);
+            if (this.selectedDocumentFolder) return this.openDocumentFolder(this.selectedDocumentFolder.id);
             if (this.selectedDocument) return this.activateDocument(this.selectedDocument.key);
             if (this.selectedShortcut) return this.openShortcut(this.selectedShortcut.id);
             return this.activateProject(this.selectedProject.id);
@@ -442,7 +488,7 @@ export function projectWorkspace(config = {}) {
                     const payload = await response.json();
                     if (!response.ok) throw new Error(payload.message || 'Documents could not be loaded. Please try again.');
                     if (!Array.isArray(payload.documents) || !Array.isArray(payload.categories)) throw new Error('The document response was incomplete. Please try again.');
-                    this.documentsByProject = { ...this.documentsByProject, [project.id]: payload };
+                    if (!this.documentsByProject[project.id]) this.documentsByProject = { ...this.documentsByProject, [project.id]: payload };
                     return true;
                 } catch (error) {
                     if (active()) this.documentsError = error instanceof Error ? error.message : 'Documents could not be loaded. Please try again.';
@@ -545,6 +591,7 @@ export function projectWorkspace(config = {}) {
             return saved;
         },
         handleWorkspaceKeydown(event) {
+            if (event.key === 'Escape' && event.target?.closest?.('[data-project-new-menu][data-menu-open="true"]')) return;
             if (this.viewMenuOpen && event.key === 'Escape') {
                 event.preventDefault();
                 event.stopPropagation();
@@ -561,6 +608,8 @@ export function projectWorkspace(config = {}) {
             event.preventDefault();
             event.stopPropagation();
             if (context) this.openViewMenu(event);
+            else if (event.key === 'Escape' && event.target?.closest?.('[data-project-details-pane]')) this.dismissProjectDetails(event.target);
+            else if (event.key === 'Escape' && event.target?.closest?.('[data-item-details-pane]')) this.dismissItemDetails(event.target);
             else if (event.key === 'Escape') { this.cancelClipboard(); this.clearSelection(); this.endDrag(); }
             else if (event.key === 'F2' && this.selectedFolder) { this.openRename(this.selectedFolder); if (this.dialog) this.$dispatch?.('open-modal', 'project-workspace-dialog'); }
             else if (event.key === 'Delete' && this.selectedFolder) { this.openDelete(this.selectedFolder); if (this.dialog) this.$dispatch?.('open-modal', 'project-workspace-dialog'); }

@@ -76,7 +76,7 @@
                     x-data="{ needsRevision: @js($isSelected), savedHighlightCount: @js($reviewCommentCount), openedForReview: @js($fileReviewed), menuOpen: false }"
                     x-init="selectedFiles[{{ $file->id }}] = needsRevision; $watch('needsRevision', value => selectedFiles[{{ $file->id }}] = value)"
                     @annotation-saved.window="if (Number($event.detail.fileId) === {{ $file->id }}) { savedHighlightCount = Number($event.detail.annotationCount); needsRevision = savedHighlightCount > 0; }"
-                    :class="needsRevision ? 'bg-red-50/60 dark:bg-red-950/20' : ''"
+                    :class="needsRevision ? 'bg-gray-50 dark:bg-slate-800' : ''"
                     class="px-2 py-4 transition-colors sm:px-3"
                     id="file-review-card-{{ $file->id }}"
                     data-file-review-card="{{ $file->id }}"
@@ -119,12 +119,12 @@
 
                         <div class="col-start-2 row-span-2 row-start-1 flex items-center gap-1 sm:col-start-3 sm:row-span-1">
                             @if ($fileViewable)
-                                <a href="{{ $annotationUrl }}" aria-label="Review {{ $file->label() }}" @if ($showReviewChecks) @click="openedForReview = true" @endif class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800 transition hover:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200 dark:hover:bg-red-950/70 dark:focus-visible:ring-offset-gray-950" data-review-and-highlight>
+                                <a href="{{ $annotationUrl }}" aria-label="Review {{ $file->label() }}" @if ($showReviewChecks) @click="openedForReview = true" @endif class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-700 bg-white px-3 py-2 text-sm font-semibold text-red-800 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 dark:border-red-500 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-gray-950" data-review-and-highlight>
                                     Review
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" /></svg>
                                 </a>
                             @elseif ($fileAvailable)
-                                <a href="{{ route('topics.versions.files.download', [$topic, $latestVersion, $file]) }}" class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 dark:text-red-300 dark:hover:bg-red-950/40" aria-label="Download {{ $file->label() }}">Download</a>
+                                <a href="{{ route('topics.versions.files.download', [$topic, $latestVersion, $file]) }}" class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 dark:text-red-300 dark:hover:bg-slate-700" aria-label="Download {{ $file->label() }}">Download</a>
                             @endif
 
                             <div class="relative" @keydown.escape.stop.prevent="menuOpen = false; $refs.moreButton.focus()">

@@ -7,7 +7,6 @@
     <x-slot name="header">
         <x-page-header title="Review manual edition" :subtitle="$manual->title">
             <x-slot name="actions">
-                <x-back-link href="{{ route('research-manuals.index') }}">Back to manuals</x-back-link>
                 <a href="{{ route('research-manuals.download', $manual) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:focus:ring-offset-slate-950">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.75V16.5m0 0 4.5-4.5M12 16.5 7.5 12M3.75 15v3.75a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V15" /></svg>
                     Download PDF
@@ -15,6 +14,8 @@
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link href="{{ route('research-manuals.index') }}">Back to manuals</x-back-link>
 
     <div class="mx-auto max-w-7xl space-y-5" data-research-manual-review>
         @if (session('success'))
@@ -115,7 +116,7 @@
                                     <p class="text-xs font-bold text-slate-500 dark:text-slate-400">{{ $side['label'] }} · {{ $side['reader']['edition'] ?? 'Legacy edition' }}</p>
                                     @if ($side['passage'])
                                         <a href="{{ $side['reader']['read_url'] }}#page={{ $side['passage']['page_start'] }}" x-data x-on:click.prevent="$dispatch('research-manual:page', { version: @js($side['reader']['version']), page: {{ $side['passage']['page_start'] }} })" class="secondary-action">{{ $side['passage']['page_start'] === $side['passage']['page_end'] ? 'Page '.$side['passage']['page_start'] : 'Pages '.$side['passage']['page_start'].'–'.$side['passage']['page_end'] }}</a>
-                                        <p class="break-words text-sm leading-7 text-slate-700 dark:text-slate-200">@foreach ($side['passage']['segments'] as $segment)@if ($segment['changed'])<mark @class(['bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200 line-through' => $side['before'], 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200' => ! $side['before']])>{{ $segment['text'] }}</mark>@else{{ $segment['text'] }}@endif@endforeach</p>
+                                        <p class="break-words text-sm leading-7 text-slate-700 dark:text-slate-200">@foreach ($side['passage']['segments'] as $segment)@if ($segment['changed'])<mark @class(['bg-slate-200 text-red-900 dark:bg-slate-800 dark:text-red-200 line-through' => $side['before'], 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200' => ! $side['before']])>{{ $segment['text'] }}</mark>@else{{ $segment['text'] }}@endif@endforeach</p>
                                     @else
                                         <p class="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">No matching extracted passage in this section.{{ $change['type'] === 'unreadable' ? ' Check the unreadable PDF pages before interpreting this difference.' : '' }}</p>
                                     @endif
@@ -153,7 +154,7 @@
                         <form method="POST" action="{{ route('research-manuals.activate', $manual) }}" x-data="{ submitting: false }" x-on:submit="if (submitting) { $event.preventDefault(); } else { submitting = true; }" x-bind:aria-busy="submitting" class="space-y-4">
                             @csrf
                             @if ($errors->any())
-                                <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+                                <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                                     <p class="font-bold">This edition could not be activated.</p>
                                     <ul class="mt-2 list-disc space-y-1 pl-5">
                                         @foreach ($errors->all() as $error)

@@ -29,7 +29,7 @@
         @endif
 
         @if ($errors->any())
-            <div class="mb-4 rounded-lg border border-rose-200 border-l-4 border-l-[#800000] bg-rose-50 px-4 py-3 text-sm text-[#800000]">
+            <div class="mb-4 rounded-lg border border-red-600 border-l-4 border-l-[#800000] bg-gray-50 px-4 py-3 text-sm text-[#800000] dark:text-red-200">
                 <p class="font-black">The request could not be completed.</p>
                 <p class="mt-1">{{ $errors->first() }}</p>
             </div>

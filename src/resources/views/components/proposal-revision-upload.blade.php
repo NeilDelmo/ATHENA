@@ -14,7 +14,7 @@
             @drop.prevent="drop($event)"
             @keydown.enter.prevent="browse()"
             @keydown.space.prevent="browse()"
-            :class="dragging ? 'border-red-500 bg-red-50 dark:bg-red-950/40' : 'border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-950'"
+            :class="dragging ? 'border-red-500 bg-slate-200 dark:bg-slate-700' : 'border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-950'"
             class="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed p-3 text-center transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-500"
         >
             <span class="sr-only">Replace {{ $label }}</span>

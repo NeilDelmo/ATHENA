@@ -123,6 +123,94 @@ Alpine.store('sidebar', {
     },
 });
 
+Alpine.store('researchSupport', {
+    active: null,
+    page: null,
+    defaultTool: 'rrl-finder',
+    positions: {},
+
+    mount(tablist, defaultTool) {
+        this.page = location.pathname + location.search;
+        this.defaultTool = defaultTool;
+        this.active = null;
+        this.positions = {};
+        this.sync(tablist);
+    },
+
+    follow(event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+
+        const link = event.currentTarget;
+        event.preventDefault();
+        if (link.pathname !== window.location.pathname) {
+            Livewire.navigate(link.href);
+            return;
+        }
+
+        // Keep the current project query and the mounted search and library views.
+        this.select(link.hash.slice(1));
+    },
+
+    select(tool) {
+        if (tool !== this.active) window.location.hash = tool;
+    },
+
+    handleHistory(event) {
+        // Livewire's first history entry can otherwise replace the entire page on Back.
+        const { history, url } = event.detail;
+        if (history && url.pathname + url.search === this.page) {
+            event.preventDefault();
+        }
+    },
+
+    async sync(tablist) {
+        if (location.pathname + location.search !== this.page) return;
+
+        const tracker = location.hash === '#journal-submissions';
+        const requested = tracker ? 'journal-finder' : location.hash.slice(1);
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const tab = tabs.find(item => item.getAttribute('aria-controls') === requested)
+            ?? tabs.find(item => item.getAttribute('aria-controls') === this.defaultTool);
+        const tool = tab.getAttribute('aria-controls');
+        if (tool === this.active) return;
+
+        if (this.active) this.positions[this.active] = window.scrollY;
+        this.active = tool;
+
+        // x-show schedules its own frame. Restore after it has exposed the full panel height.
+        await Alpine.nextTick();
+        requestAnimationFrame(() => {
+            if (this.active !== tool || !tab.isConnected) return;
+
+            tablist.scrollLeft = tab.offsetLeft - (tablist.clientWidth - tab.offsetWidth) / 2;
+            const target = tracker && document.getElementById('journal-submissions');
+            if (target) {
+                target.scrollIntoView({ block: 'start', behavior: 'instant' });
+            } else {
+                window.scrollTo({ top: this.positions[tool] ?? 0, behavior: 'instant' });
+            }
+        });
+    },
+
+    moveFocus(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+        const tabs = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
+        const index = tabs.indexOf(event.target);
+        const target = {
+            ArrowRight: (index + 1) % tabs.length,
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1,
+        }[event.key];
+        if (target === undefined) return;
+
+        event.preventDefault();
+        tabs[target].click();
+        tabs[target].focus({ preventScroll: true });
+    },
+});
+
 Alpine.data('journalFinder', journalFinder);
 Alpine.data('projectDissemination', projectDissemination);
 Alpine.data('projectDocumentDrawer', projectDocumentDrawer);
@@ -446,7 +534,7 @@ function initializeSemanticEditors() {
         };
         const actionButtons = new Map();
         let citationButton = null;
-        const inactiveButtonClasses = ['border-gray-300', 'bg-white', 'text-gray-700', 'hover:border-red-300', 'hover:bg-red-50', 'hover:text-red-700'];
+        const inactiveButtonClasses = ['border-gray-300', 'bg-white', 'text-gray-700', 'hover:border-red-700', 'hover:bg-gray-100', 'hover:text-red-700'];
         const activeButtonClasses = ['border-red-600', 'bg-red-600', 'text-white', 'hover:border-red-700', 'hover:bg-red-700', 'hover:text-white'];
         const updateActionButtons = () => {
             actionButtons.forEach((button, command) => {
@@ -520,7 +608,7 @@ function initializeSemanticEditors() {
             editor.addEventListener('keydown', editCitation);
             citationButton = document.createElement('button');
             citationButton.type = 'button';
-            citationButton.className = 'rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-black text-red-800 shadow-sm transition hover:border-red-300 hover:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40';
+            citationButton.className = 'rounded-md border border-red-700 bg-white px-2.5 py-1.5 text-xs font-black text-red-800 dark:text-red-200 shadow-sm transition hover:border-red-700 hover:bg-gray-100 dark:border-red-500 dark:bg-slate-900 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40';
             citationButton.title = 'Insert a citation at the cursor or after selected text';
             citationButton.setAttribute('aria-label', 'Insert citation');
             citationButton.textContent = 'Insert citation';

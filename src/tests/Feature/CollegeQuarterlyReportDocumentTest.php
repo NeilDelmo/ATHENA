@@ -83,7 +83,7 @@ test('quarterly print previews retain the template labels and empty table cells'
     $coordinator = User::factory()->make(['name' => 'Ada Coordinator', 'college' => User::COLLEGES['CTE']]);
     $preview = $this->view('research_coordinator.report-print', [
         'coordinator' => $coordinator, 'period' => quarterlyDocumentPeriod(), 'year' => 2026, 'quarter' => 2,
-        'report' => null, 'reportData' => ['presentations' => [], 'publications' => [], 'research' => []],
+        'backUrl' => '/reports?year=2026&quarter=2', 'report' => null, 'reportData' => ['presentations' => [], 'publications' => [], 'research' => []],
     ]);
 
     $preview->assertSee('April to June 2026 (2nd Quarter)')
@@ -96,6 +96,11 @@ test('quarterly print previews retain the template labels and empty table cells'
     $document = new DOMDocument;
     @$document->loadHTML((string) $preview);
     $xpath = new DOMXPath($document);
+
+    $back = $xpath->query('//a[@data-fixed-back-link]');
+    expect($back->length)->toBe(1)
+        ->and($back->item(0)->getAttribute('href'))->toBe('/reports?year=2026&quarter=2')
+        ->and($xpath->query('//nav//a[@data-back-link]')->length)->toBe(0);
 
     foreach ([1 => 5, 2 => 4, 3 => 4, 4 => 4] as $table => $columns) {
         expect($xpath->query('(//main//table)['.$table.']/tbody/tr/td')->length)->toBe($columns);

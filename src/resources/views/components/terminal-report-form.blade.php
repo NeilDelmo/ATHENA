@@ -78,7 +78,7 @@
         <p data-report-submission-lock x-show="!submissionOpen" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Fill and save this draft now. PDF preparation and submission open {{ $submissionOpensAt }}.</p>
 
         @if ($errors->narrativeProgress->any())
-            <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100">
+            <div role="alert" class="rounded-2xl border border-red-600 bg-gray-50 p-5 text-red-900 dark:border-red-500 dark:bg-slate-800 dark:text-red-100">
                 <p class="font-semibold">Please review these fields:</p>
                 <ul class="mt-2 list-disc space-y-1 pl-6">@foreach ($errors->narrativeProgress->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             </div>
@@ -212,7 +212,7 @@
                         </template>
                         <label class="font-semibold">Project role<select :name="`terminal_data[authors][${index}][role]`" x-model="author.role" class="{{ $input }}"><option>Project Leader</option><option>Project Staff</option></select></label>
                         <label class="font-semibold">Date signed <span class="font-normal text-gray-500">(optional)</span><input type="date" :name="`terminal_data[authors][${index}][date_signed]`" x-model="author.date_signed" max="{{ now()->toDateString() }}" class="{{ $input }}"></label>
-                        <button type="button" @click="authors.splice(index, 1); $dispatch('input')" :disabled="authors.length === 1" class="min-h-11 justify-self-start rounded-xl border border-red-200 px-4 py-2 font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950">Remove author</button>
+                        <button type="button" @click="authors.splice(index, 1); $dispatch('input')" :disabled="authors.length === 1" class="min-h-11 justify-self-start rounded-xl border border-slate-300 px-4 py-2 font-semibold text-red-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-red-300 dark:hover:bg-slate-700">Remove author</button>
                     </article>
                 </template>
                 <button type="button" @click="authors.push({name:'',rank:'',campus:'',college:'',role:'Project Staff',date_signed:''}); $dispatch('input')" :disabled="authors.length >= 30" class="min-h-12 rounded-xl bg-red-700 px-5 py-3 font-semibold text-white transition hover:bg-red-800 disabled:opacity-40">Add another author</button>
@@ -241,7 +241,7 @@
                         </template>
                     </div>
                     @unless ($objectivesFromWorkPlan)
-                        <div class="border-t border-slate-100 px-5 py-3 dark:border-slate-800"><button type="button" @click="rows.splice(index, 1); $dispatch('input')" :disabled="rows.length === 1" class="min-h-10 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 dark:border-red-900 dark:text-red-300">Remove objective</button></div>
+                        <div class="border-t border-slate-100 px-5 py-3 dark:border-slate-800"><button type="button" @click="rows.splice(index, 1); $dispatch('input')" :disabled="rows.length === 1" class="min-h-10 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-gray-100 disabled:opacity-40 dark:border-slate-600 dark:text-red-300">Remove objective</button></div>
                     @endunless
                 </article>
             </template>

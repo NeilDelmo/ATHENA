@@ -12,12 +12,10 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header :title="$paper['label']" :subtitle="$proposalDraft->project_title">
-            <x-slot name="actions">
-                <x-back-link fixed href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to project</x-back-link>
-            </x-slot>
-        </x-page-header>
+        <x-page-header :title="$paper['label']" :subtitle="$proposalDraft->project_title" />
     </x-slot>
+
+    <x-back-link fixed href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to project</x-back-link>
 
     <div data-automatic-assessment-preview x-data="proposalAssessmentPreview(@js(['initialForm' => $formPreview]))" @resize.window.debounce.150ms="resizeProposalPaperPreview()" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div :inert="previewFullscreen" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">

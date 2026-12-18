@@ -288,13 +288,27 @@ test('project shortcuts initialize the selected status and reject unknown filter
     ['unknown', 'all'],
 ]);
 
-test('saved literature shortcut initializes and follows the library tab', function (string $workspace) {
+test('research support exposes a matching sidebar link, tab and panel for each workspace tool', function (string $workspace) {
     $user = User::factory()->create();
     $user->assignRole(['faculty', 'faculty_researcher']);
 
-    $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => $workspace])
+    $response = $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => $workspace])
         ->actingAs($user)->get(route('research-support.index'))->assertOk()
-        ->assertSee("workspaceMode: window.location.hash === '#shared-literature-library' ? 'library' : 'find'", false)
-        ->assertSee('@hashchange.window="workspaceMode =', false)
-        ->assertSee('id="shared-literature-library"', false);
+        ->assertDontSee('href="#shared-literature-library"', false)
+        ->assertDontSee('href="#rrl-finder"', false)
+        ->assertSee('x-text="$store.literatureSearch.sharedSources.length"', false);
+
+    $tools = ['shared-literature-library', 'rrl-finder', 'turnitin'];
+    if ($workspace === User::WORKSPACE_FACULTY_RESEARCHER) {
+        $tools[] = 'journal-finder';
+    } else {
+        $response->assertDontSee('id="journal-finder-tab"', false);
+    }
+
+    $response->assertSeeInOrder(array_map(fn (string $tool): string => 'id="'.$tool.'-tab"', $tools), false);
+    foreach ($tools as $tool) {
+        $response->assertSee('href="'.route('research-support.index').'#'.$tool.'"', false)
+            ->assertSee('aria-controls="'.$tool.'"', false)
+            ->assertSee('id="'.$tool.'" role="tabpanel" aria-labelledby="'.$tool.'-tab"', false);
+    }
 })->with([User::WORKSPACE_FACULTY, User::WORKSPACE_FACULTY_RESEARCHER]);

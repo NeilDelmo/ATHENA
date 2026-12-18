@@ -12,7 +12,7 @@
                 <a :href="$store.researchAssistant.sourceUrl(source) || null" target="_blank" rel="noopener noreferrer"
                     @click="$store.researchAssistant.openSourcePreview(source, $event)"
                     :aria-label="$store.researchAssistant.sourceUrl(source) ? `${({ 'Official Research Manual': 'Open manual', proposal_paper: 'Open paper', project_record: 'Open project' })[source.type] || 'Open source'}: ${source.title || source.reference || 'Reference material'}` : null"
-                    :class="$store.researchAssistant.sourceUrl(source) ? 'hover:bg-red-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-red-950/20' : ''"
+                    :class="$store.researchAssistant.sourceUrl(source) ? 'hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-slate-700' : ''"
                     class="flex min-h-11 min-w-0 items-start gap-3 rounded-md py-3 text-left">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-stone-400 dark:text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg>
                     <span class="min-w-0 flex-1">

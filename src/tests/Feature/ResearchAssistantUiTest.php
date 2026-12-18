@@ -334,8 +334,7 @@ test('faculty and faculty researchers can open the research help facility', func
         ->assertSee('Literature search')
         ->assertSee('role="tablist"', false)
         ->assertSee('role="tab"', false)
-        ->assertSee('activeResearchTool', false)
-        ->assertSee("x-show=\"activeResearchTool === 'rrl'\"", false)
+        ->assertSee('id="rrl-finder" role="tabpanel"', false)
         ->assertDontSee('Academic metadata')
         ->assertDontSee('Live metadata sources')
         ->assertSee('aria-controls="literature-search-filters"', false)
@@ -344,7 +343,7 @@ test('faculty and faculty researchers can open the research help facility', func
         ->assertSee('Open access')
         ->assertDontSee('Your first action is to search')
         ->assertSee('Saved literature')
-        ->assertSee('href="#shared-literature-library"', false)
+        ->assertSee('aria-controls="shared-literature-library"', false)
         ->assertSee('Search by topic, research question, or paper title.')
         ->assertSee('aria-controls="literature-external-source"', false)
         ->assertSee('Searching academic papers')
@@ -419,28 +418,28 @@ test('faculty and faculty researchers can open the research help facility', func
 
     if ($role === 'faculty_researcher') {
         $response
-            ->assertSee("x-show=\"activeResearchTool === 'turnitin'\"", false)
+            ->assertSee('id="turnitin" role="tabpanel"', false)
             ->assertSee('aria-controls="turnitin"', false)
             ->assertSee('id="turnitin-heading"', false)
             ->assertSee('Open Turnitin')
             ->assertSee('ATHENA links to Turnitin and its official guidance')
             ->assertDontSee('/research-support/similarity-checks', false)
             ->assertSee('Read the report guide')
-            ->assertSee('href="https://www.turnitin.com/"', false)
+            ->assertSee('href="https://home.turnitin.com/"', false)
             ->assertSee('target="_blank"', false)
             ->assertSee('rel="noopener noreferrer"', false)
             ->assertSee('Institutional access may be required')
-            ->assertSee("x-show=\"activeResearchTool === 'journal'\"", false)
+            ->assertSee('id="journal-finder" role="tabpanel"', false)
             ->assertSee('Journal Finder')
             ->assertSee('Find a journal for your paper')
             ->assertSee('related indexed articles')
             ->assertDontSee('Scraped source: WikiCFP');
     } else {
         $response
-            ->assertSee("x-show=\"activeResearchTool === 'turnitin'\"", false)
+            ->assertSee('id="turnitin" role="tabpanel"', false)
             ->assertSee('aria-controls="turnitin"', false)
-            ->assertSee('href="https://www.turnitin.com/"', false)
-            ->assertDontSee("x-show=\"activeResearchTool === 'journal'\"", false)
+            ->assertSee('href="https://home.turnitin.com/"', false)
+            ->assertDontSee('id="journal-finder" role="tabpanel"', false)
             ->assertDontSee('Journal Finder');
     }
 })->with(['faculty', 'faculty_researcher']);

@@ -323,6 +323,7 @@ test('project completion waits for current secretary reviews and permits resolve
         $replacement->supersedes_report_id = $waiting->id;
     }
     $replacement->save();
+    recordAcceptedFinalDeliverables($project);
     $this->patch(route('research_head.projects.update-status', $project), ['project_status' => 'completed', 'completion_confirmed' => '1'])
         ->assertRedirect()->assertSessionHasNoErrors();
     expect($project->fresh()->project_status)->toBe('completed');

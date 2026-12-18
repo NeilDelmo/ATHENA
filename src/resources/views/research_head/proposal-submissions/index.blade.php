@@ -57,7 +57,7 @@
         <div x-data="{ workflowOpen: false }" data-submission-workflow-reference>
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <p class="text-sm text-gray-500 dark:text-slate-400">Use the workflow as a reference for queue labels and what the faculty needs to do next.</p>
-                <button type="button" @click="workflowOpen = ! workflowOpen" :aria-expanded="workflowOpen.toString()" aria-expanded="false" aria-controls="submission-workflow-guide" data-submission-workflow-toggle class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3 py-2 text-base font-bold text-red-700 shadow-sm transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-red-900 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-red-950/40 dark:focus-visible:ring-red-400">
+                <button type="button" @click="workflowOpen = ! workflowOpen" :aria-expanded="workflowOpen.toString()" aria-expanded="false" aria-controls="submission-workflow-guide" data-submission-workflow-toggle class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base font-bold text-red-700 shadow-sm transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-slate-600 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-slate-700 dark:focus-visible:ring-red-400">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" /><path stroke-linecap="round" d="M12 10.5v5m0-8.25h.01" /></svg>
                     <span x-text="workflowOpen ? 'Hide workflow' : 'Show workflow'">Show workflow</span>
                 </button>
@@ -105,7 +105,7 @@
                                 <span class="sr-only">Review stage:</span>
                                 <span data-proposal-status-label="{{ $statusLabel }}" @class([
                                     'inline-flex max-w-full rounded-md px-2 py-1 text-sm font-medium leading-5',
-                                    'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300' => $isNewlyReceivedVersion,
+                                    'bg-gray-100 text-red-700 dark:bg-slate-800 dark:text-red-300' => $isNewlyReceivedVersion,
                                     'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200' => ! $isNewlyReceivedVersion,
                                 ])>{{ $statusLabel }}</span>
                             </div>

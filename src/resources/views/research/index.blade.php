@@ -103,7 +103,7 @@
 
                             [$statusLabel, $statusClass, $dotClass] = match (true) {
                                 $isCompleted => ['Completed', 'border-emerald-200 bg-emerald-50 text-emerald-800', 'bg-emerald-600'],
-                                $isCompletionPending => ['Ready to close out', 'border-rose-200 bg-rose-50 text-[#7A0019]', 'bg-[#7A0019]'],
+                                $isCompletionPending => ['Ready to close out', 'border-slate-300 bg-gray-100 text-[#7A0019] dark:text-red-200', 'bg-[#7A0019]'],
                                 $isDelayed => ['Delayed', 'border-amber-200 bg-amber-50 text-amber-800', 'bg-amber-500'],
                                 default => ['Ongoing monitoring', 'border-slate-200 bg-slate-100 text-slate-700', 'bg-emerald-500'],
                             };
@@ -155,7 +155,7 @@
                                             @endif
                                         </div>
                                         @if (! $isCompleted)
-                                            <div data-project-progress class="w-full overflow-hidden rounded-full bg-red-100 dark:bg-red-950/50" role="progressbar" aria-label="Reported project completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completion }}">
+                                            <div data-project-progress class="w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800" role="progressbar" aria-label="Reported project completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completion }}">
                                                 <div class="h-2.5 rounded-full bg-gradient-to-r from-red-300 via-red-500 to-red-700 dark:from-red-800 dark:via-red-600 dark:to-red-400" style="width: {{ $completion }}%"></div>
                                             </div>
                                         @endif

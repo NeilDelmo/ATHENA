@@ -24,7 +24,7 @@
             <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">{{ session('status') }}</p>
         @endif
         @if ($errors->any())
-            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-base text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"><ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+            <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-base text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200"><ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
 
         <section data-report-library data-library-details x-data="collegeReportLibrary(@js($libraryConfig))" @keydown="handleFileKey($event)" data-view="grid" :data-view="view" data-size="medium" :data-size="size" class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
@@ -57,7 +57,7 @@
                 @foreach ($libraryItems->where('kind', 'folder') as $item)
                     <x-report-library-folder :href="$library->url($item)" :name="$item['name']" :description="$item['description']" :details="$item" data-library-item="{{ $item['id'] }}"
                         @click.prevent="selectItem($el.dataset.libraryItem, $event)" @dblclick="window.location.assign($el.href)"
-                        ::class="{ 'ring-2 ring-brand bg-rose-50 dark:bg-rose-950/20': selectedIds.includes($el.dataset.libraryItem), 'opacity-40': isCut($el.dataset.libraryItem) }" />
+                        ::class="{ 'ring-2 ring-brand bg-brand-wash dark:bg-slate-700': selectedIds.includes($el.dataset.libraryItem), 'opacity-40': isCut($el.dataset.libraryItem) }" />
                 @endforeach
                 @foreach ($libraryPageFiles as $item)
                     @php

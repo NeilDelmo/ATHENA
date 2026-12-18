@@ -79,12 +79,15 @@ class TopicController extends Controller
 
         $topics = TopicProposal::query()->accessibleTo($user)
             ->where('status', '!=', 'draft')
-            ->with('researchCall:id,title,paper_revisions_end_date')
             ->latest()
-            ->get();
+            ->get(['id', 'title', 'status', 'review_stage', 'research_call_id']);
 
         $topics->where('status', 'revision_requested')->load([
-            'reviews' => fn ($query) => $query->select('id', 'topic_id', 'decision', 'comment', 'created_at')->oldest(),
+            'researchCall:id,title,paper_revisions_end_date',
+            'reviews' => fn (HasMany $reviews): HasMany => $reviews
+                ->select('id', 'topic_id', 'decision', 'comment')
+                ->where('decision', 'revision_requested')
+                ->latest()->latest('id')->limit(1),
         ]);
 
         $researchCallPosters = ResearchCall::query()
@@ -92,23 +95,12 @@ class TopicController extends Controller
             ->whereNotNull('reference_image_path')
             ->where('reference_image_path', '!=', '')
             ->latest()
-            ->get([
-                'id',
-                'title',
-                'academic_year',
-                'term',
-                'description',
-                'reference_image_path',
-                'opens_at',
-                'closes_at',
-                'status',
-            ]);
+            ->get(['id', 'title']);
 
         $announcementImages = AnnouncementImage::query()
-            ->with('researchCall:id,status,opens_at,closes_at')
             ->visibleToFaculty()
             ->latest()
-            ->get(['id', 'image_path', 'research_call_id']);
+            ->get(['id', 'research_call_id']);
 
         $researchCallCarouselItems = $researchCallPosters
             ->map(fn (ResearchCall $researchCall): array => [
@@ -116,45 +108,35 @@ class TopicController extends Controller
                 'alt' => $researchCall->title,
                 'isResearchCall' => true,
                 'researchCallId' => $researchCall->id,
-                'canSubmitProposal' => ! $isFacultyResearcher && $researchCall->isAcceptingSubmissions(),
+                'canSubmitProposal' => true,
             ])
             ->concat($announcementImages->map(fn (AnnouncementImage $announcementImage): array => [
                 'url' => route('announcement-images.show', $announcementImage),
                 'alt' => 'Research Office announcement',
                 'isResearchCall' => $announcementImage->research_call_id !== null,
                 'researchCallId' => $announcementImage->research_call_id,
-                'canSubmitProposal' => ! $isFacultyResearcher
-                    && ($announcementImage->researchCall?->isAcceptingSubmissions() ?? false),
+                'canSubmitProposal' => $announcementImage->research_call_id !== null,
             ]))
             ->values();
 
-        $proposalDraftCount = 0;
-        $recentProposalDrafts = collect();
-        $proposalDraftProgress = collect();
+        $proposalDraftQuery = ProposalDraft::query()->accessibleTo($user);
+        $proposalDraftCount = (clone $proposalDraftQuery)->count();
+        $recentProposalDrafts = $proposalDraftQuery
+            ->with([
+                'researchCall:id,title,maximum_budget',
+                'documents:id,proposal_draft_id,document_type,position,source_data,completed_at,file_path,original_filename',
+                'owner:id,name',
+            ])
+            ->latest('updated_at')
+            ->limit(2)
+            ->get([
+                'id', 'user_id', 'topic_id', 'research_call_id', 'status', 'project_title', 'project_leader',
+                'duration_months', 'planned_start', 'planned_end', 'updated_at',
+            ]);
 
-        if (! $isFacultyResearcher) {
-            $proposalDraftQuery = ProposalDraft::query()->accessibleTo($user);
-            $proposalDraftCount = (clone $proposalDraftQuery)->count();
-            $recentProposalDrafts = $proposalDraftQuery
-                ->with(['researchCall', 'documents', 'owner:id,name'])
-                ->latest('updated_at')
-                ->limit(2)
-                ->get();
-
-            $proposalDraftProgress = $recentProposalDrafts->mapWithKeys(function (ProposalDraft $draft) use ($readiness): array {
-                $checklist = $readiness->checklist($draft);
-                $completed = $checklist
-                    ->filter(fn (array $item): bool => $item['complete'] && ! $item['needs_attention'])
-                    ->count();
-                $total = $checklist->count();
-
-                return [$draft->getKey() => [
-                    'completed' => $completed,
-                    'total' => $total,
-                    'percentage' => $total === 0 ? 0 : (int) round(($completed / $total) * 100),
-                ]];
-            });
-        }
+        $proposalDraftProgress = $recentProposalDrafts->mapWithKeys(fn (ProposalDraft $draft): array => [
+            $draft->getKey() => $readiness->dashboardProgress($draft),
+        ]);
 
         $assistantReviewSuggestions = $suggestions->forFaculty($topics, $recentProposalDrafts, $proposalDraftProgress);
 
@@ -258,6 +240,8 @@ class TopicController extends Controller
                 'has_overdue_targets' => collect($overdueWorkPlanActivities)->contains(fn (array $activity): bool => $activity['target_completion_date'] >= $row['start']->toDateString()
                     && $activity['target_completion_date'] <= $row['end']->toDateString()),
             ]);
+        // The library reports the office stage while withholding unforwarded PDFs from the Head.
+        $projectDocumentLibrary = $this->projectDocumentLibrary->build($topic, $request->user());
         $progressReports = $topic->narrativeReports;
         if (! $request->user()->isUsingWorkspace(User::WORKSPACE_RESEARCH_HEAD) && $topic->isAccessibleTo($request->user())) {
             $progressReports = $progressReports->merge($topic->preparedNarrativeReports->where('report_type', 'progress'));
@@ -365,7 +349,6 @@ class TopicController extends Controller
 
         $latestRevisionReview = $topic->reviews->where('decision', 'revision_requested')->sortByDesc('id')->first();
         $commentResponseRows = app(CommentResponseFeedback::class)->rows($latestRevisionReview);
-        $projectDocumentLibrary = $this->projectDocumentLibrary->build($topic, $request->user());
         $sampleProposalDraft = null;
         $sampleReportProject = null;
         if (! app()->environment('production') && Str::startsWith($topic->description ?? '', '[lifecycle-demo:')) {

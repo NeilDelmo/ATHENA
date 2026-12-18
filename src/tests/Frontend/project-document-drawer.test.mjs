@@ -2,16 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectDocumentDrawer } from '../../resources/js/project-document-drawer.js';
 
-test('the final deliverables link opens its folder inside the existing drawer', (t) => {
+test('the final deliverables link keeps the project folder at the top level', (t) => {
     const previousWindow = globalThis.window;
     globalThis.window = { location: { hash: '#final-deliverables' } };
     t.after(() => { globalThis.window = previousWindow; });
 
-    const files = projectDocumentDrawer({ inline: true, finalDeliverables: true });
+    const files = projectDocumentDrawer({ inline: true });
     assert.equal(files.open, true);
-    assert.equal(files.activeCategory, 'final_deliverables');
-
-    files.openCategory();
     assert.equal(files.activeCategory, 'all');
 });
 

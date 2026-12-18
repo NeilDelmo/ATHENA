@@ -14,7 +14,7 @@
 @endphp
 
 @if ($canReview)
-    <section class="rounded-xl border border-red-100 bg-red-50/50 p-5 dark:border-red-900 dark:bg-red-950/20" aria-labelledby="{{ $reviewId }}-heading" data-head-report-review>
+    <section class="rounded-xl border border-slate-300 bg-gray-50 p-5 dark:border-slate-600 dark:bg-slate-800" aria-labelledby="{{ $reviewId }}-heading" data-head-report-review>
         <div class="flex items-center gap-3 text-red-800 dark:text-red-200">
             <svg class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H5v16h14V5h-4M9 3h6v4H9V3Zm-1 12 3 3 5-6"/></svg>
             <h4 id="{{ $reviewId }}-heading" class="text-lg font-semibold">Research Head decision</h4>

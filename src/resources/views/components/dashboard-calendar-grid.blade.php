@@ -3,9 +3,9 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h4 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">{{ $monthLabel }}</h4>
         <div class="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
-            <button type="button" wire:click="moveMonth(-1)" aria-label="Previous month" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-2xl text-slate-600 hover:bg-red-50 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:text-slate-300 dark:hover:bg-red-950/30">&lsaquo;</button>
+            <button type="button" wire:click="moveMonth(-1)" aria-label="Previous month" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-2xl text-slate-600 hover:bg-gray-100 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:text-slate-300 dark:hover:bg-slate-700">&lsaquo;</button>
             <button type="button" wire:click="today" class="secondary-action">Today</button>
-            <button type="button" wire:click="moveMonth(1)" aria-label="Next month" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-2xl text-slate-600 hover:bg-red-50 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:text-slate-300 dark:hover:bg-red-950/30">&rsaquo;</button>
+            <button type="button" wire:click="moveMonth(1)" aria-label="Next month" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-2xl text-slate-600 hover:bg-gray-100 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:text-slate-300 dark:hover:bg-slate-700">&rsaquo;</button>
         </div>
     </div>
     <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
@@ -20,7 +20,7 @@
                     <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full tabular-nums {{ $day['today'] ? 'bg-brand font-semibold text-white' : '' }}">{{ $day['number'] }}</span>
                     @if (($large || $expanded) && $day['events']->isNotEmpty())
                         @foreach ($day['events']->take(2) as $dayEvent)
-                            <span title="{{ $dayEvent['title'] }}" class="mt-1 hidden w-full truncate rounded-sm border-l-2 border-brand bg-red-50 px-1.5 py-1 text-left text-sm font-medium text-brand dark:border-red-400 dark:bg-red-950/30 dark:text-red-200 sm:block">{{ $dayEvent['title'] }}</span>
+                            <span title="{{ $dayEvent['title'] }}" class="mt-1 hidden w-full truncate rounded-sm border-l-2 border-brand bg-gray-100 px-1.5 py-1 text-left text-sm font-medium text-brand dark:border-red-400 dark:bg-slate-800 dark:text-red-200 sm:block">{{ $dayEvent['title'] }}</span>
                         @endforeach
                         <span class="mt-1 flex items-center gap-1 text-sm text-brand dark:text-red-300 sm:hidden"><span class="h-1.5 w-1.5 rounded-full bg-brand dark:bg-red-400" aria-hidden="true"></span>{{ $day['events']->count() }}</span>
                         @if ($day['events']->count() > 2)

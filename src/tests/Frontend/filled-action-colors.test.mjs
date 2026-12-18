@@ -56,10 +56,10 @@ test('filled actions match Revise tool while outlined and table actions retain t
                 await page.locator('#report').hover();
                 await expect(page.locator('#report')).toHaveCSS('background-color', dark ? 'rgb(30, 41, 59)' : 'rgb(248, 250, 252)');
                 await page.mouse.move(width - 1, 699);
-                await expect(page.locator('[data-find-journals]')).toHaveCSS('background-color', dark ? 'rgba(69, 10, 10, 0.4)' : 'rgb(254, 242, 242)');
+                await expect(page.locator('[data-find-journals]')).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
                 await expect(page.locator('[data-find-journals]')).toHaveCSS('color', dark ? 'rgb(254, 202, 202)' : 'rgb(153, 27, 27)');
                 await page.locator('[data-find-journals]').hover();
-                await expect(page.locator('[data-find-journals]')).toHaveCSS('background-color', dark ? 'rgba(69, 10, 10, 0.7)' : 'rgb(254, 226, 226)');
+                await expect(page.locator('[data-find-journals]')).toHaveCSS('background-color', dark ? 'rgb(30, 41, 59)' : 'rgb(243, 244, 246)');
                 await page.mouse.move(width - 1, 699);
                 const bounds = await page.locator('[data-find-journals]').boundingBox();
                 assert.ok(bounds.height >= 44);

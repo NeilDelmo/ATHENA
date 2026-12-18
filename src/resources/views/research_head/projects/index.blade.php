@@ -13,7 +13,7 @@
             @keydown.home.prevent="recordsView = 'monitoring'; $nextTick(() => $el.querySelector('[aria-selected=true]').focus())"
             @keydown.end.prevent="recordsView = 'files'; $nextTick(() => $el.querySelector('[aria-selected=true]').focus())">
             <button id="project-monitoring-tab" type="button" role="tab" aria-controls="project-monitoring-panel" :aria-selected="recordsView === 'monitoring'" :tabindex="recordsView === 'monitoring' ? 0 : -1" @click="recordsView = 'monitoring'" :class="recordsView === 'monitoring' ? 'bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 py-2.5 text-base font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">Monitoring</button>
-            <button id="project-files-tab" type="button" role="tab" aria-controls="project-files-panel" :aria-selected="recordsView === 'files'" :tabindex="recordsView === 'files' ? 0 : -1" @click="recordsView = 'files'" :class="recordsView === 'files' ? 'bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 py-2.5 text-base font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">Files</button>
+            <button id="project-files-tab" type="button" role="tab" aria-controls="project-files-panel" :aria-selected="recordsView === 'files'" :tabindex="recordsView === 'files' ? 0 : -1" @click="recordsView = 'files'" :class="recordsView === 'files' ? 'bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'" class="border border-slate-400 dark:border-slate-500 inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 py-2.5 text-base font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">Project library</button>
         </div>
 
         <div x-cloak x-show="recordsView === 'monitoring'" class="space-y-4" data-project-monitoring-controls>
@@ -47,7 +47,7 @@
         </div>
 
         <div id="project-files-panel" role="tabpanel" aria-labelledby="project-files-tab" x-cloak x-show="recordsView === 'files'">
-            <x-project-records-workspace :projects="$workspaceProjects" :preferences="$workspacePreferences" :completed-only="$completedOnly" />
+            <x-project-records-workspace :projects="$workspaceProjects" :preferences="$workspacePreferences" />
         </div>
 
         <section id="project-monitoring-panel" role="tabpanel" aria-labelledby="project-monitoring-tab" x-show="recordsView === 'monitoring'" data-project-monitoring class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
@@ -67,9 +67,7 @@
                         <article data-project-id="{{ $project->id }}" class="grid min-w-0 gap-3 bg-white px-4 py-3 hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/50 sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_160px_170px_220px_160px_196px] 2xl:items-center 2xl:gap-4">
                             <div class="min-w-0 sm:col-span-2 2xl:col-span-1">
                                 <h4 class="flex items-start gap-3 break-words text-base font-semibold leading-6 text-gray-900 dark:text-white">
-                                    @unless ($completedOnly)
-                                        <span class="shrink-0 text-sm tabular-nums text-slate-500 dark:text-slate-400" data-project-row-number>{{ $projects->firstItem() + $loop->index }}.</span>
-                                    @endunless
+                                    <span class="shrink-0 text-sm tabular-nums text-slate-500 dark:text-slate-400" data-project-row-number>{{ $projects->firstItem() + $loop->index }}.</span>
                                     <span class="min-w-0">{{ $project->title }}</span>
                                 </h4>
                                 <p class="mt-1 text-sm text-gray-500 dark:text-slate-400">{{ $project->user->name }}</p>
@@ -77,13 +75,7 @@
                             </div>
                             <div class="min-w-0">
                                 <span class="sr-only">Status:</span>
-                                <span @class([
-                                    'inline-flex max-w-full rounded-md px-2 py-1 text-sm font-medium leading-5',
-                                    'bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300' => $projectStatus === 'completed',
-                                    'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300' => $projectStatus === 'completion_pending',
-                                    'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300' => $projectStatus === 'delayed',
-                                    'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200' => ! in_array($projectStatus, ['completed', 'completion_pending', 'delayed'], true),
-                                ])>{{ $projectStatusLabel }}</span>
+                                <span class="workspace-status" data-status="{{ $projectStatus }}">{{ $projectStatusLabel }}</span>
                             </div>
                             <div class="min-w-0 text-sm text-gray-500 dark:text-slate-400">
                                 <span class="sr-only">Latest progress:</span>

@@ -39,8 +39,15 @@ test('workspace search and project pages record timings without private request 
 test('public pages and authentication redirects do not publish private performance metrics', function () {
     Log::spy();
     $this->get('/')->assertOk()->assertHeaderMissing('Server-Timing');
+    $this->get(route('faculty.dashboard'))->assertRedirect(route('login'))->assertHeaderMissing('Server-Timing');
     $this->get(route('search.index'))->assertRedirect(route('login'))->assertHeaderMissing('Server-Timing');
     Log::shouldNotHaveReceived('info');
+});
+
+test('dashboard timings are recorded only for the actual workspace page', function () {
+    $this->actingAs($this->head)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => 'faculty']);
+    $this->getJson(route('dashboard'))->assertOk()->assertHeaderMissing('Server-Timing');
+    $this->get(route('faculty.dashboard'))->assertOk()->assertHeader('Server-Timing');
 });
 
 test('header actions avoid loading every proposal file for proposals that do not need signature checks', function () {

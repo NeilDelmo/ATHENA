@@ -20,6 +20,7 @@ use App\Http\Controllers\ProjectBudgetUtilizationController;
 use App\Http\Controllers\ProjectDisseminationController;
 use App\Http\Controllers\ProjectDocumentController;
 use App\Http\Controllers\ProjectJournalSubmissionController;
+use App\Http\Controllers\ProjectLibraryUploadController;
 use App\Http\Controllers\ProjectMonitoringController;
 use App\Http\Controllers\ProjectNarrativeReportController;
 use App\Http\Controllers\ProjectReportDraftEditStateController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\ProposalDraftLineItemBudgetController;
 use App\Http\Controllers\ProposalDraftLiteratureSourceController;
 use App\Http\Controllers\ProposalDraftMemberController;
 use App\Http\Controllers\ProposalDraftPaperController;
+use App\Http\Controllers\ProposalDraftPinController;
 use App\Http\Controllers\ProposalDraftSubmissionController;
 use App\Http\Controllers\ProposalDraftTrashController;
 use App\Http\Controllers\ProposalDraftWorkPlanController;
@@ -76,7 +78,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    $user = Auth::user();
+    $dashboardRoute = $user && ($user->selectedWorkspace() !== null || ! $user->hasMultipleWorkspaces())
+        ? $user->dashboardRouteName()
+        : null;
+
+    return view('welcome', ['dashboardUrl' => route($dashboardRoute ?? 'dashboard')]);
 });
 
 Route::get('/dashboard', function () {
@@ -159,6 +166,8 @@ Route::middleware(['auth', 'workspace:faculty'])->group(function () {
         Route::get('/create', [ProposalDraftController::class, 'create'])->name('create');
         Route::post('/', [ProposalDraftController::class, 'store'])->name('store');
         Route::patch('/{proposalDraft}/archive', [ProposalDraftController::class, 'archive'])->name('archive');
+        Route::put('/{proposalDraft}/pin', [ProposalDraftPinController::class, 'store'])->name('pin');
+        Route::delete('/{proposalDraft}/pin', [ProposalDraftPinController::class, 'destroy'])->name('unpin');
         Route::get('/{proposalDraft}/deletion-requests/create', [ProposalDraftDeletionRequestController::class, 'create'])->name('deletion.create');
         Route::post('/{proposalDraft}/deletion-requests', [ProposalDraftDeletionRequestController::class, 'store'])->name('deletion.store');
         Route::get('/{proposalDraft}/deletion-requests/{deletionRequest}', [ProposalDraftDeletionRequestController::class, 'show'])
@@ -304,6 +313,14 @@ Route::middleware(['auth', 'workspace:research_office|research_secretary'])->gro
     Route::post('/topics/{topic}/notice-to-proceed/signed', [NoticeToProceedController::class, 'uploadSigned'])->name('topics.notice-to-proceed.upload-signed');
 });
 Route::scopeBindings()->middleware('auth')->group(function () {
+    Route::prefix('/topics/{topic}/library-uploads/{upload}')->where(['upload' => '[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}'])->name('topics.library-uploads.')->group(function () {
+        Route::put('/', [ProjectLibraryUploadController::class, 'begin'])->middleware('throttle:30,1,project-library-begin')->name('begin');
+        Route::post('/files', [ProjectLibraryUploadController::class, 'stage'])->middleware('throttle:1000,1,project-library-stage')->name('stage');
+        Route::post('/complete', [ProjectLibraryUploadController::class, 'complete'])->name('complete');
+        Route::delete('/', [ProjectLibraryUploadController::class, 'cancel'])->name('cancel');
+    });
+    Route::post('/topics/{topic}/documents', [ProjectDocumentController::class, 'storeSupportingFiles'])
+        ->name('topics.documents.store');
     Route::post('/topics/{topic}/final-deliverables', [ProjectDocumentController::class, 'storeFinalDeliverable'])
         ->name('topics.final-deliverables.store');
     Route::patch('/topics/{topic}/final-deliverables/{projectDocument}', [ProjectDocumentController::class, 'reviewFinalDeliverable'])
@@ -328,7 +345,7 @@ Route::get('/research-calls', [ResearchCallController::class, 'index'])
     ->middleware(['auth', 'workspace:faculty|faculty_researcher|research_head'])
     ->name('research-calls.index');
 Route::get('/research-calls/{researchCall}/reference-image', [ResearchCallController::class, 'sourceImage'])
-    ->middleware(['auth', 'workspace:faculty|faculty_researcher|research_head'])
+    ->middleware(['auth', 'workspace:faculty|faculty_researcher|research_head', 'cache.headers:private;no_cache'])
     ->name('research-calls.reference-image');
 
 Route::middleware(['auth', 'workspace:research_head'])->prefix('announcement-images')->name('announcement-images.')->group(function () {
@@ -339,7 +356,7 @@ Route::middleware(['auth', 'workspace:research_head'])->prefix('announcement-ima
     Route::patch('/{announcementImage}/restore', [AnnouncementImageController::class, 'restore'])->name('restore');
 });
 Route::get('/announcement-images/{announcementImage}/source', [AnnouncementImageController::class, 'show'])
-    ->middleware('auth')
+    ->middleware(['auth', 'cache.headers:private;no_cache'])
     ->name('announcement-images.show');
 
 Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {

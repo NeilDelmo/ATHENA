@@ -1,11 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header title="Proposal signatories" :subtitle="$proposalDraft->project_title">
-            <x-slot name="actions">
-                <x-back-link fixed href="{{ $returnUrl }}">Back to proposal paper</x-back-link>
-            </x-slot>
-        </x-page-header>
+        <x-page-header title="Proposal signatories" :subtitle="$proposalDraft->project_title" />
     </x-slot>
+
+    <x-back-link fixed href="{{ $returnUrl }}">Back to proposal paper</x-back-link>
     <div class="mx-auto w-full max-w-7xl space-y-6 py-6 sm:px-6 lg:px-8" data-proposal-signatories-workspace>
         @if (session('success'))
             <x-proposal-alert>{{ session('success') }}</x-proposal-alert>

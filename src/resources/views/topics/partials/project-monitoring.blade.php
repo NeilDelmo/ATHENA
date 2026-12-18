@@ -1,7 +1,10 @@
 <section id="project-monitoring" class="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
     @php
+        $archived = $topic->isCompletedProject();
         $isReportReviewer = Auth::user()->isUsingWorkspace(['research_head', 'research_secretary']);
         $storedProjectStatus = $topic->project_status ?: 'ongoing';
+        $finalFilesReady = ! empty($projectDocumentLibrary['final_deliverables'])
+            && collect($projectDocumentLibrary['final_deliverables'])->every('ready');
         $latestProgressPercentage = $projectHealth ? $projectHealth['progress'] : $topic->progressReports->first()?->progress_percentage;
         $monitoringIssues = $projectHealth['issues'] ?? collect();
         if (Auth::user()->isUsingWorkspace('research_secretary')) {
@@ -21,7 +24,8 @@
         $terminalDate = $schedule->terminalOpensAt($topic);
         $terminalOpen = $schedule->canSubmitTerminal($topic);
         $latestTerminalReport = $topic->narrativeReports->where('report_type', 'terminal')->sortByDesc('id')->first();
-        $terminalWithOffice = Auth::user()->isUsingWorkspace('research_head') && $latestTerminalReport && ! $latestTerminalReport->isAvailableToResearchHead();
+        $terminalWithOffice = Auth::user()->isUsingWorkspace('research_head')
+            && ($projectDocumentLibrary['final_deliverables'][0]['with_office'] ?? false);
         if ($terminalWithOffice) {
             $latestTerminalReport = null;
         }
@@ -83,18 +87,30 @@
             ->merge($narrativeReportHistory->map(fn ($report) => '#narrative-report-'.$report->id))->values();
     @endphp
 
-    <header data-monitoring-overview class="rounded-t-xl bg-white px-5 py-5 dark:bg-slate-900 sm:px-6">
-        <div data-project-monitoring-heading data-monitoring-actions class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h3 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{{ $topic->isCompletedProject() ? 'Project archive' : 'Project monitoring' }}</h3>
-                @if ($topic->isCompletedProject())
-                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Reports are read-only.</p>
-                @endif
-            </div>
-            @if ($topic->isCompletedProject() && Auth::user()->isUsingWorkspace(['faculty_researcher', 'research_head']))
-                <a wire:navigate href="{{ route('research-outcomes.projects.show', $topic) }}" class="rounded-lg border border-brand/20 bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-600 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-slate-800">Post-implementation labels</a>
+    @if ($archived)
+        <header data-monitoring-overview data-project-monitoring-heading class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-t-xl bg-brand px-5 py-4 text-white sm:px-6">
+            <h3 class="text-2xl font-bold tracking-tight">Project archive</h3>
+            @if (Auth::user()->isUsingWorkspace(['faculty_researcher', 'research_head']))
+                <a wire:navigate href="{{ route('research-outcomes.projects.show', $topic) }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/50 px-3 text-sm font-semibold text-white no-underline hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:row-span-2">Project labels</a>
             @endif
-    @if (Auth::user()->isUsingWorkspace('research_head') && ! $topic->isCompletedProject())
+            <p class="col-span-2 col-start-1 row-start-2 mt-1 flex flex-wrap items-center gap-x-3 text-sm text-rose-100 sm:col-span-1">
+                <span>
+                    @if ($projectHealth && ! $projectHealth['has_schedule'])
+                        Project dates unavailable
+                    @else
+                        {{ $window['start']->format($window['start']->year === $window['end']->year ? 'M j' : 'M j, Y') }} – {{ $window['end']->format('M j, Y') }}
+                    @endif
+                </span>
+                @if ($latestProgressPercentage !== null)
+                    <span class="whitespace-nowrap border-l border-white/40 pl-3">{{ $latestProgressPercentage }}% reported progress</span>
+                @endif
+            </p>
+        </header>
+    @else
+    <header data-monitoring-overview class="rounded-t-xl bg-white dark:bg-slate-900">
+        <div data-project-monitoring-heading data-monitoring-actions class="flex flex-wrap items-center justify-between gap-3 rounded-t-xl border-b-2 border-[#b78d51] bg-brand px-5 py-4 sm:px-6">
+            <h3 class="text-2xl font-bold tracking-tight text-white">Project monitoring</h3>
+    @if (Auth::user()->isUsingWorkspace('research_head'))
         <div
             x-data="projectStatusManager(@js(old('project_status', $storedProjectStatus)), @js($errors->has('project_status') || $errors->has('completion_confirmed')))"
             x-cloak
@@ -139,7 +155,7 @@
                     </button>
                 </div>
 
-                @error('project_status')<p class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-red-950/50 dark:text-red-200">{{ $message }}</p>@enderror
+                @error('project_status')<p class="mt-3 rounded-xl bg-gray-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-slate-800 dark:text-red-200">{{ $message }}</p>@enderror
 
                 <form method="POST" action="{{ route('research_head.projects.update-status', $topic) }}" @submit.prevent="submitStatus($event)" class="mt-4 space-y-3" data-project-status-form>
                     @csrf
@@ -149,12 +165,17 @@
                     <div class="flex flex-col gap-2">
                         <select id="project-status-{{ $topic->id }}" name="project_status" x-model="selectedStatus" class="h-11 w-full min-w-0 rounded-xl border-gray-300 bg-white text-base font-semibold text-gray-900 focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-800 dark:text-white">
                             @foreach (['ongoing', 'delayed', 'completed'] as $value)
-                                <option value="{{ $value }}" @selected($storedProjectStatus === $value)>{{ ucfirst($value) }}</option>
+                                <option value="{{ $value }}" @disabled($value === 'completed' && ! $finalFilesReady) @selected($storedProjectStatus === $value)>{{ ucfirst($value) }}</option>
                             @endforeach
                         </select>
                         <button :disabled="submitting" class="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-red-700 px-4 text-base font-semibold text-white transition hover:bg-red-800 disabled:opacity-50">Save status</button>
                     </div>
-                    <p x-show="selectedStatus === 'completed'" x-cloak class="rounded-lg border border-red-200 bg-red-50 p-3 text-base leading-6 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">Completion is final. The status cannot be changed back, and monitoring reports become read-only.</p>
+                    <p x-show="selectedStatus === 'completed'" x-cloak class="rounded-lg border border-red-600 bg-gray-50 p-3 text-base leading-6 text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">Completion is final. The status cannot be changed back, and monitoring reports become read-only.</p>
+                    @unless ($finalFilesReady)
+                        <p class="text-sm text-slate-600 dark:text-slate-300">Completion requires a signed Terminal Report and acceptance of the Turnitin report and manuscript.
+                            <a href="#final-deliverables" class="font-semibold text-brand underline dark:text-red-200">View final deliverables</a>
+                        </p>
+                    @endunless
                     @error('completion_confirmed')<p role="alert" class="text-sm text-red-700 dark:text-red-200">{{ $message }}</p>@enderror
                 </form>
             </section>
@@ -162,78 +183,40 @@
         </div>
     @endif
         </div>
-        <dl data-project-monitoring-details class="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-4 dark:border-slate-700 dark:bg-slate-800 sm:grid-cols-4">
+        <dl data-project-monitoring-details class="grid grid-cols-2 gap-x-5 gap-y-4 border-b border-brand/15 bg-gray-50 px-5 py-5 dark:border-slate-700 dark:bg-slate-800 sm:grid-cols-4 sm:px-6">
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Monitoring starts</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $window['start']->format('M j, Y') }}</dd></div>
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Project ends</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $projectHealth && ! $projectHealth['has_schedule'] ? 'Not recorded' : $window['end']->format('M j, Y') }}</dd></div>
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Next submission</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $nextSubmission }}</dd></div>
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Latest reported progress</dt><dd class="mt-1 text-base font-semibold tabular-nums text-slate-900 dark:text-white">{{ $latestProgressPercentage !== null ? $latestProgressPercentage.'%' : 'No report yet' }}</dd></div>
         </dl>
         @if ($projectHealth && ! $projectHealth['has_schedule'])
-            <p class="mt-4 text-base text-amber-800 dark:text-amber-300">No project schedule recorded. Project deadline checks are unavailable.</p>
+            <p class="px-5 py-4 text-base text-amber-800 dark:text-amber-300">No project schedule recorded. Project deadline checks are unavailable.</p>
         @endif
         @if ($attentionCount > 0)
-            <section data-monitoring-attention class="mt-6 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700" aria-labelledby="monitoring-attention-heading">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
-                    <h4 id="monitoring-attention-heading" class="text-base font-semibold text-slate-900 dark:text-white">Needs attention</h4>
-                    <span class="text-sm tabular-nums text-slate-600 dark:text-slate-400">{{ $attentionCount }} {{ Str::plural('item', $attentionCount) }}</span>
-                </div>
-                <div class="monitoring-attention-items divide-y divide-slate-200 dark:divide-slate-700">
-                    @foreach ($reviewGroups->prepend($otherIssues, '') as $label => $issues)
-                        @if ($issues->isNotEmpty())
-                            <div @if ($label !== '') data-monitoring-review-group="{{ $label }}" @endif>
-                                @if ($label !== '')
-                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-800">
-                                        <h5 class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ $label }}</h5>
-                                        <span class="text-sm tabular-nums text-slate-600 dark:text-slate-400">{{ $issues->count() }} {{ str('report')->plural($issues->count()) }}</span>
-                                    </div>
-                                @endif
-                                <ul class="divide-y divide-slate-100 dark:divide-slate-800">
-                                    @foreach ($issues as $issue)
-                                        @php
-                                            $type = $issue['type'];
-                                            $reportWithOffice = $label !== '' && Auth::user()->isUsingWorkspace('research_head') && $issue['review_stage'] === 'secretary';
-                                            $taskUrl = match (true) {
-                                                $reportWithOffice => $type === 'terminal_review' ? '#terminal-reports' : '#progress-reports',
-                                                in_array($type, ['quarterly', 'progress_quarterly', 'delayed']) => '#progress-reports',
-                                                in_array($type, ['terminal', 'completion']) => '#terminal-reports',
-                                                $type === 'budget' => '#monitoring-tool-'.$projectHealth['report_id'],
-                                                default => $issue['url'],
-                                            };
-                                            $taskLabel = match (true) {
-                                                $reportWithOffice => 'View reporting status',
-                                                $label !== '' => 'View report',
-                                                in_array($type, ['quarterly', 'progress_quarterly', 'delayed']) => 'View quarterly reports',
-                                                $type === 'terminal' => 'Go to Terminal Report',
-                                                $type === 'completion' => 'View closeout',
-                                                $type === 'budget' => 'View reported budget',
-                                                default => 'View details',
-                                            };
-                                            $issueLabel = match (true) {
-                                                $type === 'budget' => 'Latest report shows at least half of the budget remains',
-                                                $label !== '' => str($issue['issue'])->before(' · '),
-                                                default => $issue['issue'],
-                                            };
-                                        @endphp
-                                        <li class="monitoring-action-row">
-                                            <div class="monitoring-action-copy">
-                                                <p class="break-words font-semibold text-slate-900 dark:text-slate-100">{{ $issueLabel }}</p>
-                                                <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{{ in_array($type, ['quarterly', 'progress_quarterly']) ? 'Oldest missing report · ' : '' }}{{ $issue['days'] !== null ? $issue['days'].' '.str('day')->plural($issue['days']).' '.$issue['basis'] : $issue['basis'] }}</p>
-                                            </div>
-                                            <a data-monitoring-task-link href="{{ $taskUrl }}" aria-label="{{ $taskLabel }} ({{ $issueLabel }})" class="monitoring-secondary-action">{{ $taskLabel }} <span aria-hidden="true">→</span></a>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        @endif
-                    @endforeach
-                    <x-monitoring-work-plan-alert :activities="$overdueWorkPlanActivities ?? []" />
-                </div>
-            </section>
+            <div class="px-5 pb-5 sm:px-6">
+                @include('topics.partials.project-monitoring-attention')
+            </div>
         @endif
     </header>
+    @endif
+
+    @if ($archived)
+        <x-archived-terminal-report :report="$latestTerminalReport" :with-office="$terminalWithOffice" />
+    @endif
 
     <x-monitoring-quarter-overview :quarter-rows="$monitoringQuarterRows" :progress-quarter-rows="$progressQuarterRows" :topic="$topic" :can-report="$canReport" />
 
+    @if ($archived)
+        @if ($attentionCount > 0)
+            <details class="border-t border-slate-200 dark:border-slate-700" data-archive-notes>
+                <summary class="disclosure-summary px-5 text-sm font-semibold text-slate-700 dark:text-slate-300 sm:px-6">
+                    {{ $monitoringIssues->where('type', 'budget')->count() === $attentionCount ? Str::plural('Budget note', $attentionCount) : 'Monitoring notes' }}
+                    @if ($attentionCount > 1) ({{ $attentionCount }}) @endif
+                </summary>
+                @include('topics.partials.project-monitoring-attention')
+            </details>
+        @endif
+    @else
     <section id="terminal-reports" aria-labelledby="terminal-reports-heading" class="border-t border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/40">
         @if ($latestTerminalReport)
             <x-narrative-report-summary :report="$latestTerminalReport" heading-id="terminal-reports-heading" class="!border-0" />
@@ -244,10 +227,8 @@
                 @if ($isReportReviewer)
                     <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ $terminalWithOffice ? 'Awaiting Research Office Secretary review.' : 'No Terminal Report submitted.' }}</p>
                 @else
-                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ $topic->isCompletedProject() ? 'Final report and signed document.' : 'The Research Office Secretary checks the Terminal Report before forwarding it to the Research Head for acceptance.' }}</p>
-                @if (! $topic->isCompletedProject())
-                    <p class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">{{ $terminalOpen ? 'Submission is open after all quarterly reports are complete.' : 'Submission opens '.$terminalDate->format('M j, Y').'. You can draft now.' }}</p>
-                @endif
+                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">The Research Office Secretary checks the Terminal Report before forwarding it to the Research Head for acceptance.</p>
+                <p class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">{{ $terminalOpen ? 'Submission is open after all quarterly reports are complete.' : 'Submission opens '.$terminalDate->format('M j, Y').'. You can draft now.' }}</p>
                 @endif
             </div>
             @if ($canReport)
@@ -261,6 +242,7 @@
             </div>
         @endif
     </section>
+    @endif
 
     @unless ($isReportReviewer)
     <details data-monitoring-budget-section class="monitoring-disclosure border-t border-slate-200 dark:border-slate-700" @if ($errors->has('research_secretary_id') || $hasBudgetTasks) open @endif>

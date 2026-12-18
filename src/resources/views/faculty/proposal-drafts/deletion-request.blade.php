@@ -13,6 +13,8 @@
         <x-page-header :title="$deletionRequest ? 'Deletion request' : 'Request draft deletion'" :subtitle="$title" />
     </x-slot>
 
+    <x-back-link wire:navigate :href="$draftsUrl">Back to drafts</x-back-link>
+
     <section class="max-w-3xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="deletion-heading">
         @if ($deletionRequest === null)
             <div class="space-y-2">
@@ -29,7 +31,6 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="submit" class="dashboard-action text-base">Send deletion request</button>
-                    <a wire:navigate href="{{ $draftsUrl }}" class="{{ $buttonClasses }}">Cancel</a>
                 </div>
             </form>
         @else
@@ -88,7 +89,6 @@
                 @else
                     <a wire:navigate href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}" class="{{ $buttonClasses }}">Open draft</a>
                 @endif
-                <a wire:navigate href="{{ $draftsUrl }}" class="{{ $buttonClasses }}">Back to drafts</a>
             </div>
         @endif
     </section>

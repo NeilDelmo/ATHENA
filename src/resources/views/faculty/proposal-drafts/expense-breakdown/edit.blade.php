@@ -2,11 +2,12 @@
     <x-slot name="header">
         <x-page-header :title="$paper['label']" subtitle="Use MOOE, Capital Outlay, or both. Add only expenses that apply to your project; unused categories total zero.">
             <x-slot name="actions">
-                <span class="rounded-full px-2.5 py-1 text-sm font-semibold {{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'bg-red-100 text-red-800' : ($expenseBreakdownDocument?->completed_at ? 'bg-green-100 text-green-800' : ($expenseBreakdownDocument ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600')) }}">{{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'Needs attention' : ($expenseBreakdownDocument?->completed_at ? 'Complete' : ($expenseBreakdownDocument ? 'In progress' : 'Not started')) }}</span>
-                <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
+                <span class="rounded-full px-2.5 py-1 text-sm font-semibold {{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'bg-gray-100 text-red-800 dark:text-red-200' : ($expenseBreakdownDocument?->completed_at ? 'bg-green-100 text-green-800' : ($expenseBreakdownDocument ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600')) }}">{{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'Needs attention' : ($expenseBreakdownDocument?->completed_at ? 'Complete' : ($expenseBreakdownDocument ? 'In progress' : 'Not started')) }}</span>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
 
     @php
         $projectDetailsComplete = app(\App\Support\ProposalDraftReadiness::class)->projectDetailsAreComplete($proposalDraft);
@@ -68,7 +69,7 @@
 
         <x-budget-consistency-warning :comparison="$budgetConsistency" :proposal-draft="$proposalDraft" />
 
-        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-base font-semibold text-red-800" x-text="validationMessage"></div>
+        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-base font-semibold text-red-800 dark:text-red-200" x-text="validationMessage"></div>
         <div x-show="proposalChangeNotice || proposalChangeError" x-cloak class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-base dark:border-slate-700 dark:bg-slate-900" aria-live="polite" data-proposal-change-status>
             <p x-show="proposalChangeNotice" class="text-slate-700 dark:text-slate-200" x-text="proposalChangeNotice"></p>
             <p x-show="proposalChangeError" role="alert" class="text-red-800 dark:text-red-200" x-text="proposalChangeError"></p>
@@ -101,7 +102,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @if ($sampleAvailable)<a href="{{ route('proposal-samples.show', $paper['sample_slug']) }}" target="_blank" rel="noopener" class="inline-flex rounded-xl border border-gray-300 px-3 py-2 text-base font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-600 focus:ring-offset-2">View official sample</a>@endif
-                    <a href="{{ route('faculty.proposal-drafts.details.edit', $proposalDraft) }}" class="inline-flex rounded-xl border border-red-200 px-3 py-2 text-base font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Edit details</a>
+                    <a href="{{ route('faculty.proposal-drafts.details.edit', $proposalDraft) }}" class="inline-flex rounded-xl border border-slate-300 px-3 py-2 text-base font-semibold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Edit details</a>
                 </div>
             </div>
             <dl class="mt-5 grid gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2">
@@ -129,7 +130,7 @@
                         <p class="mt-1 max-w-3xl text-base leading-6 text-gray-600">Use MOOE, Capital Outlay, or both. Only add expense items for categories that apply to your project; an unused category has a zero total. Remove any unused expense rows.</p>
                         <p data-proposal-required-legend class="mt-2 text-base text-gray-600"><span class="font-bold text-red-700 dark:text-red-400" aria-hidden="true">*</span> Required for each entered expense item. At least one expense item overall is required to complete this paper, not one in each category.</p>
                     </div>
-                    <button type="button" x-on:click="addItem(true)" class="inline-flex min-h-10 shrink-0 items-center justify-center self-start whitespace-nowrap rounded-xl border border-red-200 px-3 text-base font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Add expense item</button>
+                    <button type="button" x-on:click="addItem(true)" class="inline-flex min-h-10 shrink-0 items-center justify-center self-start whitespace-nowrap rounded-xl border border-slate-300 px-3 text-base font-semibold text-red-700 hover:border-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">Add expense item</button>
                 </div>
 
                 <div class="mt-5 space-y-4">
@@ -143,7 +144,7 @@
                                     <p class="mt-1 text-base font-semibold text-gray-900">Php <span x-text="formatMoney(itemTotal(item))"></span></p>
                                 </div>
                                 <div class="flex shrink-0 items-center gap-2">
-                                    <button type="button" x-on:click="toggleItem(item)" x-bind:aria-expanded="isItemExpanded(item)" x-bind:aria-controls="`expense-item-editor-${item.id}`" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-base font-semibold text-gray-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">
+                                    <button type="button" x-on:click="toggleItem(item)" x-bind:aria-expanded="isItemExpanded(item)" x-bind:aria-controls="`expense-item-editor-${item.id}`" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-base font-semibold text-gray-700 hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">
                                         <span x-show="isItemExpanded(item)">Collapse</span>
                                         <span x-show="!isItemExpanded(item)" x-cloak>Edit</span>
                                     </button>
@@ -238,10 +239,10 @@
                     </template>
                 </div>
 
-                <button type="button" x-on:click="addItem(true)" class="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-dashed border-gray-300 px-4 py-3 text-base font-semibold text-gray-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">Add another expense item</button>
+                <button type="button" x-on:click="addItem(true)" class="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-dashed border-gray-300 px-4 py-3 text-base font-semibold text-gray-700 hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">Add another expense item</button>
             </section>
 
-            <section data-revision-section="section-totals" class="rounded-2xl border border-red-200 bg-red-50 p-5 shadow-sm sm:p-6">
+            <section data-revision-section="section-totals" class="rounded-2xl border border-slate-300 bg-gray-50 p-5 shadow-sm sm:p-6">
                 <h3 class="text-lg font-bold text-red-700">Total estimated budget</h3>
                 <p class="mt-1 text-xl font-bold tabular-nums text-gray-900">Php <span x-text="formatMoney(grandTotal())"></span></p>
                 <div class="mt-4 grid gap-3 border-t border-red-200 pt-4 text-base text-gray-700 sm:grid-cols-2">
@@ -260,7 +261,7 @@
             </noscript>
         </form>
 
-        <div x-show="previewError || downloadError" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-base text-red-800"><span x-text="previewError || downloadError"></span></div>
+        <div x-show="previewError || downloadError" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-base text-red-800 dark:text-red-200"><span x-text="previewError || downloadError"></span></div>
         </div>
 
         <x-proposal-paper-preview

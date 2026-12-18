@@ -9,7 +9,6 @@
 ])
 
 <section
-    id="journal-finder"
     aria-labelledby="journal-finder-heading"
     @if ($finderUrl) data-journal-finder-url="{{ $finderUrl }}" @endif
     x-data="journalFinder(@js([
@@ -17,7 +16,7 @@
         'query' => $initialQuery,
         'context' => $initialContext,
     ]))"
-    {{ $attributes->merge(['class' => 'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950']) }}
+    {{ $attributes->merge(['id' => 'journal-finder', 'class' => 'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950']) }}
 >
     <header class="border-b border-gray-200 px-5 py-5 dark:border-slate-800 sm:px-7">
         <h3 id="journal-finder-heading" class="text-xl font-black tracking-tight text-gray-950 dark:text-white">{{ $heading }}</h3>
@@ -106,12 +105,12 @@
             <p class="rounded-xl bg-gray-100 p-3 text-sm leading-6 text-gray-700 dark:bg-slate-900 dark:text-slate-200" role="status" x-text="warning"></p>
         </template>
 
-        <div x-show="isLoading" x-cloak class="rounded-xl border border-red-100 bg-red-50 px-5 py-6 text-center dark:border-red-950 dark:bg-red-950/30" role="status" aria-live="polite">
+        <div x-show="isLoading" x-cloak class="rounded-xl border border-slate-300 bg-gray-50 px-5 py-6 text-center dark:border-slate-600 dark:bg-slate-800" role="status" aria-live="polite">
             <p class="text-sm font-bold text-red-900 dark:text-red-100">Reviewing related scholarly articles</p>
             <p class="mt-1 text-sm text-red-700 dark:text-red-300">Comparing journals from related articles.</p>
         </div>
 
-        <div x-show="error" x-cloak class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200" role="alert" x-text="error"></div>
+        <div x-show="error" x-cloak class="rounded-xl border border-red-600 bg-gray-50 p-4 text-sm leading-7 text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200" role="alert" x-text="error"></div>
 
         <div x-show="!hasSearched && !isLoading" class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-5 py-8 text-center dark:border-slate-700 dark:bg-slate-900/60">
             <p class="text-lg font-bold text-gray-900 dark:text-white">Recommendations will appear here</p>
@@ -133,7 +132,7 @@
                         Compared <span class="font-bold" x-text="relatedArticles"></span> distinct articles across multiple OpenAlex searches.
                     </p>
                 </div>
-                <button type="button" @click="askAthena()" class="gap-2 inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"><x-assistant-icon />Ask Athena to compare</button>
+                <button type="button" @click="askAthena()" class="gap-2 inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-red-700 transition hover:border-red-700 hover:bg-gray-100 dark:border-slate-600 dark:text-red-300 dark:hover:bg-slate-700"><x-assistant-icon />Ask Athena to compare</button>
             </div>
             <p class="text-sm text-gray-600 dark:text-slate-300" x-text="'Search terms: ' + keywords.join(', ')"></p>
 
@@ -208,7 +207,7 @@
                         <a :href="journal.scopus.url" target="_blank" rel="noopener noreferrer" class="secondary-action">Check Scopus coverage ↗</a>
                         <a :href="journal.wos_url" target="_blank" rel="noopener noreferrer" class="secondary-action">Check Web of Science ↗</a>
                         @if ($canTrack)
-                            <button type="button" @click="$dispatch('journal-selected', journal)" class="inline-flex min-h-11 items-center rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300">Track this journal</button>
+                            <button type="button" @click="$dispatch('journal-selected', journal)" class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-red-700 hover:border-red-700 hover:bg-gray-100 dark:border-slate-600 dark:text-red-300">Track this journal</button>
                         @endif
                     </div>
                 </article>

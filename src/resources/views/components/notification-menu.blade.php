@@ -47,7 +47,7 @@
                 <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" x-text="unreadCount === 0 ? 'All caught up' : `${unreadCount} unread`"></p>
             </div>
             <div class="flex shrink-0 items-center gap-2">
-                <button x-show="unreadCount > 0" @click="markAllRead" type="button" class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-red-200 bg-red-50 px-2.5 text-xs font-semibold text-red-700 transition hover:border-red-300 hover:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-800 dark:hover:bg-red-950/60 dark:focus-visible:ring-offset-slate-900">
+                <button x-show="unreadCount > 0" @click="markAllRead" type="button" class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-red-700 bg-white px-2.5 text-xs font-semibold text-red-700 transition hover:border-red-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:border-red-500 dark:bg-slate-900 dark:text-red-300 dark:hover:border-red-500 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-900">
                     <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" /></svg>
                     <span>Mark all read</span>
                 </button>
@@ -76,7 +76,7 @@
                         class="group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors focus:outline-none focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800"
                         :class="item.read_at
                             ? 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/70'
-                            : 'bg-red-50/40 hover:bg-red-50 dark:bg-red-950/10 dark:hover:bg-red-950/20'"
+                            : 'bg-brand-wash hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700'"
                     >
                         <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="item.read_at ? 'bg-slate-300 dark:bg-slate-600' : 'bg-red-600 dark:bg-red-400'"></span>
                         <span class="min-w-0 flex-1">

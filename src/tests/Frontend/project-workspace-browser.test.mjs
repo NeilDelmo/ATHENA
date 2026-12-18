@@ -1,26 +1,303 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import postcss from 'postcss';
 import tailwindcss from 'tailwindcss';
 import loadConfig from 'tailwindcss/loadConfig.js';
 
-test('the rendered project views preserve monitoring, poster covers, file selection and personal folders in both themes', async () => {
+async function projectWorkspaceFixture(view = 'project-workspace') {
     if (process.env.ATHENA_WORKSPACE_FIXTURE_READY !== '1') {
         execFileSync('php', ['vendor/pestphp/pest/bin/pest', '--compact', 'tests/Feature/ProjectWorkspaceTest.php', '--filter=exports project workspace'], {
             encoding: 'utf8', maxBuffer: 2 * 1024 * 1024,
             env: { ...process.env, ATHENA_TEST_PRESERVE_DATABASE: '1', ATHENA_EXPORT_PROJECT_WORKSPACE: '1' },
         });
     }
-    const html = readFileSync(resolve('storage/framework/testing/project-workspace.html'), 'utf8');
+    const html = readFileSync(resolve(`storage/framework/testing/${view}.html`), 'utf8');
     const styles = await postcss([tailwindcss(loadConfig(resolve('tailwind.config.js')))])
         .process(readFileSync(resolve('resources/css/app.css'), 'utf8') + '\n' + readFileSync(resolve('resources/css/project-workspace.css'), 'utf8'), { from: undefined });
     const module = readFileSync(resolve('resources/js/workspace-switching.js'), 'utf8').replaceAll('export ', '') + '\n'
         + readFileSync(resolve('resources/js/report-library.js'), 'utf8').replaceAll('export ', '') + '\n'
+        + readFileSync(resolve('resources/js/project-library-upload.js'), 'utf8').replace(/^import .+;\r?\n/gm, '').replaceAll('export ', '') + '\n'
         + readFileSync(resolve('resources/js/project-workspace.js'), 'utf8').replace(/^import .+;\r?\n/gm, '').replaceAll('export ', '');
+    return { html, styles, module };
+}
+
+test('the project New menu and drop pane upload without changing selection or navigation', async (t) => {
+    const { html, styles, module } = await projectWorkspaceFixture();
+    const uploadModule = readFileSync(resolve('resources/js/file-upload.js'), 'utf8').replace(/^export /gm, '');
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+        const workspaceHtml = await page.evaluate(source => new DOMParser().parseFromString(source, 'text/html')
+            .querySelector('[data-project-workspace]').outerHTML, html);
+        const uploads = [];
+        const manifests = new Map();
+        const library = { categories: [], documents: [], folders: [] };
+        let nextFolder = 1;
+        let holdNextStage = false;
+        let resumeStage;
+        const libraryUrl = 'http://localhost/workspace-test';
+        await page.addInitScript({ content: module + '\n' + uploadModule
+            + "\ninitializeFileUploads(); document.addEventListener('alpine:init', () => Alpine.data('projectWorkspace', projectWorkspace));" });
+        await page.route('**/*', route => {
+            const request = route.request();
+            const pathname = new URL(request.url()).pathname;
+            if (request.method() === 'PUT') {
+                manifests.set(pathname, request.postDataJSON());
+                return route.fulfill({ json: { state: 'pending', received: [] } });
+            }
+            if (pathname.endsWith('/files') && pathname.includes('/library-uploads/')) {
+                uploads.push({ url: request.url(), body: request.postData() });
+                if (holdNextStage) {
+                    holdNextStage = false;
+                    return new Promise(resolve => {
+                        resumeStage = () => resolve(route.fulfill({ status: 204 }));
+                    });
+                }
+                return route.fulfill({ status: 204 });
+            }
+            if (pathname.endsWith('/complete')) {
+                const manifest = manifests.get(pathname.slice(0, -'/complete'.length));
+                library.categories = [{ key: 'supporting_files', label: 'Supporting files' }];
+                for (const file of manifest.files) {
+                    const segments = file.path.split('/');
+                    const filename = segments.pop();
+                    let folderId = manifest.folder_id;
+                    for (const name of segments) {
+                        const existing = library.folders.find(folder => folder.name === name && folder.parent_id === folderId);
+                        if (existing) {
+                            folderId = existing.id;
+                        } else {
+                            library.folders.push({ id: nextFolder, name, parent_id: folderId });
+                            folderId = nextFolder++;
+                        }
+                    }
+                    library.documents.push({ key: 'reference-' + library.documents.length, category: 'supporting_files',
+                        title: 'Research reference', filename, folder_id: folderId, download_url: '/download' });
+                }
+                return route.fulfill({ json: library });
+            }
+            if (request.url().endsWith('/alpine.js')) {
+                return route.fulfill({ contentType: 'text/javascript', path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
+            }
+            if (request.url().includes('/project-workspace/')) {
+                return route.fulfill({ json: library });
+            }
+            return route.fulfill({ contentType: 'text/html', body: '<head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+                + styles.css + '\n[x-cloak]{display:none!important}</style></head><body data-auth-user-id="1" data-active-workspace="research_head"><main>'
+                + workspaceHtml + '</main><script src="/alpine.js" defer></script></body>' });
+        });
+        await page.goto(libraryUrl);
+
+        const dropDocument = target => target.evaluate(element => {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(new File(['%PDF-1.7 reference'], 'local-reference.pdf', { type: 'application/pdf' }));
+            const dispatch = type => !element.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
+            return { dragOverCancelled: dispatch('dragover'), dropCancelled: dispatch('drop') };
+        });
+
+        const surface = page.locator('[data-workspace-items]');
+        const newMenu = page.getByRole('button', { name: 'New', exact: true });
+        await newMenu.click();
+        await expect(page.getByRole('button', { name: 'New folder', exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'File upload', exact: true })).toBeHidden();
+        await newMenu.press('Escape');
+        assert.deepEqual(await dropDocument(surface), { dragOverCancelled: true, dropCancelled: true });
+        assert.deepEqual(uploads, []);
+
+        await page.getByRole('button', { name: 'Select year 2025', exact: true }).dblclick();
+        await page.getByRole('button', { name: 'Select project Coastal communities research', exact: true }).dblclick();
+        await expect(page.getByLabel('Upload supporting documents')).toBeHidden();
+        await expect(page.getByText('Drop to upload to Supporting files')).toBeHidden();
+
+        await newMenu.click();
+        const chooser = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: 'File upload', exact: true }).click();
+        await (await chooser).setFiles({ name: 'picker-reference.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 reference') });
+        const pickerFile = page.getByRole('button', { name: 'Select document picker-reference.pdf' });
+        await expect(pickerFile).toBeVisible();
+        await page.getByRole('searchbox', { name: 'Search this location' }).fill('reference');
+        await pickerFile.click();
+        await page.evaluate(() => { window.libraryPageIdentity = 'original page'; });
+
+        assert.deepEqual(await dropDocument(pickerFile), { dragOverCancelled: true, dropCancelled: true });
+        await expect(page.getByRole('heading', { name: 'Supporting files' })).toBeVisible();
+        const droppedFile = page.getByRole('button', { name: 'Select document local-reference.pdf' });
+        await expect(droppedFile).toBeVisible();
+        assert.equal(uploads.length, 2);
+        assert.match(uploads[1].url, /\/topics\/\d+\/library-uploads\/[a-f0-9-]+\/files$/);
+        assert.match(uploads[1].body, /name="documents\[0\]"; filename="local-reference.pdf"/);
+        assert.equal(await page.evaluate(() => window.libraryPageIdentity), 'original page');
+        await expect(page.getByRole('searchbox', { name: 'Search this location' })).toHaveValue('reference');
+        await expect(pickerFile).toHaveAttribute('aria-pressed', 'true');
+        await droppedFile.click();
+        const details = page.getByRole('complementary', { name: 'Item details', exact: true });
+        await expect(details.getByText('local-reference.pdf')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Item details', exact: true })).toBeHidden();
+        const [paneBounds, detailsBounds] = await Promise.all([surface.boundingBox(), details.boundingBox()]);
+        assert.ok(detailsBounds.x >= paneBounds.x + paneBounds.width - 1);
+        await details.getByRole('button', { name: 'Close item details' }).click();
+        await expect(details).toBeHidden();
+        await expect(droppedFile).toBeFocused();
+        assert.equal(page.context().pages().length, 1);
+        await expect(page).toHaveURL(libraryUrl);
+
+        const scratchRoot = realpathSync(resolve('storage/framework/testing'));
+        const scratch = mkdtempSync(resolve(scratchRoot, 'library-picker-'));
+        t.after(() => {
+            const target = realpathSync(scratch);
+            assert.equal(dirname(target), scratchRoot);
+            assert.ok(basename(target).startsWith('library-picker-'));
+            rmSync(target, { recursive: true });
+        });
+        const directory = resolve(scratch, 'Evidence');
+        mkdirSync(resolve(directory, 'Field'), { recursive: true });
+        writeFileSync(resolve(directory, 'Field', 'readings.pdf'), '%PDF-1.7 reference');
+        await page.evaluate(() => { window.showDirectoryPicker = undefined; });
+        await page.getByRole('searchbox', { name: 'Search this location' }).fill('');
+        await pickerFile.click();
+        await expect(pickerFile).toHaveAttribute('aria-pressed', 'true');
+        await newMenu.click();
+        const folderChooser = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: 'Folder upload', exact: true }).click();
+        await (await folderChooser).setFiles(directory);
+        await expect(pickerFile).toHaveAttribute('aria-pressed', 'true');
+        await page.getByRole('button', { name: 'Select folder Evidence', exact: true }).dblclick();
+        await page.getByRole('button', { name: 'Select folder Field', exact: true }).dblclick();
+        await expect(page.getByRole('button', { name: 'Select document readings.pdf', exact: true })).toBeVisible();
+
+        holdNextStage = true;
+        await dropDocument(surface);
+        await expect.poll(() => Boolean(resumeStage)).toBe(true);
+        await dropDocument(surface);
+        await page.getByRole('button', { name: 'Up', exact: true }).click();
+        await expect(page.getByRole('button', { name: 'Select folder Field', exact: true })).toBeVisible();
+        resumeStage();
+        await expect(page.locator('[data-project-upload-status]')).toContainText('1 file uploaded');
+        await expect(page.getByRole('button', { name: 'Select document local-reference.pdf', exact: true })).toBeHidden();
+        await page.getByRole('button', { name: 'Select folder Field', exact: true }).dblclick();
+        await expect(page.getByRole('button', { name: 'Select document local-reference.pdf', exact: true })).toBeVisible();
+        assert.equal(uploads.length, 4);
+        assert.equal(await page.evaluate(() => window.libraryPageIdentity), 'original page');
+    } finally {
+        await browser.close();
+    }
+});
+
+test('project selection opens details on the right on mobile and desktop', async () => {
+    const { html, styles, module } = await projectWorkspaceFixture('project-workspace-monitoring');
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        for (const width of [390, 1024, 1440]) {
+            const dark = width === 1024;
+            const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+            const workspaceHtml = await page.evaluate(source => new DOMParser().parseFromString(source, 'text/html')
+                .querySelector('[data-project-workspace]').outerHTML, html);
+            await page.route('**/workspace-test', route => route.fulfill({ contentType: 'text/html', body: `<html class="${dark ? 'dark' : ''}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles.css}\n[x-cloak]{display:none!important}</style></head><body class="p-4"><main>${workspaceHtml}</main></body></html>` }));
+            await page.route('**/project-workspace/*/documents', route => route.fulfill({ json: {
+                categories: [{ key: 'monitoring', label: 'Monitoring reports', count: 2 }],
+                documents: [
+                    { key: 'tool-pdf', category: 'monitoring', title: 'Monitoring tool', filename: 'Monitoring tool.pdf' },
+                    { key: 'report-docx', category: 'monitoring', title: 'Progress report', filename: 'Progress report.docx' },
+                ],
+                total: 2,
+            } }));
+            await page.goto('http://localhost/workspace-test');
+            await page.addScriptTag({ content: `${module}\ndocument.addEventListener('alpine:init', () => Alpine.data('projectWorkspace', projectWorkspace));` });
+            await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
+
+            const year = page.getByRole('button', { name: 'Select year 2025', exact: true });
+            await expect(year.locator('use')).toHaveAttribute('href', '#workspace-folder-art');
+            await expect(page.locator('#workspace-folder-art path[fill="#F5C451"]')).toHaveCount(1);
+            await year.dblclick();
+            const project = page.getByRole('button', { name: 'Select project Coastal communities research', exact: true });
+            await project.click();
+            const selected = page.locator('[data-selected-project-summary]');
+            await expect(selected.getByRole('heading')).toHaveText('Coastal communities research');
+            await expect(selected.getByRole('progressbar', { name: 'Reported progress' })).toHaveAttribute('value', '35');
+            await expect(selected.getByText('Monitoring tool · Sep 30, 2026')).toBeVisible();
+            const panel = page.getByRole('complementary', { name: 'Selected project' });
+            const files = page.locator('[data-workspace-items]');
+            const [panelBounds, fileBounds] = await Promise.all([panel.boundingBox(), files.boundingBox()]);
+            if (width >= 1280) {
+                assert.ok(panelBounds.x >= fileBounds.x + fileBounds.width - 1);
+                assert.ok(Math.abs(panelBounds.y - fileBounds.y) <= 1);
+            } else {
+                await expect(panel).toHaveCSS('position', 'fixed');
+                assert.ok(Math.abs(panelBounds.x + panelBounds.width - width) <= 1);
+            }
+            await expect(selected).toHaveCSS('border-top-width', '1px');
+            await expect(selected.getByRole('link', { name: 'Monitor project: Coastal communities research' }))
+                .toHaveAttribute('href', /#project-monitoring$/);
+
+            const status = selected.locator('.workspace-status');
+            await expect(status).toHaveAttribute('data-status', 'ongoing');
+            await selected.evaluate(element => {
+                const project = Alpine.$data(element).selectedProject;
+                Object.assign(project, { status: 'completion_pending', status_label: 'Completion pending', progress: 100 });
+            });
+            await expect(status).toHaveText('Completion pending');
+            await expect(status).toHaveCSS('color', dark ? 'rgb(254, 205, 211)' : 'rgb(122, 0, 25)');
+            await expect(selected.getByRole('progressbar')).toHaveAttribute('value', '100');
+            await selected.evaluate(element => {
+                const project = Alpine.$data(element).selectedProject;
+                Object.assign(project, { status: 'ongoing', status_label: 'Ongoing', progress: 35 });
+            });
+            if (process.env.PROJECT_LIBRARY_SCREENSHOT_DIR && [390, 1440].includes(width)) {
+                await page.screenshot({ path: resolve(process.env.PROJECT_LIBRARY_SCREENSHOT_DIR, `athena-project-side-panel-${width}.png`) });
+            }
+
+            const close = panel.getByRole('button', { name: 'Close project details' });
+            await close.focus();
+            await close.press('Escape');
+            await expect(selected).toHaveCount(0);
+            await expect(project).toBeFocused();
+            await expect(project).toHaveAttribute('aria-pressed', 'true');
+            await project.press('Space');
+            await expect(panel).toBeVisible();
+            await close.click();
+            await expect(selected).toHaveCount(0);
+            await project.click();
+            if (width >= 1280) await project.dblclick();
+            else await panel.getByRole('button', { name: 'Open folder' }).click();
+            await expect(selected).toHaveCount(0);
+            await expect(page.getByRole('button', { name: 'Select document Monitoring tool.pdf' }).locator('.workspace-file-type'))
+                .toHaveCSS('background-color', 'rgb(185, 28, 28)');
+            await expect(page.getByRole('button', { name: 'Select document Progress report.docx' }).locator('.workspace-file-type'))
+                .toHaveCSS('background-color', 'rgb(29, 78, 216)');
+            const breadcrumb = page.getByRole('navigation', { name: 'Folder path' });
+            const currentProject = breadcrumb.locator('[aria-current="location"]');
+            await expect(currentProject).toHaveText('Coastal communities research');
+            await expect(page.locator('[data-project-summary]').getByRole('progressbar')).toHaveAttribute('value', '35');
+            await expect(page.getByRole('link', { name: 'Monitor project: Coastal communities research' }))
+                .toHaveAttribute('href', /#project-monitoring$/);
+            const longTitle = '[DEMO] Community Water Quality Toolkit for Coastal Communities and Local Research Teams';
+            await page.locator('[data-project-workspace]').evaluate((element, title) => { Alpine.$data(element).activeProject.title = title; }, longTitle);
+            await expect(currentProject).toHaveText(longTitle);
+            const details = page.locator('[data-project-summary]');
+            await expect(details.getByRole('heading')).toHaveText(longTitle);
+            assert.ok(await details.evaluate(element => element.scrollWidth <= element.clientWidth + 1));
+            const breadcrumbFits = await currentProject.evaluate(element => {
+                const bounds = element.closest('nav').getBoundingClientRect();
+                const text = document.createRange();
+                text.selectNodeContents(element);
+                return [...text.getClientRects()].every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
+            });
+            assert.equal(breadcrumbFits, true, `The project title fits the breadcrumb at ${width}px`);
+            await breadcrumb.getByRole('button', { name: '2025', exact: true }).click();
+            await expect(currentProject).toHaveText('2025');
+            await page.close();
+        }
+    } finally {
+        await browser.close();
+    }
+});
+
+test('the rendered project views preserve monitoring, poster covers, file selection and personal folders in both themes', async () => {
+    const { html, styles, module } = await projectWorkspaceFixture();
     const posterImage = readFileSync(resolve('public/images/sample-maintenance-poster.png'));
     const documents = [
         { key: 'proposal-pdf', category: 'proposal', title: 'Approved proposal', filename: 'Coastal research proposal.pdf', note: '', source: 'Approved submission', uploaded_by: 'Elena Santos', uploaded_at: '2025-06-01T00:00:00Z', file_size: 24576, view_url: 'http://localhost/files/proposal/view', download_url: 'http://localhost/files/proposal/download', generated_comment_response: true, official: true },
@@ -87,7 +364,7 @@ test('the rendered project views preserve monitoring, poster covers, file select
                 await initialize(page, 'http://localhost/workspace-test');
                 const workspace = page.locator('[data-project-workspace]');
                 await workspace.waitFor({ state: 'visible' });
-                const filesTab = page.getByRole('tab', { name: 'Files', exact: true });
+                const filesTab = page.getByRole('tab', { name: 'Project library', exact: true });
                 const monitoringTab = page.getByRole('tab', { name: 'Monitoring', exact: true });
                 const tabs = page.getByRole('tablist', { name: 'Project views' });
                 await expect(tabs).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
@@ -307,11 +584,11 @@ test('the rendered project views preserve monitoring, poster covers, file select
                 await expect(projectSummary).toContainText('Coastal communities research');
                 await expect(projectSummary).toContainText('Elena Santos');
                 await expect(projectSummary).toContainText('Completed');
-                await expect(projectSummary).toContainText('100% progress');
-                await expect(projectSummary.getByText('1 report', { exact: true })).toBeVisible();
+                await expect(projectSummary.getByRole('progressbar')).toHaveAttribute('value', '100');
+                await expect(projectSummary.getByText('Reports on file')).toBeVisible();
                 await expect(projectSummary).toContainText('1 awaiting review');
-                await expect(projectSummary).toContainText('Project secretary: Elena Santos');
-                await expect(projectSummary).toContainText('Tool · Sep 30, 2026');
+                await expect(projectSummary.getByText('Project secretary')).toBeVisible();
+                await expect(projectSummary).toContainText('Monitoring tool · Sep 30, 2026');
                 assert.equal(await projectSummary.evaluate(element => Boolean(element.compareDocumentPosition(element.closest('[data-project-workspace]').querySelector('[data-workspace-items]')) & Node.DOCUMENT_POSITION_FOLLOWING)), true, 'project summary should appear above the files');
                 await readableName(pdf);
                 await readableName(docx);
@@ -627,7 +904,7 @@ test('the rendered project views preserve monitoring, poster covers, file select
                 await initialize(activePage, 'http://localhost/monitoring-test');
                 const activeWorkspace = activePage.locator('[data-project-workspace]');
                 const activeMonitoringTab = activePage.getByRole('tab', { name: 'Monitoring', exact: true });
-                const activeFilesTab = activePage.getByRole('tab', { name: 'Files', exact: true });
+                const activeFilesTab = activePage.getByRole('tab', { name: 'Project library', exact: true });
                 await expect(activeMonitoringTab).toHaveAttribute('aria-selected', 'true');
                 await expect(activeFilesTab).toHaveAttribute('aria-selected', 'false');
                 await expect(activeWorkspace).toBeHidden();
@@ -658,7 +935,7 @@ test('the rendered project views preserve monitoring, poster covers, file select
                 await activeWorkspace.locator('[data-workspace-document][data-item-id="proposal-pdf"]:visible').click();
                 const activeSummary = activeWorkspace.locator('[data-project-summary]');
                 await expect(activeSummary).toBeVisible();
-                await expect(activeSummary).toContainText('35% progress');
+                await expect(activeSummary.getByRole('progressbar')).toHaveAttribute('value', '35');
                 await expect(activeSummary.getByRole('link', { name: 'Monitor project: Coastal communities research', exact: true })).toHaveAttribute('href', monitorUrl);
                 await expect(activeSummary.getByRole('link', { name: 'Monitor project: Coastal communities research', exact: true })).toBeVisible();
                 await activeSummary.scrollIntoViewIfNeeded();

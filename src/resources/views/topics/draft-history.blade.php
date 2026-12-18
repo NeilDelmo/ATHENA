@@ -2,11 +2,12 @@
     <x-slot name="header">
         <x-page-header title="Submitted draft record" :subtitle="$topic->title">
             <x-slot name="actions">
-                <x-back-link fixed href="{{ route('topics.show', $topic) }}">Back to submitted proposal</x-back-link>
                 <span class="inline-flex w-fit rounded-full bg-gray-100 px-3 py-1.5 text-xs font-black text-gray-700 dark:bg-slate-800 dark:text-slate-200">{{ $versions->total() }} {{ Str::plural('saved record', $versions->total()) }}</span>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed href="{{ route('topics.show', $topic) }}">Back to submitted proposal</x-back-link>
 
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         @if (session('success'))
@@ -17,7 +18,7 @@
             <x-proposal-alert type="warning">{{ session('warning') }}</x-proposal-alert>
         @endif
 
-        <section data-submitted-record-preservation aria-labelledby="history-explanation-heading" class="rounded-2xl border border-red-200 bg-red-50 p-5 shadow-sm dark:border-red-900 dark:bg-red-950/30 sm:p-6">
+        <section data-submitted-record-preservation aria-labelledby="history-explanation-heading" class="rounded-2xl border border-slate-300 bg-gray-50 p-5 shadow-sm dark:border-slate-600 dark:bg-slate-800 sm:p-6">
             <h3 id="history-explanation-heading" class="text-base font-black text-gray-950 dark:text-white">This submitted record is preserved</h3>
             <p class="mt-2 text-sm leading-6 text-gray-700 dark:text-slate-300">
                 This read-only record was kept with the submitted proposal. It includes the saved papers and PDFs that were available when the proposal was turned in.
@@ -75,7 +76,7 @@
                                         @endif
 
                                         @if (filled($version->change_note))
-                                            <blockquote class="mt-3 rounded-xl border-l-4 border-red-300 bg-red-50 px-4 py-3 text-sm leading-6 text-red-950 dark:border-red-700 dark:bg-red-950/40 dark:text-red-100">
+                                            <blockquote class="mt-3 rounded-xl border-l-4 border-slate-300 bg-gray-50 px-4 py-3 text-sm leading-6 text-red-950 dark:border-red-700 dark:bg-slate-800 dark:text-red-100">
                                                 <span class="font-black">Details:</span> {{ $version->change_note }}
                                             </blockquote>
                                         @endif

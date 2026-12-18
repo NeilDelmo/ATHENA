@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ProjectDocument;
 use App\Models\ProjectNarrativeReport;
 use App\Models\ProjectProgressReport;
 use App\Models\TopicProposal;
@@ -143,6 +144,20 @@ class ProjectReportReviewService
         }
 
         return $report instanceof ProjectNarrativeReport || is_array($report->work_plan) && is_array($report->budget_utilization);
+    }
+
+    /** @return list<string> */
+    public function outstandingFinalDeliverables(TopicProposal $topic, bool $verifyChecksum = false): array
+    {
+        $latest = $topic->projectDocuments()->latestFinalDeliverables()->get()->keyBy('deliverable_type');
+        $outstanding = [];
+        foreach (ProjectDocument::FINAL_DELIVERABLE_TYPES as $type => $label) {
+            if (! $latest->get($type)?->isAcceptedFinalDeliverable($verifyChecksum)) {
+                $outstanding[] = $label;
+            }
+        }
+
+        return $outstanding;
     }
 
     public function hasAvailableSignedCopy(ProjectNarrativeReport $report): bool

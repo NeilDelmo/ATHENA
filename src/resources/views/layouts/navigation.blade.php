@@ -77,7 +77,7 @@
             title="ATHENA dashboard"
             aria-label="ATHENA dashboard"
         >
-            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#7A0019]/8 ring-1 ring-[#7A0019]/10 dark:bg-white/5 dark:ring-white/10">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 ring-1 ring-[#7A0019]/10 dark:bg-white/5 dark:ring-white/10">
                 <img
                     src="{{ asset('images/athenalogo-transparent.png') }}"
                     alt="ATHENA logo"
@@ -121,8 +121,8 @@
             :aria-expanded="$store.sidebar.open"
             aria-controls="app-sidebar-navigation"
             class="group inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl
-                   bg-[#7A0019]/8 ring-1 ring-[#7A0019]/10 transition
-                   hover:bg-[#7A0019]/12 focus:outline-none focus:ring-2 focus:ring-[#7A0019]/20
+                   bg-slate-100 ring-1 ring-[#7A0019]/10 transition
+                   hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-[#7A0019]/20
                    dark:bg-white/5 dark:ring-white/10 dark:hover:bg-white/10"
             aria-label="Expand navigation menu"
             title="Expand menu"

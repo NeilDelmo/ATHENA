@@ -16,7 +16,7 @@
             </svg>
         </button>
 
-        <div class="absolute inset-0 bg-gradient-to-br from-red-100/90 via-white/75 to-slate-200/80 dark:from-red-950/35 dark:via-slate-950/65 dark:to-red-950/20"></div>
+        <div class="absolute inset-0 bg-gradient-to-br from-slate-100 via-white/75 to-slate-200/80 dark:from-red-950/35 dark:via-slate-950/65 dark:to-red-950/20"></div>
         <div class="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,#7f1d1d_1px,transparent_1px),linear-gradient(to_bottom,#7f1d1d_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black_0%,rgba(0,0,0,0.35)_48%,transparent_86%)] dark:opacity-[0.06] dark:[background-image:linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)]"></div>
         <img
             src="{{ asset('images/logo_athena_gray-transparent.png') }}"
@@ -53,7 +53,7 @@
                     @endauth
 
                     @error('google')
-                        <div class="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300">{{ $message }}</div>
+                        <div class="mt-6 rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-500 dark:bg-slate-800 dark:text-red-300">{{ $message }}</div>
                     @enderror
 
                     <a href="{{ route('auth.google.redirect') }}" class="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-700 dark:focus:ring-offset-slate-900">

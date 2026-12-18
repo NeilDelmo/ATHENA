@@ -1,11 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header title="Project Details" subtitle="Enter shared information once; Attachment A will use it automatically.">
-            <x-slot name="actions">
-                <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}">Exit editor</x-back-link>
-            </x-slot>
-        </x-page-header>
+        <x-page-header title="Project Details" subtitle="Enter shared information once; Attachment A will use it automatically." />
     </x-slot>
+
+    <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}">Exit editor</x-back-link>
 
     @php
         $minimumProjectDate = now()->toDateString();

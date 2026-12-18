@@ -153,8 +153,7 @@ class ProjectMonitoringController extends Controller
         $allowedAttention = ['needs_attention', 'pending_reports'];
         $hasMonitoringFilters = $search !== '' || in_array($attention, $allowedAttention, true)
             || (! $completedOnly && in_array($status, $allowedStatuses, true));
-        $initialRecordsView = $request->query('view') === 'monitoring' || $hasMonitoringFilters || ! $completedOnly
-            ? 'monitoring' : 'files';
+        $initialRecordsView = $request->query('view') === 'files' ? 'files' : 'monitoring';
 
         $summary = [
             'ongoing' => TopicProposal::withIssuedNotice()->where('project_status', TopicProposal::PROJECT_STATUS_ONGOING)->withoutCompletionPending()->count(),
@@ -169,7 +168,7 @@ class ProjectMonitoringController extends Controller
                     ->count(),
         ];
 
-        // shortcut: folder navigation loads all route-scoped summaries; move folder filtering to the server if portfolio payloads become slow.
+        // shortcut: the library loads all project summaries; move folder filtering to the server if portfolio payloads become slow.
         $projectQuery = TopicProposal::withIssuedNotice()
             ->select(['id', 'user_id', 'research_secretary_id', 'research_call_id', 'title', 'status', 'project_status', 'notice_to_proceed_issued_at', 'created_at', 'updated_at'])
             ->with([
@@ -184,8 +183,7 @@ class ProjectMonitoringController extends Controller
                 'progressReports as pending_reports_count' => fn (Builder $query): Builder => $query->visibleToResearchHead()->latestSubmittedVersion()->where('review_status', 'pending'),
                 'narrativeReports' => fn (Builder $query): Builder => $query->visibleToResearchHead(),
                 'narrativeReports as pending_narrative_reports_count' => fn (Builder $query): Builder => $query->visibleToResearchHead()->latestSubmittedVersion()->where('review_status', ProjectNarrativeReport::STATUS_PENDING),
-            ])
-            ->when($completedOnly, fn (Builder $query): Builder => $query->where('project_status', TopicProposal::PROJECT_STATUS_COMPLETED));
+            ]);
 
         $allProjects = (clone $projectQuery)
             ->when(in_array($status, $allowedStatuses, true), function (Builder $query) use ($status): void {
@@ -234,7 +232,9 @@ class ProjectMonitoringController extends Controller
             $project->setRelation('latestNarrativeReport', $project->latestNarrativeReportForResearchHead);
         });
 
-        $fileProjects = $hasMonitoringFilters ? (clone $projectQuery)->latest('updated_at')->get() : $allProjects;
+        $fileProjects = $completedOnly || $hasMonitoringFilters
+            ? $projectQuery->latest('updated_at')->get()
+            : $allProjects;
         $fileProjects = $fileProjects->filter(fn (TopicProposal $project): bool => Gate::forUser($request->user())->allows('view', $project))->values();
 
         $posterUrls = ProjectNarrativeReport::submitted()
@@ -291,7 +291,7 @@ class ProjectMonitoringController extends Controller
                 'date' => $date->toDateString(),
                 'progress' => $progress,
                 'latest_label' => $project->latestProgressReportForResearchHead
-                    ? 'Tool · '.$project->latestProgressReportForResearchHead->reporting_date->format('M d, Y')
+                    ? 'Monitoring tool · '.$project->latestProgressReportForResearchHead->reporting_date->format('M d, Y')
                     : ($project->latestNarrativeReportForResearchHead ? 'Progress report · '.$project->latestNarrativeReportForResearchHead->submission_date->format('M d, Y') : 'No report yet'),
                 'secretary' => $secretary,
                 'secretary_initials' => collect(explode(' ', $secretary ?? ''))->filter()
@@ -639,6 +639,10 @@ class ProjectMonitoringController extends Controller
                 $missingReports = app(MonitoringQuarterService::class)->missingTerminalReportPeriods($topic);
                 if ($missingReports !== []) {
                     throw ValidationException::withMessages(['project_status' => 'Complete all quarterly Monitoring Tools and Progress Reports before completing the project. Missing or requiring corrections: '.implode(', ', $missingReports).'.']);
+                }
+                $outstanding = app(ProjectReportReviewService::class)->outstandingFinalDeliverables($topic, verifyChecksum: true);
+                if ($outstanding !== []) {
+                    throw ValidationException::withMessages(['project_status' => 'Check these final deliverables before completion. Each PDF must be intact and accepted by the Research Head. '.implode(', ', $outstanding).'.']);
                 }
             }
 

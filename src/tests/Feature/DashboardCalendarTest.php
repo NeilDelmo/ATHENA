@@ -68,7 +68,13 @@ test('faculty researchers can follow official calendar links and view published 
         ->firstWhere('id', 'call-'.$this->call->id.'-closes_at');
 
     $this->get($event['url'])->assertOk()->assertSee($this->call->title);
-    $this->get(route('research-calls.reference-image', $this->call))->assertOk()->assertHeader('Content-Type', 'image/png');
+    $poster = route('research-calls.reference-image', $this->call);
+    $response = $this->get($poster)->assertOk()->assertHeader('Content-Type', 'image/png')
+        ->assertHeader('ETag')->assertHeader('Cache-Control', 'no-cache, private');
+    $headers = ['If-None-Match' => $response->headers->get('ETag')];
+    $this->get($poster, $headers)->assertStatus(304);
+    $this->call->update(['reference_image_path' => UploadedFile::fake()->image('replacement.png')->store('research-calls', 'local')]);
+    $this->get($poster, $headers)->assertOk()->assertHeader('Content-Type', 'image/png');
     $this->get(route('research-calls.index'))->assertOk()->assertSee($this->call->title);
     $this->get(route('faculty.proposal-drafts.create'))->assertForbidden();
 

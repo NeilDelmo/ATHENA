@@ -1,5 +1,9 @@
 <x-app-layout>
-    <x-slot name="header"><x-page-header variant="hero" eyebrow="Research office / Committee review" title="LREC proposals" subtitle="Record committee feedback and follow proposals through LREC review."><x-slot name="actions"><x-back-link href="{{ route('research_secretary.dashboard') }}">Back to dashboard</x-back-link></x-slot></x-page-header></x-slot>
+    <x-slot name="header"><x-page-header variant="hero" eyebrow="Research office / Committee review" title="LREC proposals" subtitle="Record committee feedback and follow proposals through LREC review." />
+    </x-slot>
+
+    <x-back-link href="{{ route('research_secretary.dashboard') }}">Back to dashboard</x-back-link>
+
     <div class="secretary-workspace" data-secretary-workspace="proposals">
         <section class="secretary-panel" aria-label="Filter LREC proposals">
             <form method="GET" action="{{ route('research_secretary.proposals.index') }}" class="secretary-directory-filters" role="search">

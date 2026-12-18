@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\ProjectLibraryUploads;
 use Database\Seeders\MonitoringDemoSeeder;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -54,6 +55,12 @@ Schedule::command('proposal-pdfs:recover')
 Schedule::command('proposal-drafts:purge')
     ->daily()
     ->withoutOverlapping();
+
+Artisan::command('project-library:prune-uploads', function (ProjectLibraryUploads $uploads): void {
+    $uploads->prune();
+})->purpose('Remove abandoned project library upload files');
+
+Schedule::command('project-library:prune-uploads')->hourly()->withoutOverlapping();
 
 Schedule::command('image-previews:prune')
     ->daily()

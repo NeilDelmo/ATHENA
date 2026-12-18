@@ -53,11 +53,11 @@
             <article class="p-4 sm:p-5">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div class="flex min-w-0 gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-[10px] font-black text-red-700">{{ $submissionExtension }}</span>
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-[10px] font-black text-red-700">{{ $submissionExtension }}</span>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h4 class="text-sm font-black text-gray-900">{{ $paper['label'] }}</h4>
-                                <span class="rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider {{ $item['needs_attention'] ? 'bg-red-100 text-red-800' : ($item['complete'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600') }}">{{ $item['status'] }}</span>
+                                <span class="rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider {{ $item['needs_attention'] ? 'bg-gray-100 text-red-800 dark:text-red-200' : ($item['complete'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600') }}">{{ $item['status'] }}</span>
                             </div>
                             <p class="mt-2 break-all text-xs font-bold text-gray-800">{{ $item['submission_filename'] }}</p>
                             <div class="mt-2 text-xs leading-5 text-gray-500">
@@ -82,13 +82,13 @@
                 @if ($preparedDocument)
                     @php($preparedPreview = ['label' => $paper['label'], 'previewUrl' => route('faculty.proposal-drafts.submission-files.download', [$proposalDraft, $paper['slug']])])
                     <div class="mt-4 border-t border-gray-100 pt-4">
-                        <button type="button" @click="openAssessmentPreview(@js($preparedPreview))" aria-haspopup="dialog" aria-controls="review-paper-preview-panel" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview prepared PDF</button>
+                        <button type="button" @click="openAssessmentPreview(@js($preparedPreview))" aria-haspopup="dialog" aria-controls="review-paper-preview-panel" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview prepared PDF</button>
                     </div>
                 @elseif ($paper['slug'] === 'detailed-proposal' && is_array($detailedProposalSource))
                     <div class="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 sm:flex-row">
                         <form action="{{ route('faculty.proposal-drafts.detailed-proposal.preview', $proposalDraft) }}" method="POST" data-preview-label="{{ $paper['label'] }}" @submit.prevent="openPaperPreview($el, $event.submitter)" aria-controls="review-paper-preview-panel" class="w-full sm:w-auto">
                             @csrf
-                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Detailed Proposal</button>
+                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Detailed Proposal</button>
                         </form>
                     </div>
                 @elseif ($paper['slug'] === 'work-plan' && is_array($workPlanSource))
@@ -101,28 +101,28 @@
                                 <input type="hidden" name="entries[{{ $entryIndex }}][activity]" value="{{ $entry['activity'] }}">
                                 @foreach ($entry['months'] as $month)<input type="hidden" name="entries[{{ $entryIndex }}][months][]" value="{{ $month }}">@endforeach
                             @endforeach
-                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Work Plan</button>
+                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Work Plan</button>
                         </form>
                     </div>
                 @elseif ($paper['slug'] === 'line-item-budget' && is_array($lineItemBudgetSource))
                     <div class="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 sm:flex-row">
                         <form action="{{ route('faculty.proposal-drafts.line-item-budget.preview', $proposalDraft) }}" method="POST" data-preview-label="{{ $paper['label'] }}" @submit.prevent="openPaperPreview($el, $event.submitter)" aria-controls="review-paper-preview-panel" class="w-full sm:w-auto">
                             @csrf
-                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Line-Item Budget</button>
+                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Line-Item Budget</button>
                         </form>
                     </div>
                 @elseif ($paper['slug'] === 'expense-breakdown' && is_array($expenseBreakdownSource))
                     <div class="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 sm:flex-row">
                         <form action="{{ route('faculty.proposal-drafts.expense-breakdown.preview', $proposalDraft) }}" method="POST" data-preview-label="{{ $paper['label'] }}" @submit.prevent="openPaperPreview($el, $event.submitter)" aria-controls="review-paper-preview-panel" class="w-full sm:w-auto">
                             @csrf
-                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Estimated Expense Breakdown</button>
+                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview Estimated Expense Breakdown</button>
                         </form>
                     </div>
                 @elseif ($paper['slug'] === 'curriculum-vitae' && is_array($curriculumVitaeSource))
                     <div class="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 sm:flex-row">
                         <form action="{{ route('faculty.proposal-drafts.curriculum-vitae.preview', $proposalDraft) }}" method="POST" data-preview-label="{{ $paper['label'] }}" @submit.prevent="openPaperPreview($el, $event.submitter)" aria-controls="review-paper-preview-panel" class="w-full sm:w-auto">
                             @csrf
-                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview team CVs</button>
+                            <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Preview team CVs</button>
                         </form>
                     </div>
                 @endif
@@ -135,7 +135,7 @@
                                 @csrf
                                 @method('PUT')
                                 <input type="hidden" name="document_version" value="{{ $preparedDocument->lock_version }}">
-                                <label class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-50">
+                                <label class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-red-700 hover:bg-gray-100">
                                     <span>Choose replacement PDF</span>
                                     <input type="file" name="file" accept="application/pdf,.pdf" required class="sr-only" onchange="this.form.requestSubmit()">
                                 </label>
@@ -173,11 +173,11 @@
             <h3 id="review-collaborators-heading" class="text-lg font-black text-gray-900">Project team</h3>
             <p class="mt-1 max-w-3xl text-xs leading-5 text-gray-500">Everyone listed here remains attached to the research project. Assigned roles continue into review, monitoring, and completion.</p>
         </div>
-        <span class="inline-flex w-fit rounded-full bg-brand-wash px-3 py-1 text-xs font-black text-brand dark:bg-rose-950/40 dark:text-rose-200">{{ 1 + $proposalDraft->members->count() }} {{ Str::plural('member', 1 + $proposalDraft->members->count()) }}</span>
+        <span class="inline-flex w-fit rounded-full bg-brand-wash px-3 py-1 text-xs font-black text-brand dark:bg-slate-800 dark:text-rose-200">{{ 1 + $proposalDraft->members->count() }} {{ Str::plural('member', 1 + $proposalDraft->members->count()) }}</span>
     </div>
 
     <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <article class="rounded-xl border border-rose-200 bg-brand-wash p-4 dark:border-rose-900 dark:bg-rose-950/40">
+        <article class="rounded-xl border border-slate-300 bg-brand-wash p-4 dark:border-slate-600 dark:bg-slate-800">
             <div class="flex items-start justify-between gap-3"><p class="font-black text-gray-900">{{ $proposalDraft->owner->name }}</p><span class="rounded-full bg-brand px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">Project leader</span></div>
             <p class="mt-1 break-all text-xs text-gray-600">{{ $proposalDraft->owner->email }}</p>
         </article>
@@ -221,10 +221,10 @@
                     @if ($proposalDraft->topic?->status === 'revision_requested')
                         <a href="{{ route('faculty.topics.revision', $proposalDraft->topic) }}" class="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700">Review feedback and submit revisions</a>
                     @else
-                        <p class="max-w-sm rounded-xl bg-brand-wash px-4 py-3 text-sm font-bold text-brand dark:bg-rose-950/40 dark:text-rose-200">Editing and submission are locked until revisions are requested.</p>
+                        <p class="max-w-sm rounded-xl bg-brand-wash px-4 py-3 text-sm font-bold text-brand dark:bg-slate-800 dark:text-rose-200">Editing and submission are locked until revisions are requested.</p>
                     @endif
                 @else
-                    <p class="rounded-xl bg-brand-wash px-4 py-3 text-sm font-bold text-brand dark:bg-rose-950/40 dark:text-rose-200">Only {{ $proposalDraft->owner->name }} can submit this shared workspace.</p>
+                    <p class="rounded-xl bg-brand-wash px-4 py-3 text-sm font-bold text-brand dark:bg-slate-800 dark:text-rose-200">Only {{ $proposalDraft->owner->name }} can submit this shared workspace.</p>
                 @endif
             @endif
         </div>

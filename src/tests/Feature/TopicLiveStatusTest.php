@@ -125,7 +125,7 @@ test('live proposal workflow exposes the current action without returning propos
         ->and($after['label'])->toBe('Research Head revision requested')
         ->and($after['actions'][0]['url'])->toBe(route('faculty.topics.revision', $this->topic));
     $this->topic->update(['status' => 'rejected']);
-    expect($this->getJson($this->url)->assertOk()->json('proposal.class'))->toBe('rounded-full px-3 py-1.5 text-sm font-black bg-red-50 text-red-700');
+    expect($this->getJson($this->url)->assertOk()->json('proposal.class'))->toBe('rounded-full px-3 py-1.5 text-sm font-black bg-gray-100 text-red-700');
 });
 
 test('project and report pages connect live statuses to their existing review forms', function () {

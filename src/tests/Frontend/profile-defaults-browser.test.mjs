@@ -8,7 +8,7 @@ import postcss from 'postcss';
 import tailwindcss from 'tailwindcss';
 import loadConfig from 'tailwindcss/loadConfig.js';
 
-test('profile defaults keep repeatable CV fields editable and removable on mobile and desktop', async () => {
+test('profile photos recover from temporary failures and CV fields stay editable on mobile and desktop', async () => {
     if (process.env.ATHENA_PROFILE_FIXTURE_READY !== '1') {
         execFileSync('php', ['vendor/pestphp/pest/bin/pest', '--compact', 'tests/Feature/ProfileTest.php', '--filter=users can save reusable'], {
             encoding: 'utf8', maxBuffer: 2 * 1024 * 1024,
@@ -32,16 +32,56 @@ test('profile defaults keep repeatable CV fields editable and removable on mobil
                 });
                 const profile = await page.evaluate(source => new DOMParser().parseFromString(source, 'text/html')
                     .querySelector('[data-account-profile]').outerHTML, fixture);
-                await page.route('**/*', route => route.request().url() === 'http://localhost/profile-defaults-test'
-                    ? route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html class="${dark ? 'dark' : ''}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${styles.css}</style></head><body class="bg-slate-50 font-sans dark:bg-slate-950"><main class="mx-auto max-w-7xl px-4 py-6">${profile}</main></body></html>` })
-                    : route.abort());
+                const photoRequests = [];
+                await page.route('**/*', route => {
+                    const request = route.request();
+                    if (request.url() === 'http://localhost/profile-defaults-test') {
+                        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html class="${dark ? 'dark' : ''}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${styles.css}</style></head><body class="bg-slate-50 font-sans dark:bg-slate-950"><main class="athena-page-content mx-auto max-w-7xl px-4 py-6">${profile}</main></body></html>` });
+                    }
+                    if (request.url() === 'https://lh3.googleusercontent.com/a/profile-example=s96-c') {
+                        photoRequests.push(request);
+                        if (!dark && photoRequests.length === 2) {
+                            return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><circle cx="48" cy="48" r="48"/></svg>' });
+                        }
+                    }
+                    return route.abort();
+                });
+                await page.clock.install();
                 await page.goto('http://localhost/profile-defaults-test');
-                await expect(page.getByRole('button', { name: 'Save profile details', exact: true })).toBeDisabled();
+                await expect(page.getByRole('button', { name: 'Save changes', exact: true })).toBeDisabled();
                 await page.addScriptTag({ content: `window.livewireScriptConfig = {}; (() => { ${runtime}\nAlpine.start(); })();` });
+                const photo = page.locator('[data-user-avatar-image]');
+                await expect(photo).toBeHidden();
+                await expect(page.locator('[data-user-avatar] span')).toHaveText('F');
+                await page.clock.fastForward(2000);
+                await expect.poll(() => photoRequests.length).toBe(2);
+                if (dark) {
+                    await expect(photo).toBeHidden();
+                } else {
+                    await expect(photo).toBeVisible();
+                    assert.equal(await photo.evaluate(image => image.naturalWidth), 96);
+                }
+                await page.clock.fastForward(5000);
+                assert.equal(photoRequests.length, 2);
+                assert.ok(photoRequests.every(request => !request.headers().referer));
+                const identity = page.getByRole('region', { name: 'Faculty Profile Example' });
+                await expect(identity.getByRole('heading')).toBeVisible();
+                await expect(identity.getByText('profile.example@g.batstate-u.edu.ph')).toBeVisible();
+                const access = identity.locator('details');
+                const summary = access.locator('summary');
+                await expect(summary).toHaveText('Account details');
+                await expect(access.getByText('Google account connected')).toBeHidden();
+                await expect(access.locator('ul')).toBeHidden();
+                await summary.press('Enter');
+                await expect(access.getByRole('list', { name: 'Roles' })).toHaveText('Faculty');
+                await expect(access.getByText('Google account connected')).toBeVisible();
+                await expect(access.locator('dl')).toContainText('Current');
+                await summary.click();
+                await expect(access.locator('dl')).toBeHidden();
                 const form = page.locator('[data-profile-details]');
-                await expect(form.getByRole('button', { name: 'Save profile details', exact: true })).toBeEnabled();
-                await expect(form.getByRole('textbox', { name: 'Department (optional)', exact: true })).toHaveValue('Computer Science Department');
-                await expect(form.getByRole('combobox', { name: 'Professional title (optional)', exact: true })).toHaveValue('Asst Prof.');
+                await expect(form.getByRole('button', { name: 'Save changes', exact: true })).toBeEnabled();
+                await expect(form.getByRole('textbox', { name: 'Department', exact: true })).toHaveValue('Computer Science Department');
+                await expect(form.getByRole('combobox', { name: 'Professional title', exact: true })).toHaveValue('Asst Prof.');
                 await expect(form.locator('[name="cv_defaults[academic_background][0][degree]"]')).toHaveValue('Master of Science');
                 await expect(form.locator('[name="cv_defaults[specializations][0][field]"]')).toHaveValue('Information Systems');
 

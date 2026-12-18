@@ -109,7 +109,7 @@
                     @click="choose(option)"
                     @mousemove="activeIndex = index"
                     :class="{ 'bg-slate-100 dark:bg-slate-800': activeIndex === index && value !== option.value }"
-                    class="flex min-h-11 w-full items-start gap-3 rounded-lg px-3 py-3 text-left text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 aria-selected:bg-red-50 aria-selected:text-[#7A0019] dark:text-slate-200 dark:aria-selected:bg-red-950/40 dark:aria-selected:text-red-200"
+                    class="flex min-h-11 w-full items-start gap-3 rounded-lg px-3 py-3 text-left text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 aria-selected:bg-slate-100 aria-selected:text-red-700 dark:text-slate-200 dark:aria-selected:bg-slate-700 dark:aria-selected:text-white"
                 >
                     <span class="min-w-0 flex-1">
                         <span class="block whitespace-normal break-words text-sm font-medium leading-6" x-text="option.label"></span>

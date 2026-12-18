@@ -2,11 +2,12 @@
     <x-slot name="header">
         <x-page-header :title="$paper['label']" subtitle="Use MOOE, Capital Outlay, or both. Leave any category that does not apply empty; its total will be zero.">
             <x-slot name="actions">
-                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'bg-red-100 text-red-800' : ($lineItemBudgetDocument?->completed_at ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700') }}">{{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'Needs attention' : ($lineItemBudgetDocument?->completed_at ? 'Complete' : ($lineItemBudgetDocument ? 'In progress' : 'Not started')) }}</span>
-                <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
+                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'bg-gray-100 text-red-800 dark:text-red-200' : ($lineItemBudgetDocument?->completed_at ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700') }}">{{ ($budgetConsistency['available'] ?? false) && ! ($budgetConsistency['consistent'] ?? true) ? 'Needs attention' : ($lineItemBudgetDocument?->completed_at ? 'Complete' : ($lineItemBudgetDocument ? 'In progress' : 'Not started')) }}</span>
             </x-slot>
         </x-page-header>
     </x-slot>
+
+    <x-back-link fixed data-paper-cancel-exit href="{{ route('faculty.proposal-drafts.show', $proposalDraft) }}#required-pdf-attachments">Back to attachments</x-back-link>
 
     @php
         $projectDetailsComplete = app(\App\Support\ProposalDraftReadiness::class)->projectDetailsAreComplete($proposalDraft);
@@ -65,7 +66,7 @@
 
         <x-budget-consistency-warning :comparison="$budgetConsistency" :proposal-draft="$proposalDraft" />
 
-        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" x-text="validationMessage"></div>
+        <div x-show="validationMessage" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm font-semibold text-red-800 dark:text-red-200" x-text="validationMessage"></div>
 
         <x-proposal-revision-context :proposal-draft="$proposalDraft" :document-type="$paper['document_type']" />
         <x-proposal-autosave-status />
@@ -126,7 +127,7 @@
             <section data-revision-section="section-project-team" class="budget-writing-section rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="budget-writing-section-heading flex flex-col gap-3">
                     <div><h3 class="text-base font-black text-gray-900">Project leader and staff</h3><p class="mt-1 text-xs text-gray-500">Choose a proposal workspace member to reuse their account name and college, or type an external member manually.</p></div>
-                    <button type="button" x-on:click="addStaff" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Add project staff</button>
+                    <button type="button" x-on:click="addStaff" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-red-700 hover:border-red-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">Add project staff</button>
                 </div>
 
                 <div class="budget-writing-fields mt-5 grid gap-4">
@@ -174,7 +175,7 @@
                         @endforeach
 
                         <template x-for="(item, index) in {{ $customProperty }}" :key="item.id">
-                            <div x-bind:data-repeatable-entry="`line-item-budget-custom-${item.id}`" class="budget-writing-custom-row grid gap-3 border-t border-gray-100 bg-red-50/40 px-4 py-3">
+                            <div x-bind:data-repeatable-entry="`line-item-budget-custom-${item.id}`" class="budget-writing-custom-row grid gap-3 border-t border-gray-100 bg-gray-50 px-4 py-3">
                                 <input :id="`custom-{{ $sectionKey }}-particular-${item.id}`" :name="`custom_{{ $sectionKey }}_items[${index}][particular]`" x-bind:data-line-item-budget-custom-input="item.id" type="text" maxlength="255" x-model="item.particular" aria-label="Custom {{ strtoupper($sectionKey) }} particular" placeholder="Custom category or sub-category" class="block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600">
                                 <input :id="`custom-{{ $sectionKey }}-amount-${item.id}`" :name="`custom_{{ $sectionKey }}_items[${index}][amount]`" type="number" min="0" max="{{ config('line_item_budget.maximum_amount') }}" step="0.01" x-model="item.amount" aria-label="Custom {{ strtoupper($sectionKey) }} amount" class="block w-full rounded-lg border-gray-300 text-right text-sm shadow-sm focus:border-red-600 focus:ring-red-600">
                                 <button type="button" x-on:click="removeCustomItem('{{ $sectionKey }}', index)" class="secondary-action">Remove</button>
@@ -182,7 +183,7 @@
                         </template>
                     </div>
 
-                    <button type="button" x-on:click="addCustomItem('{{ $sectionKey }}')" class="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-dashed border-gray-300 px-4 py-3 text-xs font-bold text-gray-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">Add another category or sub-category</button>
+                    <button type="button" x-on:click="addCustomItem('{{ $sectionKey }}')" class="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-dashed border-gray-300 px-4 py-3 text-xs font-bold text-gray-700 hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600">Add another category or sub-category</button>
 
                     <div class="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -223,7 +224,7 @@
             </noscript>
         </form>
 
-        <div x-show="downloadError" x-cloak role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" x-text="downloadError"></div>
+        <div x-show="downloadError" x-cloak role="alert" class="rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:text-red-200" x-text="downloadError"></div>
         </div>
 
         <x-proposal-paper-preview

@@ -15,7 +15,10 @@ function workspace(kind = 'finder') {
         if (($argv[1] ?? 'finder') === 'proposal') {
             echo view('faculty.proposal-drafts.detailed-proposal.partials.literature-workspace')->render();
         } else {
-            Illuminate\Support\Facades\Auth::setUser(App\Models\User::factory()->make(['id' => 7]));
+            $researcher = $argv[1] === 'navigation';
+            $user = App\Models\User::factory()->make(['id' => 7]);
+            $user->setRelation('roles', new Illuminate\Database\Eloquent\Collection([new Spatie\Permission\Models\Role(['name' => $researcher ? 'faculty_researcher' : 'faculty'])]));
+            Illuminate\Support\Facades\Auth::setUser($user);
             $drafts = collect([(new App\Models\ProposalDraft)->forceFill(['id' => 42, 'user_id' => 7, 'project_title' => 'Community coastal monitoring'])]);
             if (($argv[1] ?? '') === 'pickers') {
                 $drafts->push((new App\Models\ProposalDraft)->forceFill(['id' => 43, 'user_id' => 8, 'project_title' => 'Mobile Nutrition Tracking App for Pregnant and Lactating Mothers in Rural Coastal Communities'])->setRelation('owner', (new App\Models\User)->forceFill(['name' => 'Djanisse Villaflor'])));
@@ -23,7 +26,20 @@ function workspace(kind = 'finder') {
                     $drafts->push((new App\Models\ProposalDraft)->forceFill(['id' => $id, 'user_id' => 7, 'project_title' => 'Research proposal '.$id]));
                 }
             }
-            echo Illuminate\Support\Facades\Blade::render('<x-rrl-finder :proposal-drafts="$drafts" />', ['drafts' => ($argv[1] ?? '') === 'empty' ? collect() : $drafts]);
+            if ($researcher) {
+                session([App\Models\User::ACTIVE_WORKSPACE_SESSION_KEY => 'faculty_researcher']);
+                echo Illuminate\Support\Facades\Blade::render('@persist("sidebar")<aside class="fixed left-0 top-0 w-64"><x-faculty-navigation /></aside>@endpersist');
+            }
+            echo '<header style="height:120px"></header>';
+            echo view('faculty.research_support.tools', [
+                'proposalDrafts' => $argv[1] === 'empty' ? collect() : $drafts,
+                'canUseResearcherTools' => $researcher,
+                'journalTopic' => $researcher ? (new App\Models\TopicProposal)->forceFill(['id' => 42, 'title' => 'Coastal monitoring']) : null,
+                'journalSubmissions' => collect(),
+                'projectAbstract' => '',
+                'literatureCollections' => collect(),
+                'sharedLiteratureSources' => collect(),
+            ])->render();
         }
     `, kind], { encoding: 'utf8', cwd: resolve('.') });
     assert.equal(result.status, 0, (result.stderr || result.stdout).slice(-3000));
@@ -35,7 +51,9 @@ const styles = [manifest['resources/css/app.css'].file, ...manifest['resources/j
     .map((file) => readFileSync(resolve('public/build', file), 'utf8')).join('\n');
 const app = (readFileSync(resolve('resources/js/app.js'), 'utf8') + '\n' + readFileSync(resolve('resources/js/detailed-proposal-editor.js'), 'utf8').replace(/^ {4}/gm, ''));
 const storeStart = app.indexOf("Alpine.store('literatureSearch'");
-const store = app.slice(storeStart, app.indexOf('\n});', storeStart) + '\n});'.length);
+const navigationStart = app.indexOf("Alpine.store('researchSupport'");
+const store = app.slice(navigationStart, app.indexOf('\n});', navigationStart) + '\n});'.length)
+    + app.slice(storeStart, app.indexOf('\n});', storeStart) + '\n});'.length);
 const helpers = readFileSync(resolve('resources/js/proposal-literature-search.js'), 'utf8').replace(/^export /gm, '');
 const results = [
     { title: 'Community monitoring of mangrove restoration', authors: 'Maria Santos', year: 2025, source: 'OpenAlex', venue: 'Coastal Research', doi: '10.1234/mangrove', citation_count: 14, description: 'Community participation improves monitoring of restored mangroves.', access_status: 'metadata_only' },
@@ -75,6 +93,7 @@ for (const kind of ['literature', 'conference']) {
         const assistant = {
             ...new Function(`return ({${source}});`)(),
             draft: 'My unfinished question', isLoading: false,
+            ensureConversationContext: async () => true,
             proposalChangesBusy: () => false,
             openDrawer() { this.drawerOpen = true; },
             setError(title) { this.errorTitle = title; },
@@ -335,6 +354,127 @@ test('external source entry saves to the shared library without silently linking
     assert.deepEqual(navigations, []);
 });
 
+test('research support keeps tabs, sidebar, history and each tool’s working position together', async () => {
+    const html = workspace('navigation');
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        const page = await browser.newPage({ viewport: { width: 1280, height: 650 } });
+        page.setDefaultTimeout(5000);
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.setContent(html);
+        const sidebar = page.locator('[data-research-help-menu]');
+        const link = name => sidebar.getByRole('link', { name, exact: true });
+        const url = new URL(await link('Saved literature').getAttribute('href'));
+        url.searchParams.set('topic', '42');
+        await page.locator('[data-rrl-workspace]').evaluate((element, records) => {
+            const collections = [{ id: 3, name: 'Environment' }];
+            element.dataset.libraryCollections = JSON.stringify(collections);
+            element.dataset.librarySources = JSON.stringify(Array.from({ length: 15 }, (_, id) => ({
+                ...records[id % 2], id: id + 1, collections,
+            })));
+        }, results);
+        const content = await page.locator('body').innerHTML();
+        const dashboard = await page.locator('[x-persist="sidebar"]').evaluate(element => element.outerHTML);
+        const dashboardUrl = new URL(await page.getByRole('link', { name: 'Faculty Researcher Dashboard' }).getAttribute('href'));
+        const assets = new Set(Object.values(manifest).map(entry => entry.file));
+        await page.route('**/*', route => {
+            const path = new URL(route.request().url()).pathname;
+            if (assets.has(path.slice(1))) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(resolve('public/build', path.slice(1))) });
+            if (path === '/search') return route.fulfill({ json: { results } });
+            if (![url.pathname, dashboardUrl.pathname].includes(path)) return route.fulfill({ status: 404 });
+            return route.fulfill({
+                contentType: 'text/html',
+                body: `<html><head><meta name="csrf-token" content="test"><style>${styles}</style>
+                    <script data-navigate-once>window.livewireScriptConfig={csrf:'test',uri:'/livewire/update',progressBar:''};</script>
+                    <script type="module" src="/${manifest['resources/js/app.js'].file}"></script></head>
+                    <body data-literature-search-url="/search"><main style="margin-left:280px">${path === url.pathname ? content : dashboard}</main></body></html>`,
+            });
+        });
+        await page.goto(url.href);
+
+        const selected = async (id, name, search = '?topic=42') => {
+            await expect(page.getByRole('tab', { selected: true })).toHaveAttribute('aria-controls', id);
+            await expect(page.getByRole('tabpanel')).toHaveAttribute('id', id);
+            await expect(sidebar.locator('[aria-current="page"]')).toHaveAttribute('aria-label', name);
+            assert.equal(new URL(page.url()).hash, '#' + id);
+            assert.equal(new URL(page.url()).search, search);
+        };
+        const checkScroll = top => expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top);
+        const saved = page.getByRole('tab', { name: 'Saved literature 15' });
+        const filter = page.getByRole('searchbox', { name: 'Search the shared literature library' });
+        const collection = page.locator('#library-literature-collection');
+        await selected('shared-literature-library', 'Saved literature');
+        await filter.fill('monitoring');
+        await collection.click();
+        await page.getByRole('option', { name: 'Environment', exact: true }).click();
+        await expect(page.locator('#shared-literature-library article')).toHaveCount(8);
+        await page.evaluate(() => window.scrollTo(0, 800));
+        await checkScroll(800);
+        await page.getByRole('tab', { name: 'Turnitin' }).click();
+        await selected('turnitin', 'Turnitin');
+        await checkScroll(0);
+        await page.goBack();
+        await selected('shared-literature-library', 'Saved literature');
+        await checkScroll(800);
+        await page.goForward();
+        await selected('turnitin', 'Turnitin');
+        await link('Literature search').click();
+        await selected('rrl-finder', 'Literature search');
+        const query = page.getByLabel('Search literature', { exact: true });
+        await query.fill('Coastal conservation');
+        await page.locator('button[aria-controls="literature-search-filters"]').click();
+        await page.getByLabel('From year').fill('2020');
+        await page.getByRole('button', { name: 'Search', exact: true }).click();
+        const second = page.locator('[data-rrl-results-table] button').nth(1);
+        await second.click();
+        await page.evaluate(() => window.scrollTo(0, 225));
+        await checkScroll(225);
+        await saved.click();
+        await selected('shared-literature-library', 'Saved literature');
+        await checkScroll(800);
+        await expect(filter).toHaveValue('monitoring');
+        await expect(collection).toContainText('Environment');
+        await link('Turnitin').click();
+        await selected('turnitin', 'Turnitin');
+        await page.goBack();
+        await selected('shared-literature-library', 'Saved literature');
+        await checkScroll(800);
+        await page.goBack();
+        await selected('rrl-finder', 'Literature search');
+        await checkScroll(225);
+        await expect(query).toHaveValue('Coastal conservation');
+        await expect(page.getByLabel('From year')).toHaveValue('2020');
+        await expect(second).toHaveAttribute('aria-pressed', 'true');
+        await page.goForward();
+        await selected('shared-literature-library', 'Saved literature');
+        await saved.press('ArrowRight');
+        await selected('rrl-finder', 'Literature search');
+        await expect(page.getByRole('tab', { name: 'Literature search' })).toBeFocused();
+        await link('Journal Finder').click();
+        await selected('journal-finder', 'Journal Finder');
+        const manuscript = page.locator('#journal-search-query');
+        await expect(manuscript).toHaveValue('Coastal monitoring');
+        await manuscript.fill('Coastal conservation study');
+        await page.getByRole('link', { name: 'Submission tracker' }).click();
+        await expect(page.locator('#journal-submissions')).toBeInViewport();
+        await link('Saved literature').click();
+        await selected('shared-literature-library', 'Saved literature');
+        await page.getByRole('tab', { name: 'Journal Finder' }).click();
+        await selected('journal-finder', 'Journal Finder');
+        await expect(manuscript).toHaveValue('Coastal conservation study');
+        await page.getByRole('link', { name: 'Faculty Researcher Dashboard' }).click();
+        await expect(page.getByRole('tablist')).toHaveCount(0);
+        await expect(sidebar.locator('[aria-current="page"]')).toHaveCount(0);
+        await link('Saved literature').click();
+        await selected('shared-literature-library', 'Saved literature', '');
+        await expect(filter).toHaveValue('monitoring');
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('literature search keeps optional controls quiet and works in both themes on mobile and desktop', async () => {
     const html = workspace();
     assert.equal(/<details|<summary/.test(html), false);
@@ -399,6 +539,8 @@ test('literature search keeps optional controls quiet and works in both themes o
                 await expect(page.locator('[data-rrl-paper-details]').getByRole('button', { name: 'Draft RRL', exact: true })).toHaveCount(1);
                 assert.equal(await page.getByRole('button', { name: /Prepare for RRL|Create research notes|Add reference|Use both/ }).count(), 0);
                 const collectionsToggle = page.getByRole('button', { name: 'Collections', exact: true });
+                await collectionsToggle.hover();
+                await expect(collectionsToggle).toHaveCSS('background-color', dark ? 'rgb(51, 65, 85)' : 'rgb(243, 244, 246)');
                 await expect(collectionsToggle).toHaveAttribute('aria-expanded', 'false');
                 await collectionsToggle.click();
                 await expect(page.locator('#literature-save-options')).toBeVisible();
@@ -439,7 +581,7 @@ test('literature search keeps optional controls quiet and works in both themes o
                 await page.evaluate(() => window.finishSearch({ results: [] }));
                 await expect(hint).toBeHidden();
                 await expect(page.getByText('No literature records found', { exact: true })).toBeVisible();
-                await page.getByRole('link', { name: /^Saved literature/ }).click();
+                await page.getByRole('tab', { name: /^Saved literature/ }).click();
                 await expect(page.locator('#shared-literature-library')).toBeVisible();
                 await expect(page.locator('#literature-find-workspace')).toBeHidden();
                 assert.deepEqual(errors, []);
@@ -451,11 +593,76 @@ test('literature search keeps optional controls quiet and works in both themes o
     }
 });
 
+test('saved paper buttons target the selected detailed proposal and require review before RRL insertion', async () => {
+    const html = workspace();
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        const page = await browser.newPage();
+        page.setDefaultTimeout(5000);
+        await page.setContent(html);
+        const panel = page.locator('[data-rrl-workspace]');
+        const editor = new URL((await panel.getAttribute('data-detailed-proposal-url-template')).replace('__proposal__', '42'));
+        const source = { id: 8, ...results[0] };
+        const linked = { ...source, id: 12, literature_source_id: 8 };
+        const paragraph = 'Community monitoring helps document changes in restored mangroves over time.';
+        const attachments = [];
+        const drafts = [];
+        await page.route('**/*', route => {
+            const request = route.request();
+            const path = new URL(request.url()).pathname;
+            if (path === '/saved') return route.fulfill({
+                contentType: 'text/html',
+                body: `<meta name="csrf-token" content="test"><style>${styles}</style><main>${html}</main>`,
+            });
+            if (path === editor.pathname) return route.fulfill({ contentType: 'text/html', body: '<main></main>' });
+            if (request.method() === 'POST' && path.endsWith('/42/literature-sources/8')) {
+                attachments.push(request.postDataJSON());
+                return route.fulfill({ status: 201, json: { source: linked } });
+            }
+            if (path.endsWith('/literature-synthesis')) return route.fulfill({ json: { synthesis: paragraph, basis: 'full_text' } });
+            if (request.method() === 'PUT' && path.endsWith('/42/literature-links/12/draft')) {
+                drafts.push(request.postDataJSON());
+                return route.fulfill({ json: { source: { ...linked, ...drafts.at(-1) } } });
+            }
+            return route.fulfill({ status: 404 });
+        });
+
+        for (const [button, action, section] of [['Add to proposal', 'reference', '#references'], ['Draft RRL', 'both', '#related-literature']]) {
+            await page.goto(editor.origin + '/saved#shared-literature-library');
+            await panel.evaluate((element, record) => { element.dataset.librarySources = JSON.stringify([record]); }, source);
+            await page.addScriptTag({ content: `${helpers} document.addEventListener('alpine:init', () => { ${store} Alpine.store('researchAssistant', { isLoading: false }); });` });
+            await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.js') });
+            await page.locator('#library-literature-proposal').click();
+            await page.getByRole('option', { name: /Community coastal monitoring/ }).click();
+            await page.getByRole('article').getByRole('button', { name: button, exact: true }).click();
+            if (action === 'both') {
+                const review = page.getByRole('dialog', { name: 'Review your RRL draft' });
+                await expect(review).toBeVisible();
+                await expect.poll(() => drafts.map(draft => draft.rrl_draft_status)).toEqual(['draft']);
+                assert.equal(new URL(page.url()).pathname, '/saved');
+                await review.getByRole('button', { name: 'Insert reviewed RRL' }).click();
+                assert.equal(drafts.at(-1).rrl_draft_status, 'confirmed');
+                assert.equal(drafts.at(-1).rrl_note, paragraph);
+            } else {
+                assert.deepEqual(drafts, []);
+            }
+            await page.waitForURL(url => url.pathname === editor.pathname);
+            const destination = new URL(page.url());
+            assert.equal(destination.searchParams.get('literature_source'), '12');
+            assert.equal(destination.searchParams.get('apply_to'), action);
+            assert.equal(destination.hash, section);
+        }
+        assert.deepEqual(attachments, [{}, {}]);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('saved papers remain readable and show proposal action errors in both themes and narrow layouts', async () => {
     const html = workspace();
     const sources = [
         { id: 8, ...results[0], url: 'https://example.test/papers/mangrove', added_by_name: 'Maria Santos', collections: [{ id: 3, name: 'Environment' }] },
-        { id: 9, ...results[1], url: 'https://example.test/papers/coastal', added_by_name: 'Ana Reyes', collections: [] },
+        { id: 9, ...results[1], title: 'Participation in coastal conservation and the impact of community partnerships on long-term coastal monitoring', url: 'https://example.test/papers/coastal', added_by_name: 'Ana Reyes', collections: [] },
     ];
     const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
     try {
@@ -464,7 +671,7 @@ test('saved papers remain readable and show proposal action errors in both theme
                 const page = await browser.newPage({ viewport: { width, height: 900 } });
                 const errors = [];
                 page.on('pageerror', (error) => errors.push(error.message));
-                await page.setContent(`<html class="${dark ? 'dark' : ''}"><head><meta name="csrf-token" content="test"><style>${styles}</style></head><body class="bg-slate-50 p-4 dark:bg-slate-950"><main class="mx-auto max-w-6xl">${html}</main></body></html>`);
+                await page.setContent(`<html class="${dark ? 'dark' : ''}"><head><meta name="csrf-token" content="test"><style>${styles}</style></head><body class="bg-slate-50 p-4 dark:bg-slate-950"><main class="athena-page-content mx-auto max-w-6xl">${html}</main></body></html>`);
                 await page.locator('[data-rrl-workspace]').evaluate((element, records) => {
                     element.dataset.librarySources = JSON.stringify(records);
                     element.dataset.libraryCollections = JSON.stringify([{ id: 3, name: 'Environment' }]);
@@ -473,29 +680,61 @@ test('saved papers remain readable and show proposal action errors in both theme
                     window.fetch = async () => new Response(JSON.stringify({ message: 'Forbidden' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
                     document.addEventListener('alpine:init', () => { ${store} Alpine.store('researchAssistant', { isLoading: false }); });` });
                 await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.js') });
-                await page.getByRole('link', { name: /^Saved literature/ }).click();
+                await page.getByRole('tab', { name: /^Saved literature/ }).click();
                 const library = page.locator('#shared-literature-library');
                 await expect(library.locator('article')).toHaveCount(2);
-                await expect(library.getByRole('button', { name: 'Draft RRL', exact: true }).first()).toBeDisabled();
+                const tabs = page.getByRole('tablist');
+                await expect(tabs.locator('svg')).toHaveCount(0);
+                assert.equal(await tabs.evaluate(element => element.scrollWidth <= element.clientWidth), true, 'All tabs should fit at this width');
+                await expect(tabs).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+                await expect(page.getByRole('tab', { selected: true })).toHaveCSS('background-color', dark ? 'rgb(152, 32, 58)' : 'rgb(122, 0, 25)');
+                await expect(library.locator('article button:visible')).toHaveCount(4);
+                await expect(library.locator('article button:disabled')).toHaveCount(4);
+                await expect(library.getByText('Unfiled')).toHaveCount(0);
+                await expect(library.getByText('2 papers', { exact: true })).toBeVisible();
+                await expect(library.getByRole('heading', { name: sources[1].title })).toBeVisible();
                 const primary = library.getByRole('button', { name: 'Add to proposal', exact: true }).first();
+                const draft = library.getByRole('button', { name: 'Draft RRL', exact: true }).first();
+                await expect(primary).toBeDisabled();
+                await expect(draft).toBeDisabled();
+                const disabledBackground = dark ? 'rgb(30, 41, 59)' : 'rgb(241, 245, 249)';
+                await expect(primary).toHaveCSS('background-color', disabledBackground);
+                await expect(draft).toHaveCSS('background-color', disabledBackground);
                 const publication = library.getByRole('link', { name: 'Read publication', exact: true }).first();
                 await expect(publication).toHaveText('Read publication');
                 await expect(publication).toHaveAttribute('href', sources[0].url);
                 await expect(publication).toHaveAttribute('target', '_blank');
                 await expect(publication.locator('svg')).toHaveCount(1);
-                assert.notEqual(await publication.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)', 'The publication action needs a visible button background');
+                await expect(publication).toHaveCSS('background-color', 'rgb(185, 28, 28)');
+                await expect(publication).toHaveCSS('color', 'rgb(255, 255, 255)');
+                const addBounds = await primary.boundingBox();
+                const draftBounds = await draft.boundingBox();
                 const publicationBounds = await publication.boundingBox();
+                assert.equal(addBounds.y, draftBounds.y);
+                assert.ok(draftBounds.x >= addBounds.x + addBounds.width);
+                assert.ok(publicationBounds.y >= addBounds.y + addBounds.height);
+                assert.equal(publicationBounds.x, addBounds.x);
+                assert.equal(publicationBounds.x + publicationBounds.width, draftBounds.x + draftBounds.width);
                 assert.ok(publicationBounds.width >= 44 && publicationBounds.height >= 44, 'The publication action needs a usable touch target');
-                const disabledColor = await primary.evaluate((element) => getComputedStyle(element).backgroundColor);
+                if (process.env.LITERATURE_SCREENSHOT_DIRECTORY) {
+                    await page.screenshot({ path: resolve(process.env.LITERATURE_SCREENSHOT_DIRECTORY, `saved-papers-${width}-${dark ? 'dark' : 'light'}.png`), fullPage: true });
+                }
                 await page.getByRole('button', { name: 'Proposal to use shared papers with', exact: true }).click();
                 await page.getByRole('option', { name: /Community coastal monitoring/ }).click();
+                await page.mouse.move(0, 0);
                 await expect(primary).toBeEnabled();
-                await expect.poll(() => primary.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(disabledColor);
+                await expect(draft).toBeEnabled();
+                await expect(primary).toHaveCSS('background-color', 'rgb(185, 28, 28)');
+                await expect(publication).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
+                await expect(draft).toHaveAccessibleDescription(/Draft RRL also prepares a paragraph for review/);
+                await expect(library.locator('article button:visible')).toHaveCount(4);
+                await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)');
                 await primary.click();
                 await expect(page.getByRole('alert').filter({ hasText: 'You no longer have permission to edit that proposal.' })).toBeVisible();
                 await page.getByRole('button', { name: 'Filter shared papers by collection', exact: true }).click();
                 await page.getByRole('option', { name: 'Environment', exact: true }).click();
                 await expect(library.locator('article')).toHaveCount(1);
+                await expect(library.getByText('1 of 2 papers')).toBeVisible();
                 await page.getByLabel('Search the shared literature library').fill('no matching paper');
                 await expect(library.locator('article')).toHaveCount(0);
                 await expect(library.getByText('No shared papers match these filters')).toBeVisible();
@@ -537,7 +776,7 @@ test('literature pickers search full titles and owners, support keyboard selecti
                 });
                 await page.addScriptTag({ content: `${helpers} document.addEventListener('alpine:init', () => { ${store} Alpine.store('researchAssistant', { isLoading: false }); });` });
                 await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.js') });
-                await page.getByRole('link', { name: /^Saved literature/ }).click();
+                await page.getByRole('tab', { name: /^Saved literature/ }).click();
                 const trigger = page.locator('#library-literature-proposal');
                 await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog', { timeout: 1000 });
                 await trigger.click();
@@ -591,7 +830,7 @@ test('literature pickers search full titles and owners, support keyboard selecti
                     Alpine.store('literatureSearch').collections.push({ id: 9, name: 'Public health' });
                     Alpine.store('literatureSearch').selectedCollectionId = '9';
                 });
-                await page.getByRole('link', { name: 'Find papers', exact: true }).click();
+                await page.getByRole('tab', { name: 'Literature search' }).click();
                 await page.evaluate(() => { Alpine.$data(document.querySelector('[data-rrl-workspace]')).saveOptionsOpen = true; });
                 await expect(page.locator('#literature-collection')).toContainText('Public health');
                 await expect(page.locator('#literature-proposal-draft')).toHaveCount(0);
@@ -603,7 +842,7 @@ test('literature pickers search full titles and owners, support keyboard selecti
         await page.setContent(workspace('empty'));
         await page.addScriptTag({ content: `${helpers} document.addEventListener('alpine:init', () => { ${store} });` });
         await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.js') });
-        await page.getByRole('link', { name: /^Saved literature/ }).click();
+        await page.getByRole('tab', { name: /^Saved literature/ }).click();
         await expect(page.locator('#library-literature-proposal')).toBeDisabled();
         await expect(page.locator('#library-literature-proposal')).toContainText('No editable proposal');
     } finally {

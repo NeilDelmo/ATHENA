@@ -1,25 +1,62 @@
 @props(['quarterRows', 'progressQuarterRows', 'topic', 'canReport' => false])
 
 @php
+    $archived = $topic->isCompletedProject();
     $canViewProgressReport = Auth::user()->isUsingWorkspace('research_head')
         || $topic->canReviewImplementationReports(Auth::user())
         || $topic->isAccessibleTo(Auth::user());
 @endphp
 
-<section id="progress-reports" class="quarterly-reports overflow-hidden border-t border-slate-200 dark:border-slate-700" aria-labelledby="quarterly-reporting-schedule-heading">
+<section id="progress-reports" @class(['overflow-hidden', 'quarterly-reports border-t border-slate-200 dark:border-slate-700' => ! $archived]) aria-labelledby="quarterly-reporting-schedule-heading">
+    @if ($archived)
+        <header id="quarterly-reports" class="px-5 pb-2 pt-5 sm:px-6">
+            <h4 id="quarterly-reporting-schedule-heading" class="text-xl font-semibold text-slate-950 dark:text-white">Quarterly reports</h4>
+        </header>
+    @else
     <header id="quarterly-reports" class="flex items-center gap-3 bg-slate-100 px-5 py-4 dark:bg-slate-800/60 sm:px-6">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300" aria-hidden="true"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v4m8-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Zm3 9 3 3 5-5"/></svg></span>
         <div class="min-w-0">
             <h4 id="quarterly-reporting-schedule-heading" class="text-xl font-semibold text-slate-950 dark:text-white">Quarterly reports</h4>
-            @if ($canReport && ! $topic->isCompletedProject())
+            @if ($canReport)
                 <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Submit both documents each quarter.</p>
-            @elseif ($topic->isCompletedProject())
-                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Accepted reports and submitted documents.</p>
             @endif
         </div>
     </header>
+    @endif
 
-    <div data-monitoring-schedule-table data-progress-schedule-table>
+    <div data-monitoring-schedule-table data-progress-schedule-table
+        x-data="{
+            openReportId: /^#(monitoring-tool|narrative-report)-\d+$/.test(window.location.hash) ? window.location.hash.slice(1) : null,
+            closeReport() {
+                const trigger = $el.querySelector('button[aria-controls=&quot;' + this.openReportId + '&quot;]');
+                if (window.location.hash === '#' + this.openReportId) {
+                    history.replaceState(history.state, '', '#project-monitoring');
+                }
+                this.openReportId = null;
+                $nextTick(() => trigger?.focus());
+            },
+            toggleReport(id) {
+                if (this.openReportId === id) { this.closeReport(); }
+                else { this.openReportId = id; }
+            }
+        }"
+        x-on:close-quarter-report.stop="closeReport()"
+        x-on:keydown.escape="if (openReportId && ! $event.target.closest('[data-quarter-pdf-preview-modal]')) { $event.stopPropagation(); closeReport(); }"
+        x-on:hashchange.window="if (/^#(monitoring-tool|narrative-report)-\d+$/.test(window.location.hash)) { openReportId = window.location.hash.slice(1) }"
+    >
+        @if ($archived)
+            <div class="space-y-3 px-5 pb-5 pt-2 sm:px-6">
+                @forelse ($quarterRows->chunk(2) as $pair)
+                    <div class="grid items-start gap-3 md:grid-cols-2">
+                        @foreach ($pair as $row)
+                            <x-archived-quarter-row :row="$row" :progress-row="$progressQuarterRows->firstWhere('quarter', $row['quarter'])" :can-view-progress="$canViewProgressReport" :topic="$topic" />
+                        @endforeach
+                    </div>
+                @empty
+                    <p class="col-span-full text-sm text-slate-600 dark:text-slate-400">No reporting periods on file.</p>
+                @endforelse
+            </div>
+        @else
         <table class="w-full table-fixed text-left">
             <caption class="sr-only">Quarterly Monitoring Tool and Progress Report periods and available actions</caption>
             <thead class="border-y border-slate-200 bg-slate-200/60 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-300">
@@ -31,26 +68,7 @@
                     <th scope="col" class="w-[19%] px-2 py-3 text-base font-semibold"><span class="quarterly-report-rail">Progress Report<span class="sr-only">Findings &amp; evidence</span></span></th>
                 </tr>
             </thead>
-            <tbody
-                x-data="{
-                    openReportId: /^#(monitoring-tool|narrative-report)-\d+$/.test(window.location.hash) ? window.location.hash.slice(1) : null,
-                    closeReport() {
-                        const trigger = $el.querySelector('button[aria-controls=&quot;' + this.openReportId + '&quot;]');
-                        if (window.location.hash === '#' + this.openReportId) {
-                            history.replaceState(history.state, '', '#project-monitoring');
-                        }
-                        this.openReportId = null;
-                        $nextTick(() => trigger?.focus());
-                    },
-                    toggleReport(id) {
-                        if (this.openReportId === id) { this.closeReport(); }
-                        else { this.openReportId = id; }
-                    }
-                }"
-                x-on:close-quarter-report.stop="closeReport()"
-                x-on:keydown.escape="if (openReportId && ! $event.target.closest('[data-quarter-pdf-preview-modal]')) { $event.stopPropagation(); closeReport(); }"
-                x-on:hashchange.window="if (/^#(monitoring-tool|narrative-report)-\d+$/.test(window.location.hash)) { openReportId = window.location.hash.slice(1) }"
-            >
+            <tbody>
                 @forelse ($quarterRows as $row)
                     @php
                         $report = ($canReport ? $topic->preparedProgressReports->first(fn ($preparedReport) => $preparedReport->reporting_date->betweenIncluded($row['start'], $row['end'])) : null) ?? $row['report'];
@@ -60,16 +78,14 @@
                         $canSubmit = $canReport && $row['reporting_date'];
                         $canOpenPreparedTool = $canSubmit && $report?->isPrepared() && in_array(auth()->id(), [$report->submitted_by, $topic->user_id], true);
                         $canDraft = $canReport && ($row['drafting_date'] ?? null);
-                        $toolStatus = $topic->isCompletedProject() && $report === null ? 'No tool on file' : ($report?->isPrepared() ? 'PDF prepared'.($report->supersedes_report_id === null && $row['end']->isPast() ? ' · Overdue' : '') : $row['status']);
-                        $progressStatus = $topic->isCompletedProject() && $progressReport === null ? 'No report on file' : ($progressRow['status'] ?? 'No report on file');
-                        $quarterOverdue = ! $topic->isCompletedProject() && (str_contains($toolStatus, 'Overdue') || str_contains($progressStatus, 'Overdue'));
+                        $toolStatus = $report?->isPrepared() ? 'PDF prepared'.($report->supersedes_report_id === null && $row['end']->isPast() ? ' · Overdue' : '') : $row['status'];
+                        $progressStatus = $progressRow['status'] ?? 'No report on file';
+                        $quarterOverdue = str_contains($toolStatus, 'Overdue') || str_contains($progressStatus, 'Overdue');
                     @endphp
                     <tr data-reporting-quarter="{{ $row['quarter'] }}" @class(['border-t border-slate-200 dark:border-slate-800', 'bg-white dark:bg-slate-900' => $loop->odd, 'bg-slate-50 dark:bg-slate-800/30' => $loop->even])>
                         <th scope="row" class="px-3 py-2 align-middle font-normal">
                             <p data-reporting-period class="flex min-h-8 items-center gap-2 text-base leading-6 text-slate-900 dark:text-white"><span class="quarterly-report-quarter">{{ $row['label'] }}</span><span>{{ $row['start']->format($row['start']->year === $row['end']->year ? 'M j' : 'M j, Y') }} – {{ $row['end']->format('M j, Y') }}</span></p>
-                            @if (! $topic->isCompletedProject())
-                                <span class="sr-only">{{ $row['reporting_date'] ? 'Open for submission' : 'Submission opens '.$row['opens_at']->format('M j, Y') }}</span>
-                            @endif
+                            <span class="sr-only">{{ $row['reporting_date'] ? 'Open for submission' : 'Submission opens '.$row['opens_at']->format('M j, Y') }}</span>
                         </th>
                         <td data-quarter-deadline class="px-2 py-2 align-middle">
                             <span class="quarterly-report-mobile-label">Deadline</span>
@@ -154,5 +170,6 @@
                 @endforelse
             </tbody>
         </table>
+        @endif
     </div>
 </section>

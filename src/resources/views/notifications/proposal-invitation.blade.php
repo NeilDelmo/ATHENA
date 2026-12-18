@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
         <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-            <div class="border-b border-gray-100 bg-red-50 px-6 py-5 dark:border-slate-800 dark:bg-red-950/30 sm:px-8">
+            <div class="border-b border-gray-100 bg-gray-50 px-6 py-5 dark:border-slate-800 dark:bg-slate-800 sm:px-8">
                 <p class="text-xs font-black uppercase tracking-[0.2em] text-red-700 dark:text-red-300">Research project team</p>
                 <h1 class="mt-2 text-2xl font-black text-gray-900 dark:text-white">Project staff invitation</h1>
             </div>

@@ -50,7 +50,7 @@
             </section>
         @endif
         @if ($errors->any())
-            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+            <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                 <p class="font-semibold">Check the report before saving.</p>
                 <ul class="mt-2 list-inside list-disc">
                     @foreach ($errors->all() as $error)

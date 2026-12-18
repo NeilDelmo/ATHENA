@@ -6,6 +6,7 @@ use App\Services\ResearchManualLibrary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -68,6 +69,11 @@ class ProposalDraft extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function pinnedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'proposal_draft_pins');
     }
 
     public function signatoryFields(string $paper): array

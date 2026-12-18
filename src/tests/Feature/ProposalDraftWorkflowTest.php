@@ -830,6 +830,42 @@ test('research call dates and stale selections do not restrict proposal creation
         ->and($this->faculty->proposalDrafts()->whereNotNull('research_call_id')->exists())->toBeFalse();
 });
 
+test('the ready filter requires prepared PDFs and excludes drafts awaiting deletion', function () {
+    $ready = ($this->completeDraft)(($this->createDraft)());
+    ($this->completeDraft)(($this->createDraft)(), prepare: false);
+    $url = route('faculty.proposal-drafts.index', ['ready' => 1, 'sort' => 'completion']);
+
+    $this->actingAs($this->faculty)->get($url)->assertOk()
+        ->assertViewHas('proposalDrafts', fn ($drafts): bool => $drafts->total() === 1 && $drafts->first()->is($ready))
+        ->assertSee('Papers, 7 of 7 complete');
+
+    $ready->deletionRequests()->create([
+        'reason' => 'Duplicate project', 'status' => 'pending', 'member_ids' => [$this->otherFaculty->id], 'approved_member_ids' => [],
+    ]);
+    $this->get($url)->assertOk()->assertSee('No matching drafts');
+});
+
+test('draft project numbering continues across pages and starts separately in the archive', function () {
+    foreach (range(1, 14) as $index) {
+        ($this->createDraft)(['project_title' => 'Coastal draft '.$index]);
+    }
+    ($this->createDraft)(['project_title' => 'Archived draft'])->forceFill(['archived_at' => now()])->save();
+
+    $this->actingAs($this->faculty)->get(route('faculty.proposal-drafts.index'))
+        ->assertOk()
+        ->assertSeeInOrder(['data-project-row-number>1.</span>', 'data-project-row-number>12.</span>'], false)
+        ->assertDontSee('data-project-row-number>13.</span>', false);
+
+    $this->get(route('faculty.proposal-drafts.index', ['page' => 2]))
+        ->assertOk()
+        ->assertSeeInOrder(['data-project-row-number>13.</span>', 'data-project-row-number>14.</span>'], false)
+        ->assertDontSee('data-project-row-number>1.</span>', false);
+
+    $this->get(route('faculty.proposal-drafts.index', ['view' => 'archived']))
+        ->assertOk()
+        ->assertSeeInOrder(['data-project-row-number>1.</span>', 'Archived draft'], false);
+});
+
 test('faculty can track submitted proposal statuses from the proposal workspace', function () {
     ($this->createDraft)(['project_title' => 'Coastal Draft Package']);
     $revisionProposal = TopicProposal::create([
@@ -857,7 +893,7 @@ test('faculty can track submitted proposal statuses from the proposal workspace'
         ->assertDontSee('data-proposal-workspace-navigation', false)
         ->assertSee('data-faculty-drafts', false)
         ->assertSee('Coastal Draft Package')
-        ->assertSee('papers ready')
+        ->assertSee('data-draft-readiness', false)
         ->assertSee(route('faculty.submissions'), false)
         ->assertDontSee('data-submitted-proposal=', false)
         ->assertDontSee('Another Faculty Proposal');
@@ -1814,6 +1850,17 @@ test('draft attachment previews use stored prepared PDFs without changing requir
     if ($state === 'prepared PDFs' && getenv('ATHENA_EXPORT_PROPOSAL_CONSISTENCY') === '1') {
         File::ensureDirectoryExists(storage_path('framework/testing'));
         File::put(storage_path('framework/testing/proposal-consistency-draft.html'), $response->getContent());
+        ($this->createDraft)([...($this->projectDetails)(), 'project_title' => 'Groundwater quality in coastal communities']);
+        $shared = ($this->createDraft)([
+            'user_id' => $this->otherFaculty->id,
+            'project_title' => 'Mobile flood warnings and evacuation planning for island communities in the Western Visayas',
+            'research_call_id' => null,
+        ]);
+        $shared->members()->create([
+            'user_id' => $this->faculty->id, 'name' => $this->faculty->name,
+            'email' => $this->faculty->email, 'accepted_at' => now(),
+        ]);
+        $index = $this->get(route('faculty.proposal-drafts.index', ['sort' => 'title']))->assertOk();
         File::put(storage_path('framework/testing/proposal-consistency-drafts.html'), $index->getContent());
     }
 
@@ -1821,13 +1868,14 @@ test('draft attachment previews use stored prepared PDFs without changing requir
     @$dom->loadHTML($response->getContent());
     $xpath = new DOMXPath($dom);
 
-    expect($xpath->query('//*[@data-editable-proposal-papers]//article[@data-proposal-paper]')->length)->toBe(5)
-        ->and($xpath->query('//*[@data-editable-proposal-papers]//*[@data-document-file-icon]')->length)->toBe(5)
-        ->and($xpath->query('//*[@data-editable-proposal-papers]//a[starts-with(@aria-label, "Open ")]')->length)->toBe(5)
-        ->and($xpath->query('//*[@data-editable-proposal-papers]//button[@data-proposal-paper-preview-trigger]')->length)->toBe($state === 'prepared PDFs' ? 5 : 0)
+    expect($xpath->query('//*[@data-editable-proposal-papers]//article[@data-proposal-paper]')->length)->toBe(6)
+        ->and($xpath->query('//*[@data-editable-proposal-papers]//article[@data-proposal-paper="gad-checklist"]')->length)->toBe(1)
+        ->and($xpath->query('//*[@data-editable-proposal-papers]//*[@data-document-file-icon]')->length)->toBe(6)
+        ->and($xpath->query('//*[@data-editable-proposal-papers]//a[starts-with(@aria-label, "Open ")]')->length)->toBe(6)
+        ->and($xpath->query('//*[@data-editable-proposal-papers]//button[@data-proposal-paper-preview-trigger]')->length)->toBe($state === 'prepared PDFs' ? 6 : 0)
         ->and($xpath->query('//*[@id="draft-paper-preview-panel"]')->length)->toBe(1)
-        ->and($xpath->query('//*[@data-automatic-assessment-forms]//button[@data-assessment-preview-trigger]')->length)->toBe(2)
-        ->and($xpath->query('//*[@data-automatic-assessment-forms]//*[@data-document-file-icon]')->length)->toBe(2);
+        ->and($xpath->query('//*[@data-automatic-assessment-forms]//button[@data-assessment-preview-trigger]')->length)->toBe(1)
+        ->and($xpath->query('//*[@data-automatic-assessment-forms]//*[@data-document-file-icon]')->length)->toBe(1);
 
     $index
         ->assertSee('data-document-file-icon', false)

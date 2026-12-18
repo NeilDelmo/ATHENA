@@ -19,7 +19,7 @@
         @endif
 
         @if ($manualError ?? null)
-            <div class="w-full rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200" role="alert">
+            <div class="w-full rounded-2xl border border-red-600 bg-gray-50 px-5 py-4 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200" role="alert">
                 <p class="font-bold">The current manual could not be read</p>
                 <p class="mt-1 leading-6">{{ $manualError }}</p>
             </div>
@@ -72,7 +72,7 @@
                 <form method="POST" action="{{ route('research-manuals.store') }}" enctype="multipart/form-data" class="min-w-0 space-y-5">
                     @csrf
                     @if ($errors->any())
-                        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+                        <div role="alert" class="rounded-xl border border-red-600 bg-gray-50 p-4 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                             <p class="font-bold">The edition could not be uploaded.</p>
                             <ul class="mt-2 list-disc space-y-1 pl-5">
                                 @foreach ($errors->all() as $error)

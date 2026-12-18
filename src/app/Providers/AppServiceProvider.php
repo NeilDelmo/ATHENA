@@ -20,7 +20,6 @@ use App\Support\WindowsFileViewFinder;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Queue\Events\JobPopping;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
@@ -82,8 +81,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('components.notification-menu', function ($view): void {
             $user = auth()->user();
             $actions = request()->attributes->get('athena.workspace_actions') ?? app(WorkspaceActionItems::class)->for($user);
-            $items = app(NotificationInbox::class)->for($user, $actions, recentOnly: true);
-            $view->with('notificationItems', $items->take(15)->map(fn (array $item): array => Arr::except($item, 'history')));
+            $view->with('notificationItems', app(NotificationInbox::class)->forMenu($user, $actions));
             $view->with('unreadNotificationCount', request()->attributes->get('athena.unread_notification_count')
                 ?? $user->visibleNotificationsQuery()->whereNull('read_at')->count());
         });

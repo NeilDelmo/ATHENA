@@ -31,7 +31,7 @@
         </div>
     @endif
 
-    <div data-proposal-stale-warning hidden role="alert" class="border-l-4 border-red-600 bg-red-50 p-4 text-sm text-red-950 dark:bg-red-950/40 dark:text-red-100 sm:p-5">
+    <div data-proposal-stale-warning hidden role="alert" class="border-l-4 border-red-600 bg-gray-50 p-4 text-sm text-red-950 dark:bg-slate-800 dark:text-red-100 sm:p-5">
         <p class="font-black">The saved version has changed</p>
         <p data-proposal-stale-message class="mt-1 leading-6">This {{ $label }} changed after you opened it.</p>
         <p class="mt-1 text-xs leading-5">Copy any unsaved text you want to keep before loading the latest saved work. Image and attachment files must be selected again.</p>

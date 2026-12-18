@@ -12,6 +12,7 @@ use App\Notifications\ResearchCallDeadlineReminderNotification;
 use App\Notifications\ResearchCallOpeningReminderNotification;
 use App\Notifications\ResearchCallPublishedNotification;
 use App\Notifications\ResearchCallUpdatedNotification;
+use App\Services\NotificationInbox;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\SendQueuedNotifications;
@@ -122,6 +123,21 @@ test('large project history remains visible in bounded groups without losing unr
     $this->getJson(route('notifications.index'))->assertOk()->assertJsonCount(2, 'notifications')
         ->assertJsonPath('notifications.0.update_count', 50)->assertJsonCount(50, 'notifications.0.notification_ids')
         ->assertJsonPath('notifications.1.update_count', 1)->assertJsonPath('unread_count', 51);
+    expect(app(NotificationInbox::class)->forMenu($this->faculty, [])->pluck('update_count')->all())->toBe([50, 1]);
+});
+
+test('the dashboard menu keeps grouped updates across the preview boundary when timestamps match', function () {
+    foreach (range(1, 18) as $number) {
+        groupedInboxNotice($this->faculty, ['topic_id' => $number % 2, 'message' => 'Update '.$number]);
+    }
+
+    $inbox = app(NotificationInbox::class);
+    $menu = $inbox->forMenu($this->faculty, []);
+    $groups = $inbox->for($this->faculty, [], recentOnly: true);
+    expect($menu)->toHaveCount(2)
+        ->and($menu->pluck('notification_ids')->all())->toBe($groups->pluck('notification_ids')->all())
+        ->and($menu->sum('unread_count'))->toBe(18)
+        ->and($menu->first())->not->toHaveKey('history');
 });
 
 test('the header limits loaded history while preserving the full unread count and inbox history', function () {

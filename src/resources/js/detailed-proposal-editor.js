@@ -71,6 +71,7 @@ export default function registerDetailedProposalEditor(Alpine, {
         literatureCitations: [],
         citationReferenceSnapshots: {},
         literatureSourceNotice: '',
+        initialLiteratureNotice: '',
         citationPickerOpen: false,
         citationPickerSelection: null,
         citationPickerQuery: '',
@@ -535,11 +536,11 @@ export default function registerDetailedProposalEditor(Alpine, {
 
             if (applied) {
                 this.autoSaveInitialContent = true;
-                this.literatureSourceNotice = 'The selected source is staged in this proposal. Review the inserted text, then save the draft to keep it.';
+                this.initialLiteratureNotice = 'Added the reviewed paragraph with its citation and reference.';
             } else if (action === 'reference') {
-                this.literatureSourceNotice = 'The source is saved to this proposal library. Highlight a supported claim in any eligible narrative section, then choose Support with source; ATHENA will add the matching IEEE reference automatically.';
+                this.initialLiteratureNotice = 'Source saved to this proposal. Place your cursor after a claim and choose Insert citation to add its reference.';
             } else {
-                this.literatureSourceNotice = 'The selected source already appears in the requested proposal section.';
+                this.initialLiteratureNotice = 'No new paragraph was inserted. Check whether it already appears here or still needs review.';
             }
 
             this.focusLiteratureDestination(action === 'reference' ? 'rrl' : action);

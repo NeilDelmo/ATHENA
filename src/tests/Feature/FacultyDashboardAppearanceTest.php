@@ -5,7 +5,6 @@ use App\Models\ProposalDraft;
 use App\Models\ResearchCall;
 use App\Models\TopicProposal;
 use App\Models\User;
-use App\Support\ProposalDraftReadiness;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\ViewErrorBag;
 use Spatie\Permission\Models\Role;
@@ -212,21 +211,27 @@ test('draft list keeps resume aligned for owners and collaborators with clear pa
         $draft->setRelation('pendingDeletionRequest', null);
         $draft->accepted_members_exists = $index !== 0;
     }
-    $this->mock(ProposalDraftReadiness::class)
-        ->shouldReceive('checklist')->twice()->andReturn(
-            collect(array_fill(0, 7, ['complete' => true, 'needs_attention' => false])),
-            collect(array_fill(0, 7, ['complete' => false, 'needs_attention' => false])),
-        );
-
     view()->share('errors', new ViewErrorBag);
     $html = view('faculty.proposal-drafts.index', [
         'proposalDrafts' => new LengthAwarePaginator($drafts, 2, 12),
         'archived' => false,
+        'filters' => ['q' => '', 'scope' => 'all', 'ready' => false, 'sort' => 'modified'],
+        'summaries' => [
+            900 => ['completed' => 7, 'total' => 7, 'remaining' => []],
+            901 => ['completed' => 0, 'total' => 7, 'remaining' => array_fill(0, 7, ['label' => 'Work Plan', 'status' => 'Not started'])],
+        ],
     ])->render();
     $document = new DOMDocument;
     @$document->loadHTML($html);
     $xpath = new DOMXPath($document);
     $actions = $xpath->query('//*[@data-draft-actions]');
+    $summaries = $xpath->query('//summary[@data-draft-readiness]');
+
+    expect($xpath->query('//nav[@aria-label="Draft ownership"]/a[@aria-current="page"]'))->toHaveCount(1)
+        ->and($xpath->query('//*[@data-project-row-number]'))->toHaveCount(2)
+        ->and($summaries)->toHaveCount(2)
+        ->and($summaries->item(0)->getAttribute('aria-label'))->toBe('Papers, 7 of 7 complete')
+        ->and($summaries->item(1)->getAttribute('aria-label'))->toBe('Papers, 0 of 7 complete');
 
     expect($actions)->toHaveCount(2)
         ->and($actions->item(0)->getAttribute('class'))->toContain('grid-cols-[max-content_2.75rem]')
@@ -235,6 +240,6 @@ test('draft list keeps resume aligned for owners and collaborators with clear pa
         ->and(trim($xpath->query('./*[1]', $actions->item(1))->item(0)->textContent))->toBe('Resume')
         ->and($xpath->query('.//form', $actions->item(0))->length)->toBe(2)
         ->and($xpath->query('.//form', $actions->item(1))->length)->toBe(0)
-        ->and($html)->toContain('All 7 papers ready', '0 of 7 papers ready', 'data-proposal-confirm')
-        ->not->toContain('Review project', 'Package progress', '<progress');
+        ->and($html)->toContain('Review submission package', 'Papers to finish', 'data-proposal-confirm')
+        ->not->toContain('papers ready', 'data-paper-meter', 'Review project', 'Package progress', '<progress');
 });

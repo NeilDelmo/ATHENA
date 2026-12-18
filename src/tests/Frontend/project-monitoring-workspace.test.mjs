@@ -37,6 +37,90 @@ test('legacy released-document links override a saved project section', async ()
     }
 });
 
+test('the completed project archive opens named reports from a compact list', async () => {
+    if (process.env.ATHENA_MONITORING_FIXTURE_READY !== '1') {
+        execFileSync('php', ['artisan', 'test', '--compact', 'tests/Feature/MonitoringDemoSeederTest.php', '--filter=monitoring demo connects'], {
+            env: { ...process.env, ATHENA_TEST_PRESERVE_DATABASE: '1', ATHENA_EXPORT_MONITORING_LAYOUT: '1' },
+        });
+    }
+    const html = readFileSync(resolve('storage/framework/testing/monitoring-demo-archive.html'), 'utf8');
+    const styles = await postcss([tailwindcss(loadConfig(resolve('tailwind.config.js')))])
+        .process(readFileSync(resolve('resources/css/app.css'), 'utf8'), { from: undefined });
+    const pdfWorkspace = readFileSync(resolve('resources/js/pdf-annotation-workspace.js'), 'utf8')
+        .replaceAll('export default ', '').replaceAll('export ', '');
+    const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+
+    try {
+        for (const width of [320, 390, 768, 1280]) {
+            for (const dark of [false, true]) {
+                const page = await browser.newPage({ viewport: { width, height: 900 } });
+                const errors = [];
+                page.on('pageerror', error => errors.push(error.message));
+                await page.route('**/*', route => route.abort());
+                const archiveHtml = await page.evaluate(source =>
+                    new DOMParser().parseFromString(source, 'text/html').querySelector('#project-monitoring').outerHTML, html);
+                await page.setContent(`<html class="${dark ? 'dark' : ''}"><meta charset="utf-8"><style>${styles.css}\n[x-cloak]{display:none!important}</style>
+                    <body class="bg-slate-50 p-4 dark:bg-slate-950"><main class="athena-page-content mx-auto max-w-6xl">${archiveHtml}</main></body></html>`);
+                await page.addScriptTag({ content: `${pdfWorkspace}
+                    document.addEventListener('alpine:init', () => registerPdfAnnotationWorkspace({data(name, factory) {
+                        Alpine.data(name, () => Object.assign(factory(), { init() { this.loading = false; } }));
+                    }}));` });
+                await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
+
+                const archive = page.locator('#project-monitoring');
+                const notes = archive.locator('[data-archive-notes]');
+                const quarterly = archive.getByRole('heading', { name: 'Quarterly reports' });
+                const terminal = archive.getByRole('link', { name: 'View terminal report' });
+                await expect(terminal).toBeVisible();
+                await expect(archive.getByRole('link', { name: 'Download signed PDF' })).toBeVisible();
+                assert.ok((await terminal.boundingBox()).y < (await quarterly.boundingBox()).y);
+                assert.equal(await notes.getAttribute('open'), null);
+                const quarters = archive.locator('[data-reporting-quarter]');
+                const firstQuarter = await quarters.nth(0).boundingBox();
+                const secondQuarter = await quarters.nth(1).boundingBox();
+                assert.ok(width >= 768 ? firstQuarter.y === secondQuarter.y : secondQuarter.y >= firstQuarter.y + firstQuarter.height);
+                for (const control of await archive.locator('button:visible, a:visible').all()) {
+                    await expect(control).toHaveCSS('text-decoration-line', 'none');
+                }
+                const triggers = archive.locator('[data-reporting-quarter] button');
+                await expect(triggers).toHaveCount(4);
+                assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+                if (process.env.MONITORING_SCREENSHOT_DIRECTORY && [390, 1280].includes(width) && !dark) {
+                    await archive.screenshot({ path: resolve(process.env.MONITORING_SCREENSHOT_DIRECTORY, `athena-archive-documents-${width}.png`) });
+                }
+                for (const action of await triggers.all()) {
+                    await expect(action).toContainText(/Monitoring tool|Progress report/);
+                    await expect(action.locator('.archive-document-action')).toHaveText('Open');
+                    await action.hover();
+                    await expect(action).toHaveCSS('text-decoration-line', 'none');
+                    assert.ok((await action.boundingBox()).height >= 44);
+                    const panel = page.locator('#' + await action.getAttribute('aria-controls'));
+                    await action.focus();
+                    await page.keyboard.press('Enter');
+                    await expect(panel).toBeVisible();
+                    await expect(action).toHaveAttribute('aria-expanded', 'true');
+                    await expect(action.locator('.archive-document-action')).toHaveText('Close');
+                    if (width >= 768) {
+                        const [first, second] = await Promise.all([quarters.nth(0).boundingBox(), quarters.nth(1).boundingBox()]);
+                        assert.equal(first.y, second.y);
+                    }
+                    await panel.getByRole('button', { name: 'Close report', exact: true }).click();
+                    await expect(panel).toBeHidden();
+                    await expect(action).toBeFocused();
+                }
+                await notes.locator('summary').click();
+                const budget = notes.getByRole('link', { name: /View reported budget/ });
+                await budget.click();
+                await expect(page.locator(await budget.getAttribute('href'))).toBeVisible();
+                assert.deepEqual(errors, []);
+                await page.close();
+            }
+        }
+    } finally {
+        await browser.close();
+    }
+});
+
 test('the rendered monitoring workspace shows actionable rows and supports tab navigation in both themes', async () => {
     if (process.env.ATHENA_MONITORING_FIXTURE_READY !== '1') {
         execFileSync('php', ['artisan', 'test', '--compact', 'tests/Feature/ProjectMonitoringTest.php', 'tests/Feature/MonitoringObjectiveAlertTest.php', 'tests/Feature/PostApprovalUiDemoSeederTest.php', 'tests/Feature/ProjectReportSecretaryReviewUiTest.php', 'tests/Feature/ProjectMonitoringHealthPresentationTest.php', '--filter=post approval UI|monitoring prioritizes|progress quarter rows|a revised Monitoring Tool remains|monitoring alerts are visible|forwarded reports offer|monitoring summary groups'], {
@@ -110,14 +194,23 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                     const tab = page.locator('#project-monitoring-tab-button');
                     await monitoring.waitFor({ state: 'visible' });
                     assert.equal(await tab.getAttribute('aria-selected'), 'true');
-                    await expect(tab).toHaveCSS('background-color', dark ? 'rgb(255, 255, 255)' : 'rgb(17, 24, 39)');
-                    await expect(tab).toHaveCSS('color', dark ? 'rgb(3, 7, 18)' : 'rgb(255, 255, 255)');
-                    await expect(tab).toHaveCSS('border-radius', '12px');
+                    await expect(tab).toHaveCSS('background-color', 'rgb(122, 0, 25)');
+                    await expect(tab).toHaveCSS('color', 'rgb(255, 255, 255)');
+                    await expect(tab).toHaveCSS('border-radius', '6px');
                     await expect(tab).toHaveCSS('border-bottom-width', '0px');
-                    await expect(page.locator('[data-project-monitoring-details] dd').first()).toHaveCSS('font-size', '16px');
-                    assert.match(await page.locator('[data-project-monitoring-details]').innerText(), /Latest reported progress/);
+                    const archived = fixture.startsWith('completed');
+                    if (archived) {
+                        await expect(page.locator('[data-monitoring-overview]')).toHaveCSS('background-color', 'rgb(122, 0, 25)');
+                        await expect(monitoring.getByRole('link', { name: 'View terminal report' })).toBeVisible();
+                        await expect(monitoring.getByRole('link', { name: 'Download signed PDF' })).toBeVisible();
+                        await expect(page.locator('[data-project-monitoring-details]')).toHaveCount(0);
+                    } else {
+                        await expect(page.locator('[data-project-monitoring-heading]')).toHaveCSS('background-color', 'rgb(122, 0, 25)');
+                        await expect(page.locator('[data-project-monitoring-details] dd').first()).toHaveCSS('font-size', '16px');
+                        assert.match(await page.locator('[data-project-monitoring-details]').innerText(), /Latest reported progress/);
+                        await expect(page.locator('[data-monitoring-overview]')).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
+                    }
                     await expect(page.locator('#quarterly-reporting-schedule-heading')).toHaveCSS('font-size', '20px');
-                    await expect(page.locator('[data-monitoring-overview]')).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
                     await expect(page.locator('[data-monitoring-overview]')).toHaveCSS('border-top-width', '0px');
                     for (const report of await page.locator('.quarter-report-document').all()) {
                         await expect(report).toHaveCSS('border-left-width', '1px');
@@ -168,6 +261,19 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
 
                     const rows = page.locator('[data-reporting-quarter]');
                     for (let index = 0; index < await rows.count(); index++) {
+                        if (archived) {
+                            if (index === 0) {
+                                for (const name of ['View monitoring tool for Q1', 'View progress report for Q1']) {
+                                    const action = rows.nth(index).getByRole('button', { name });
+                                    await expect(action).toBeVisible();
+                                    assert.ok((await action.boundingBox()).height >= 44);
+                                }
+                            } else {
+                                await expect(rows.nth(index)).toContainText('No reports on file');
+                                await expect(rows.nth(index).getByRole('button')).toHaveCount(0);
+                            }
+                            continue;
+                        }
                         assert.ok(await rows.nth(index).locator('[data-quarter-overdue]').count() <= 1);
                         for (const status of await rows.nth(index).locator('[data-report-controls] .report-review-status > span:not(.sr-only)').all()) {
                             assert.doesNotMatch(await status.innerText(), /overdue/i);
@@ -220,6 +326,18 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                         const schedule = page.locator('#progress-reports');
                         await schedule.evaluate(element => { element.style.maxWidth = '64rem'; });
                         for (const row of await rows.all()) {
+                            if (archived) {
+                                // Archive cards stack a period header and up to two document links.
+                                const parts = row.locator(':scope > header, :scope > p, :scope > ul > li');
+                                assert.ok(await parts.count() >= 2);
+                                for (const part of await parts.all()) {
+                                    assert.ok(await part.evaluate(element => element.scrollWidth <= element.clientWidth), `${fixture} must not clip archive content`);
+                                    if (await part.evaluate(element => element.matches('li'))) {
+                                        assert.ok((await part.boundingBox()).height <= 64, `${fixture} archive document must fit on one line`);
+                                    }
+                                }
+                                continue;
+                            }
                             assert.ok((await row.boundingBox()).height <= 64, `${fixture} must stay on one line in the app content width`);
                             for (const cell of await row.locator(':scope > th, :scope > td').all()) {
                                 assert.ok(await cell.evaluate(element => element.scrollWidth <= element.clientWidth), `${fixture} must not clip its columns`);
@@ -231,7 +349,7 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                     const tabBounds = await tab.boundingBox();
                     assert.ok(Math.abs(heading.x - tabBounds.x) <= 1);
                     if (fixture.startsWith('completed') || fixture === 'history') {
-                        const action = rows.first().getByRole('button', { name: /View Q1 monitoring tool/ });
+                        const action = rows.first().getByRole('button', { name: archived ? 'View monitoring tool for Q1' : /View Q1 monitoring tool/ });
                         const id = await action.getAttribute('aria-controls');
                         assert.equal(await page.locator(`#${id}`).isVisible(), false);
                         await action.focus();
@@ -249,7 +367,7 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                         await page.locator(`#${id}`).waitFor({ state: 'visible' });
                         await action.click();
                         if (fixture.startsWith('completed')) {
-                            const progressAction = rows.first().getByRole('button', { name: /View Q1 progress report/ });
+                            const progressAction = rows.first().getByRole('button', { name: 'View progress report for Q1' });
                             const progressId = await progressAction.getAttribute('aria-controls');
                             const toolPanel = page.locator(`#${id}`);
                             const progressPanel = page.locator(`#${progressId}`);
@@ -364,6 +482,9 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                             await toolPanel.waitFor({ state: 'visible' });
                             await progressPanel.waitFor({ state: 'hidden' });
                             await action.click();
+                            await expect(toolPanel).toBeHidden();
+                            await page.evaluate(() => window.Alpine.nextTick());
+                            await expect(action).toBeFocused();
                         }
                     } else if (fixture === 'delayed-head') {
                         const manager = page.locator('[data-project-status-manager]');
@@ -421,14 +542,14 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                         assert.equal(await summary.locator('svg').count(), 1);
                     }
                     assert.equal(await page.locator('[data-monitoring-notice-link]').count(), 0);
-                    assert.doesNotMatch(await overview.locator('[data-project-monitoring-heading]').innerText(), /Reports overdue/);
+                    assert.doesNotMatch(await monitoring.locator('[data-project-monitoring-heading]').innerText(), /Reports overdue/);
                     const budget = page.locator('[data-monitoring-budget-section]');
                     if (await budget.count()) {
                         assert.equal(await budget.getAttribute('open'), null);
                         assert.equal(await budget.locator(':scope > summary').isVisible(), true);
                     }
                     if (fixture === 'active') {
-                        await attention.locator(':scope > summary').click();
+                        await expect(attention).toBeVisible();
                         const alert = page.locator('[data-monitoring-work-plan-alert]');
                         const disclosure = alert.locator('details');
                         assert.equal(await alert.evaluate(element => getComputedStyle(element).backgroundColor), dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
@@ -442,7 +563,6 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                         }
                         await page.keyboard.press('Space');
                         assert.equal(await disclosure.getAttribute('open'), null);
-                        await attention.locator(':scope > summary').click();
                         await budget.locator(':scope > summary').focus();
                         await page.keyboard.press('Enter');
                         const pickerTrigger = budget.getByRole('button', { name: 'Select project staff' });
@@ -561,7 +681,7 @@ test('submitted report previews render real PDFs and resize their pages with the
                     await page.waitForFunction(() => Boolean(window.reportPdfJs));
                     await page.addScriptTag({ content: `${pdfWorkspace}\nloadPdfJs = () => Promise.resolve(window.reportPdfJs); document.addEventListener('alpine:init', () => registerPdfAnnotationWorkspace(Alpine));` });
                     await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
-                    const trigger = inline ? page.getByRole('button', { name: kind === 'inline-monitoring' ? /View Q1 monitoring tool/ : /View Q1 progress report/ }) : page.getByRole('button', { name: 'Preview PDF', exact: true });
+                    const trigger = inline ? page.getByRole('button', { name: kind === 'inline-monitoring' ? 'View monitoring tool for Q1' : 'View progress report for Q1' }) : page.getByRole('button', { name: 'Preview PDF', exact: true });
                     if (inline) assert.equal(await page.locator('.pdf-annotation-page').count(), 0);
                     await trigger.click();
                     const panel = inline ? page.locator(`#${await trigger.getAttribute('aria-controls')}`) : null;

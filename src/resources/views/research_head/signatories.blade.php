@@ -64,7 +64,7 @@
                                 x-on:dragend="draggingKey = ''; hoveringRole = ''"
                                 x-on:click="selectedKey = selectedKey === person.key ? '' : person.key"
                                 x-bind:aria-pressed="selectedKey === person.key"
-                                x-bind:class="selectedKey === person.key ? 'border-red-600 bg-red-50 dark:bg-red-950/30' : 'border-[#E7E2D8] bg-white dark:border-slate-700 dark:bg-slate-900'"
+                                x-bind:class="selectedKey === person.key ? 'border-red-600 bg-brand-wash dark:bg-slate-700' : 'border-[#E7E2D8] bg-white dark:border-slate-700 dark:bg-slate-900'"
                                 class="flex min-h-14 items-start gap-2 rounded-lg border p-3 text-left transition hover:border-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 active:cursor-grabbing"
                             >
                                 <svg class="mt-1 h-4 w-4 shrink-0 text-[#8A8178]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/></svg>
@@ -87,7 +87,7 @@
                                         x-on:dragover.prevent="if (draggingKey) hoveringRole = '{{ $roleKey }}'"
                                         x-on:dragleave="if (!$el.contains($event.relatedTarget)) hoveringRole = ''"
                                         x-on:drop.prevent.stop="drop('{{ $roleKey }}', $event)"
-                                        x-bind:class="hoveringRole === '{{ $roleKey }}' ? 'border-red-600 bg-red-50 ring-2 ring-red-200 dark:bg-red-950/30 dark:ring-red-900' : 'border-[#E7E2D8] bg-[#FDFCF9] dark:border-slate-700 dark:bg-slate-950/40'"
+                                        x-bind:class="hoveringRole === '{{ $roleKey }}' ? 'border-red-600 bg-gray-50 ring-2 ring-slate-300 dark:bg-slate-800 dark:ring-red-900' : 'border-[#E7E2D8] bg-[#FDFCF9] dark:border-slate-700 dark:bg-slate-950/40'"
                                         class="min-w-0 rounded-lg border border-dashed p-3 transition-colors motion-reduce:transition-none"
                                     >
                                         <label for="default-{{ $roleKey }}" class="block text-xs font-medium leading-5 text-[#6B6258] dark:text-slate-400">{{ \Illuminate\Support\Str::after($roleLabel, ' — ') }}</label>
@@ -196,7 +196,7 @@
         @endif
 
         @if ($errors->any())
-            <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            <div role="alert" class="rounded-lg border border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-300">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
@@ -265,7 +265,7 @@
                             <tbody class="divide-y divide-[#E7E2D8] dark:divide-slate-700">
                                 @forelse ($signatories as $signatory)
                                     @if ($editingSignatoryId === $signatory->id)
-                                        <tr id="signatory-{{ $signatory->id }}" class="scroll-mt-40 bg-[#FBEAEA]/50 dark:bg-red-950/20">
+                                        <tr id="signatory-{{ $signatory->id }}" class="scroll-mt-40 bg-brand-wash dark:bg-slate-700">
                                             <td colspan="5" class="px-[18px] py-4">
                                                 <form action="{{ route('signatories.update', $signatory) }}" method="POST">
                                                 @csrf
@@ -308,7 +308,7 @@
                                         </tr>
                                     @else
                                         <tr id="signatory-{{ $signatory->id }}" class="scroll-mt-40">
-                                            <td class="whitespace-nowrap px-[18px] py-[13px] text-[14.5px] font-semibold text-[#201A15] dark:text-white">{{ $signatory->name }} @if ($signatory->is_default)<span class="ml-2 rounded-full bg-red-50 px-2 py-1 text-xs text-red-800 dark:bg-red-950 dark:text-red-200">Default</span>@endif</td>
+                                            <td class="whitespace-nowrap px-[18px] py-[13px] text-[14.5px] font-semibold text-[#201A15] dark:text-white">{{ $signatory->name }} @if ($signatory->is_default)<span class="ml-2 rounded-full bg-gray-100 px-2 py-1 text-xs text-red-800 dark:bg-slate-800 dark:text-red-200">Default</span>@endif</td>
                                             <td class="px-[18px] py-[13px] text-[13px] text-[#6B6258] dark:text-slate-400">{{ $signatory->position }}</td>
                                             <td class="px-[18px] py-[13px] text-[13px] text-[#6B6258] dark:text-slate-400">{{ $roles[$signatory->role_key] }}</td>
                                             <td class="whitespace-nowrap px-[18px] py-[13px]"><span class="rounded-full px-3 py-1 text-[12px] font-semibold {{ $signatory->active ? 'bg-[#E8F3EC] text-[#3F7D5C] dark:bg-green-950/40 dark:text-green-300' : 'bg-[#F4F1EB] text-[#6B6258] dark:bg-slate-800 dark:text-slate-400' }}">{{ $signatory->active ? 'Active' : 'Inactive' }}</span></td>
@@ -329,7 +329,7 @@
                                                     >
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" title="Delete {{ $signatory->name }}" class="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-[#8A8178] transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 dark:text-slate-500 dark:hover:bg-red-950/40 dark:hover:text-red-300">
+                                                        <button type="submit" title="Delete {{ $signatory->name }}" class="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-[#8A8178] transition hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-red-300">
                                                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.166L18.16 19.673A2.25 2.25 0 0 1 15.916 21H8.084a2.25 2.25 0 0 1-2.245-2.327L4.772 5.79m14.456 0A48.667 48.667 0 0 0 4.772 5.79" /></svg>
                                                             Delete
                                                         </button>

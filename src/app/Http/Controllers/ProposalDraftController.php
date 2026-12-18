@@ -15,6 +15,7 @@ use App\Models\TopicProposal;
 use App\Models\User;
 use App\Services\ProposalTitleSimilarity;
 use App\Support\ProposalBudgetConsistency;
+use App\Support\ProposalDraftList;
 use App\Support\ProposalDraftReadiness;
 use App\Support\ProposalPaperCatalog;
 use App\Support\ProposalRevisionTargetCatalog;
@@ -64,21 +65,18 @@ class ProposalDraftController extends Controller
 
     private const DUPLICATE_CREATION_WINDOW_SECONDS = 30;
 
-    public function index(Request $request): View
+    public function index(Request $request, ProposalDraftList $list, ProposalDraftReadiness $readiness): View
     {
         Gate::authorize('viewAny', ProposalDraft::class);
         $archived = $request->query('view') === 'archived';
 
-        $proposalDrafts = ProposalDraft::query()
-            ->accessibleTo($request->user())
-            ->when($archived, fn ($drafts) => $drafts->whereNotNull('archived_at'), fn ($drafts) => $drafts->whereNull('archived_at'))
-            ->with(['researchCall', 'documents', 'owner:id,name,email', 'pendingDeletionRequest'])
-            ->withExists(['acceptedMembers', 'submittedDocumentVersions'])
-            ->latest()
-            ->paginate(12)
-            ->withQueryString();
+        $filters = $list->filters($request);
+        $proposalDrafts = $list->paginate($request->user(), $archived, $filters);
+        $summaries = $proposalDrafts->getCollection()->mapWithKeys(fn (ProposalDraft $draft): array => [
+            $draft->getKey() => $readiness->paperSummary($draft),
+        ]);
 
-        return view('faculty.proposal-drafts.index', compact('proposalDrafts', 'archived'));
+        return view('faculty.proposal-drafts.index', compact('proposalDrafts', 'archived', 'filters', 'summaries'));
     }
 
     public function create(Request $request): View

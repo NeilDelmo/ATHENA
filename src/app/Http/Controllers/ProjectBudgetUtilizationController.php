@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Contracts\DocumentPdfConverter;
 use App\Http\Requests\AssignProjectResearchSecretaryRequest;
 use App\Http\Requests\UpdateProjectBudgetUtilizationRequest;
+use App\Models\ProjectDocument;
 use App\Models\ProjectNarrativeReport;
 use App\Models\ProjectProgressReport;
 use App\Models\TopicCollaborator;
@@ -25,7 +26,7 @@ class ProjectBudgetUtilizationController extends Controller
 {
     public function index(Request $request, ProjectMonitoringHealth $monitoringHealth): View
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:200'], 'status' => ['nullable', 'string', 'max:40'], 'type' => ['nullable', 'in:monitoring,progress,terminal,returned']]);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:200'], 'status' => ['nullable', 'string', 'max:40'], 'type' => ['nullable', 'in:monitoring,progress,terminal,final,returned']]);
         $signingProjects = TopicProposal::query()
             ->accessibleForDocumentRelease($request->user())
             ->awaitingDocumentRelease()
@@ -62,8 +63,14 @@ class ProjectBudgetUtilizationController extends Controller
                 'id', 'topic_id', 'submitted_by', 'report_type', 'reporting_date', 'reporting_quarter',
                 'period_start', 'period_end', 'version_number', 'research_head_remarks', 'submitted_at', 'created_at',
             ]);
-        $reportReviewTasks = $monitoringReports->toBase()->concat($narrativeReports)
-            ->sortBy(fn (ProjectProgressReport|ProjectNarrativeReport $report) => $report->submitted_at ?? $report->created_at)
+        $deliverables = ProjectDocument::query()->latestFinalDeliverables()
+            ->where('review_status', ProjectDocument::REVIEW_PENDING)
+            ->whereHas('topic', fn (Builder $query) => $query->forImplementationReportReview($request->user())
+                ->withIssuedNotice()->where('user_id', '!=', $request->user()->id))
+            ->with(['topic:id,title,user_id', 'uploadedBy:id,name'])
+            ->get(['id', 'topic_id', 'uploaded_by', 'deliverable_type', 'created_at']);
+        $reportReviewTasks = $monitoringReports->toBase()->concat($narrativeReports)->concat($deliverables)
+            ->sortBy(fn (ProjectProgressReport|ProjectNarrativeReport|ProjectDocument $report) => $report->submitted_at ?? $report->created_at)
             ->values();
 
         $budgetMonitoring = $projects->mapWithKeys(fn (TopicProposal $project): array => [$project->id => $monitoringHealth->assess($project)]);
@@ -78,10 +85,11 @@ class ProjectBudgetUtilizationController extends Controller
                 && (! filled($filters['status'] ?? null) || ($project->project_status ?? 'ongoing') === $filters['status']));
         }
         if ($request->routeIs('research_secretary.reports.index') && filled($filters['type'] ?? null)) {
-            $reportReviewTasks = $reportReviewTasks->filter(fn (ProjectProgressReport|ProjectNarrativeReport $report): bool => match ($filters['type']) {
+            $reportReviewTasks = $reportReviewTasks->filter(fn (ProjectProgressReport|ProjectNarrativeReport|ProjectDocument $report): bool => match ($filters['type']) {
+                'final' => $report instanceof ProjectDocument,
                 'monitoring' => $report instanceof ProjectProgressReport,
                 'progress', 'terminal' => $report instanceof ProjectNarrativeReport && $report->report_type === $filters['type'],
-                'returned' => filled($report->research_head_remarks),
+                'returned' => ! ($report instanceof ProjectDocument) && filled($report->research_head_remarks),
             })->values();
         }
 

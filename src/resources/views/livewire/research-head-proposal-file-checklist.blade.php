@@ -38,7 +38,7 @@
             @endphp
             <article wire:key="proposal-file-review-{{ $file->id }}" class="flex flex-col gap-4 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-6 {{ $fileReviewed ? 'bg-emerald-50/60 dark:bg-emerald-950/15' : 'bg-white dark:bg-gray-950' }}">
                 <div class="flex min-w-0 items-start gap-3">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $fileReviewed ? 'bg-emerald-600 text-white' : ($fileAvailable ? 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-200' : 'bg-gray-100 text-gray-400 dark:bg-gray-900 dark:text-gray-500') }}">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $fileReviewed ? 'bg-emerald-600 text-white' : ($fileAvailable ? 'bg-gray-50 text-red-700 dark:bg-slate-800 dark:text-red-200' : 'bg-gray-100 text-gray-400 dark:bg-gray-900 dark:text-gray-500') }}">
                         @if ($fileReviewed)
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12.75 4 4L19 6.75" /></svg>
                         @else
@@ -51,7 +51,7 @@
                             @if ($fileReviewed)
                                 <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">Reviewed</span>
                             @elseif (! $fileAvailable)
-                                <span class="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-red-700 dark:bg-red-950/40 dark:text-red-200">Unavailable</span>
+                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-red-700 dark:bg-slate-800 dark:text-red-200">Unavailable</span>
                             @endif
                         </div>
                         <p class="mt-1 break-all text-sm font-semibold text-gray-600 dark:text-gray-300">{{ $file->original_filename }}</p>
@@ -76,7 +76,7 @@
                         wire:loading.attr="disabled"
                         wire:target="toggle({{ $file->id }})"
                         aria-pressed="{{ $fileReviewed ? 'true' : 'false' }}"
-                        class="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:col-span-1 {{ $fileReviewed ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus:ring-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 focus:ring-red-600 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200' }}"
+                        class="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:col-span-1 {{ $fileReviewed ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus:ring-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'border border-slate-300 bg-gray-50 text-red-700 hover:bg-gray-100 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200' }}"
                     >
                         @if ($fileReviewed)
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12.75 4 4L19 6.75" /></svg>

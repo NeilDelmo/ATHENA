@@ -44,7 +44,7 @@
                 <ol class="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-900" aria-label="Search results">
                     @foreach ($results as $result)
                         <li>
-                            <a href="{{ $result['url'] }}" class="group block min-w-0 p-4 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-600 sm:p-5 dark:hover:bg-red-950/20" data-search-result>
+                            <a href="{{ $result['url'] }}" class="group block min-w-0 p-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-600 sm:p-5 dark:hover:bg-slate-700" data-search-result>
                                 <span class="text-xs font-bold uppercase tracking-wide text-red-700 dark:text-red-300">{{ $result['type'] }}</span>
                                 <h3 class="mt-1 break-words text-base font-bold text-slate-900 group-hover:text-red-800 dark:text-slate-100 dark:group-hover:text-red-200">{{ $result['title'] }}</h3>
                                 <p class="mt-1 break-words text-sm text-slate-700 dark:text-slate-300">{{ $result['context'] }}</p>

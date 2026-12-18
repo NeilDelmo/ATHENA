@@ -78,7 +78,13 @@ test('research heads can manage announcement images and announcements appear in 
         ->assertSee(route('announcement-images.show', $announcementImage), false)
         ->assertSee('Start a proposal');
 
+    $imageUrl = route('announcement-images.show', $announcementImage);
+    $image = $this->get($imageUrl)->assertOk()->assertHeader('ETag')->assertHeader('Cache-Control', 'no-cache, private');
+    $headers = ['If-None-Match' => $image->headers->get('ETag')];
+    $this->get($imageUrl, $headers)->assertStatus(304);
+
     $researchCall->update(['status' => 'closed']);
+    $this->get($imageUrl, $headers)->assertNotFound();
 
     $this->actingAs($faculty)
         ->get(route('faculty.dashboard'))

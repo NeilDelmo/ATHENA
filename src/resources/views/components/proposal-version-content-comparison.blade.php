@@ -22,7 +22,7 @@
                                     <p class="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Version {{ $number }} · {{ $side === 'before' ? 'Previous' : 'Current' }}</p>
                                     <div class="max-h-80 space-y-2 overflow-y-auto break-words text-sm leading-6 text-slate-700 dark:text-slate-200" tabindex="0" aria-label="{{ $section['label'] }}, version {{ $number }}">
                                         @forelse ($section[$side] as $paragraph)
-                                            <p @class(['whitespace-pre-wrap rounded px-2 py-1', 'bg-red-50 text-red-900 dark:bg-red-950/40 dark:text-red-200' => $paragraph['changed'] && $side === 'before', 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200' => $paragraph['changed'] && $side === 'after'])>@if ($paragraph['changed'])<span class="sr-only">{{ $side === 'before' ? 'Removed or replaced: ' : 'Added or revised: ' }}</span>@endif{{ $paragraph['text'] }}</p>
+                                            <p @class(['whitespace-pre-wrap rounded px-2 py-1', 'bg-gray-50 text-red-900 dark:bg-slate-800 dark:text-red-200' => $paragraph['changed'] && $side === 'before', 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200' => $paragraph['changed'] && $side === 'after'])>@if ($paragraph['changed'])<span class="sr-only">{{ $side === 'before' ? 'Removed or replaced: ' : 'Added or revised: ' }}</span>@endif{{ $paragraph['text'] }}</p>
                                         @empty
                                             <p class="text-slate-500 dark:text-slate-400">No content in this version.</p>
                                         @endforelse

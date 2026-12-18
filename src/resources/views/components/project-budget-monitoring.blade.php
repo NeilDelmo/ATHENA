@@ -2,10 +2,11 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header variant="hero" title="Budget monitoring" subtitle="Project budgets and disbursements from the latest submitted Monitoring Tool.">
-            <x-slot name="actions"><x-back-link href="{{ route($workspace.'.dashboard') }}">Back to dashboard</x-back-link></x-slot>
-        </x-page-header>
+        <x-page-header variant="hero" title="Budget monitoring" subtitle="Project budgets and disbursements from the latest submitted Monitoring Tool." />
     </x-slot>
+
+    <x-back-link href="{{ route($workspace.'.dashboard') }}">Back to dashboard</x-back-link>
+
     <div class="secretary-workspace" data-budget-monitoring-workspace="{{ $workspace }}" @if ($workspace === 'research_secretary') data-secretary-workspace="budgets" @endif>
         <section class="secretary-panel" aria-label="Project budget monitoring">
             <form method="GET" action="{{ route($workspace.'.budgets.index') }}" class="secretary-directory-filters" role="search">
@@ -24,7 +25,13 @@
                                 $report = $workspace === 'research_head' ? $project->latestProgressReportForResearchHead : $project->latestProgressReport;
                             @endphp
                             <tr>
-                                <th scope="row" class="max-w-sm px-6 py-5 font-semibold text-slate-900 dark:text-slate-100">{{ $project->title }}<span class="mt-1 block font-normal text-slate-500 dark:text-slate-400">{{ $project->user->name }}</span></th>
+                                <th scope="row" class="max-w-sm px-6 py-5 font-semibold text-slate-900 dark:text-slate-100">
+                                    <span class="flex items-start gap-3">
+                                        <span class="shrink-0 font-normal tabular-nums text-slate-500 dark:text-slate-400" data-project-row-number>{{ $loop->iteration }}.</span>
+                                        <span class="min-w-0 break-words">{{ $project->title }}</span>
+                                    </span>
+                                    <span class="mt-1 block font-normal text-slate-500 dark:text-slate-400">{{ $project->user->name }}</span>
+                                </th>
                                 <td class="px-6 py-5 tabular-nums text-slate-900 dark:text-slate-100">{{ $snapshot['budget'] !== null ? '₱'.number_format($snapshot['budget'], 2) : 'Not recorded' }}@if ($snapshot['budget_source'] === 'estimated')<span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">Proposal estimate</span>@endif</td>
                                 <td class="px-6 py-5 tabular-nums text-slate-900 dark:text-slate-100">{{ $snapshot['utilized'] !== null ? '₱'.number_format($snapshot['utilized'], 2) : 'Not reported' }}</td>
                                 <td class="px-6 py-5 text-slate-600 dark:text-slate-300">{{ $report?->reporting_period_label ?: ($report?->reporting_date?->format('M j, Y') ?? 'No submitted Monitoring Tool') }}</td>

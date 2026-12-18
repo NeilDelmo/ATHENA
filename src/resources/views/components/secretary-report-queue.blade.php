@@ -7,6 +7,17 @@
         </header>
         <div class="secretary-report-list" data-secretary-priority-list>
             @forelse ($compact ? $reports->take(4) : $reports as $report)
+                @if ($report instanceof \App\Models\ProjectDocument)
+                    <article class="monitoring-action-row border-t border-slate-100 first:border-t-0 dark:border-slate-800" data-secretary-report-kind="final">
+                        <div class="monitoring-action-copy">
+                            <div class="{{ $compact ? 'mb-1 text-sm rh-muted' : 'secretary-row-meta' }}">{{ \App\Models\ProjectDocument::FINAL_DELIVERABLE_TYPES[$report->deliverable_type] }} · {{ $report->created_at->format('M j, Y') }}</div>
+                            <h3 class="break-words font-semibold">{{ $report->topic->title }}</h3>
+                            <p class="{{ $compact ? 'mt-1 text-sm rh-muted' : 'secretary-muted' }}">{{ $report->uploadedBy->name }}</p>
+                        </div>
+                        <a href="{{ route('topics.show', $report->topic) }}#final-deliverables" class="monitoring-secondary-action">Review deliverables <x-report-library-icon name="open" class="h-4 w-4" /></a>
+                    </article>
+                    @continue
+                @endif
                 @php
                     $monitoring = $report instanceof \App\Models\ProjectProgressReport;
                     $previewUrl = route($monitoring ? 'project-progress.monitoring-tool.view' : 'project-narrative-reports.view', $report);

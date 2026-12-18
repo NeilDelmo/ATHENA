@@ -1,7 +1,7 @@
 @props(['quarterRows', 'topic', 'canReport' => false, 'legacyReports' => collect()])
 
 <section id="progress-reports" class="overflow-hidden rounded-2xl border border-red-200 bg-white shadow-sm dark:border-red-900 dark:bg-slate-900" aria-labelledby="progress-reports-heading">
-    <header class="border-b border-red-200 bg-red-50 px-5 py-5 dark:border-red-900 dark:bg-red-950/30 sm:px-6">
+    <header class="border-b border-slate-300 bg-gray-50 px-5 py-5 dark:border-slate-600 dark:bg-slate-800 sm:px-6">
         <h3 id="progress-reports-heading" class="text-xl font-bold text-red-800 dark:text-red-300">Progress reports</h3>
         <p class="mt-2 text-base leading-7 text-slate-600 dark:text-slate-300">One Progress Report for each Monitoring Tool quarter, covering the same reporting period. Submit both during the final week. Reports are due on the last day and overdue the next day.</p>
     </header>
@@ -29,7 +29,7 @@
                         <td class="px-5 py-4 sm:px-6">
                             <div class="flex min-w-max flex-wrap items-center justify-end gap-2">
                                 @if ($report)
-                                    <a href="{{ route('project-narrative-reports.show', $report) }}" aria-label="Open {{ $row['label'] }} progress report" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-red-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-red-950/30">Open report</a>
+                                    <a href="{{ route('project-narrative-reports.show', $report) }}" aria-label="Open {{ $row['label'] }} progress report" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700">Open report</a>
                                 @endif
                                 @if ($canReport && $row['drafting_date'] && ! $topic->isCompletedProject())
                                     <a href="{{ route('project-narrative-reports.create', ['topic' => $topic, 'report_type' => 'progress', 'reporting_date' => $row['drafting_date']]) }}" aria-label="{{ $report?->isPrepared() ? 'Review' : ($report ? 'Revise' : 'Fill') }} {{ $row['label'] }} progress report" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-700 px-3 py-2 text-sm font-bold text-white hover:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ $report?->isPrepared() ? 'Review and submit' : ($report ? 'Revise report' : ($row['submission_open'] ? 'Start report' : 'Fill draft')) }}</a>

@@ -1,7 +1,7 @@
 <section id="research-targets" class="dashboard-panel min-w-0 scroll-mt-40 overflow-hidden {{ $compact ? '' : 'research-target-board' }}" aria-labelledby="research-targets-heading" data-research-target-board @if ($compact) data-dashboard-target-summary @endif>
     <div class="dashboard-panel-heading {{ $compact ? '' : '!gap-3 !p-4 lg:!flex-nowrap' }}">
         <div class="flex min-w-0 items-center gap-3">
-            <span class="flex {{ $compact ? 'h-11 w-11' : 'h-10 w-10' }} shrink-0 items-center justify-center rounded-lg bg-rose-50 text-brand dark:bg-rose-950/40 dark:text-rose-300" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg></span>
+            <span class="flex {{ $compact ? 'h-11 w-11' : 'h-10 w-10' }} shrink-0 items-center justify-center rounded-lg bg-gray-100 text-brand dark:bg-slate-800 dark:text-rose-300" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg></span>
             <div class="min-w-0">
                 <h2 id="research-targets-heading" class="text-lg font-bold text-slate-950 dark:text-white">Research targets</h2>
                 @if (! $compact && ! $canManage)
@@ -22,7 +22,7 @@
                 </select>
             </div>
             @if ($canManage && $compact)
-                <a wire:navigate href="{{ route('research_head.targets.index') }}" aria-label="Manage research targets" title="Manage research targets" class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-rose-50 text-brand transition-colors hover:bg-rose-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70">
+                <a wire:navigate href="{{ route('research_head.targets.index') }}" aria-label="Manage research targets" title="Manage research targets" class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-brand transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-slate-700">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M15 5.5 18.5 9M4 20l4.5-1L20 7.5a2.5 2.5 0 0 0-3.5-3.5L5 15.5 4 20Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </a>
             @elseif ($canManage && ! $editingTargets)
@@ -89,7 +89,7 @@
                     <x-input-error :messages="$errors->get('targetForm.ends_on')" class="mt-2" />
                 </div>
             </div>
-            <p class="rounded-lg border border-rose-100 bg-rose-50/60 px-3 py-2 text-xs leading-5 text-slate-600 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-slate-300">Choose a college for each indicator. All allocations are saved together. Leave unassigned targets blank; use 0 for an intentional zero. Count allocations cannot exceed the overall target; percentages apply separately to each college.</p>
+            <p class="rounded-lg border border-slate-300 bg-gray-50 px-3 py-2 text-xs leading-5 text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300">Choose a college for each indicator. All allocations are saved together. Leave unassigned targets blank; use 0 for an intentional zero. Count allocations cannot exceed the overall target; percentages apply separately to each college.</p>
             <div class="flex flex-col gap-2">
                 @foreach ($indicators as $key => $indicator)
                     <details wire:key="target-editor-{{ $key }}" x-data="{ selectedCollege: @js(array_key_first($colleges)) }" class="target-editor-section group rounded-xl border border-slate-200 dark:border-slate-700" @if ($errors->has('targetForm.indicators.'.$key.'.*')) open @endif>

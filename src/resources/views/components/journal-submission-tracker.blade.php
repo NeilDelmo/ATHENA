@@ -13,14 +13,14 @@
             <p class="mt-1 text-sm text-gray-600 dark:text-slate-300">Follow your manuscript from shortlist to publication.</p>
         </div>
         @if ($canTrackJournals)
-            <button type="button" @click="adding = !adding" :aria-expanded="adding" class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300" x-text="adding ? 'Close form' : 'Add a journal'"></button>
+            <button type="button" @click="adding = !adding" :aria-expanded="adding" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-gray-100 dark:border-slate-600 dark:text-red-300" x-text="adding ? 'Close form' : 'Add a journal'"></button>
         @endif
     </div>
     @if (session('status'))
         <p role="status" class="rounded-lg bg-gray-50 p-3 text-sm text-gray-700 dark:bg-slate-900 dark:text-slate-200">{{ session('status') }}</p>
     @endif
     @if ($hasJournalErrors)
-        <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+        <div role="alert" class="rounded-lg border border-red-600 bg-gray-50 p-3 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
             <p class="font-semibold">Please correct these details:</p>
             <ul class="mt-1 list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
         </div>

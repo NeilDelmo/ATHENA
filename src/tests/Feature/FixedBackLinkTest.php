@@ -3,22 +3,22 @@
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 
-test('fixed back links preserve navigation and the save-before-exit hook', function () {
-    $html = Blade::render('<x-back-link fixed data-paper-cancel-exit href="/proposal#attachments">Exit editor</x-back-link>');
+test('page back links float by default and preserve the save-before-exit hook', function () {
+    $html = Blade::render('<x-back-link data-paper-cancel-exit href="/proposal#attachments">Exit editor</x-back-link>');
     expect($html)->toContain('data-fixed-back-link', 'fixed bottom-4 right-4 z-40', 'sm:bottom-6 sm:right-6', 'data-paper-cancel-exit', 'href="/proposal#attachments"', 'print:hidden');
-    $inline = Blade::render('<x-back-link href="/review">Back to review</x-back-link>');
-    expect($inline)->not->toContain('data-fixed-back-link', 'fixed bottom-4');
+    $review = Blade::render('<x-back-link href="/review">Back to review</x-back-link>');
+    expect($review)->toContain('data-fixed-back-link', 'fixed bottom-4', 'href="/review"');
     if (getenv('BACK_LINK_QA_PATH')) {
         file_put_contents(getenv('BACK_LINK_QA_PATH'), Blade::render('<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">@vite(["resources/css/app.css"])</head><body class="bg-white dark:bg-slate-950"><header class="p-6"><h1>Proposal editor</h1>'.$html.'</header><main><div style="height: 2200px">Proposal contents</div><button id="last-control">Save changes</button></main></body></html>'));
     }
 });
 
-test('faculty proposal pages consistently opt into the fixed back link', function () {
+test('faculty proposal pages use the shared back link positioning', function () {
     $links = 0;
     foreach (File::allFiles(resource_path('views/faculty/proposal-drafts')) as $file) {
         preg_match_all('/<x-back-link\s[^>]*>/', $file->getContents(), $matches);
         foreach ($matches[0] as $link) {
-            expect($link)->toContain(' fixed ')->not->toContain('w-full', 'bottom-', 'right-');
+            expect($link)->not->toContain(':fixed', 'w-full', 'bottom-', 'right-');
             $links++;
         }
     }
@@ -36,12 +36,10 @@ test('all fixed page actions share the audited components and retain their inter
         }
         preg_match_all('/<x-back-link\s([^>]*?)>(.*?)<\/x-back-link>/s', $contents, $matches, PREG_SET_ORDER);
         foreach ($matches as $match) {
-            if (! preg_match('/(?:^|\s)fixed(?:\s|$)/', $match[1])) {
-                continue;
-            }
+            expect($match[1])->not->toContain(':fixed');
             $saveHook = str_contains($match[1], 'data-paper-cancel-exit') ? ' data-paper-cancel-exit' : '';
             $label = trim(strip_tags(preg_replace('/{{.*?}}/s', 'submitted proposal', $match[2])));
-            $html = Blade::render('<x-back-link fixed'.$saveHook.' href="/proposal#attachments">'.e($label).'</x-back-link>');
+            $html = Blade::render('<x-back-link'.$saveHook.' href="/proposal#attachments">'.e($label).'</x-back-link>');
             expect($html)->toContain('data-fixed-back-link', 'href="/proposal#attachments"', 'print:hidden');
             $pages[] = ['view' => $view, 'html' => $html];
         }
@@ -53,8 +51,8 @@ test('all fixed page actions share the audited components and retain their inter
         'components/research-assistant-drawer.blade.php',
     ])->and(count($pages))->toBeGreaterThanOrEqual(20);
 
-    $dock = Blade::render('<x-monitoring-action-dock fixed><x-back-link data-paper-cancel-exit href="/project#monitoring">Exit monitoring</x-back-link><button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Save draft</button><button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Preview report</button><form action="/prepare" method="POST"><button type="submit" name="prepare" value="1" class="min-h-12 rounded-xl bg-red-700 px-5 py-3 text-white">Prepare official PDF</button></form><button type="button" disabled class="min-h-12 rounded-xl bg-white px-5 py-3">Submit to Research Head</button></x-monitoring-action-dock>');
-    expect($dock)->toContain('data-monitoring-action-dock-fixed', 'data-paper-cancel-exit', 'method="POST"', 'name="prepare"', 'disabled');
+    $dock = Blade::render('<x-back-link data-paper-cancel-exit href="/project#monitoring">Back to monitoring</x-back-link><x-monitoring-action-dock fixed><button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Save draft</button><button type="button" class="min-h-12 rounded-xl bg-white px-5 py-3">Preview report</button><form action="/prepare" method="POST"><button type="submit" name="prepare" value="1" class="min-h-12 rounded-xl bg-red-700 px-5 py-3 text-white">Prepare official PDF</button></form><button type="button" disabled class="min-h-12 rounded-xl bg-white px-5 py-3">Submit to Research Head</button></x-monitoring-action-dock>');
+    expect($dock)->toContain('data-fixed-back-link', 'data-monitoring-action-dock-fixed', 'data-paper-cancel-exit', 'method="POST"', 'name="prepare"', 'disabled');
     $inline = Blade::render('<x-monitoring-action-dock><button type="button">Preview report</button></x-monitoring-action-dock>');
     expect($inline)->not->toContain('data-monitoring-action-dock-fixed', 'fixed inset-x-4');
 

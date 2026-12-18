@@ -403,7 +403,7 @@ test('exports project workspace with every matching project beyond the paginator
     expect($project)->toMatchArray([
         'title' => $this->project->title, 'researcher' => 'Elena Santos', 'call' => 'Independent submission',
         'status' => 'ongoing', 'status_label' => 'Ongoing', 'year' => 2025, 'date' => '2025-06-01',
-        'progress' => 35, 'latest_label' => 'Tool · Sep 30, 2026', 'secretary' => 'Elena Santos',
+        'progress' => 35, 'latest_label' => 'Monitoring tool · Sep 30, 2026', 'secretary' => 'Elena Santos',
         'secretary_initials' => 'ES', 'reports' => 1, 'pending' => 1,
         'url' => route('topics.show', $this->project).'#project-monitoring', 'action_label' => 'Monitor project',
     ]);
@@ -418,7 +418,7 @@ test('exports project workspace with every matching project beyond the paginator
         file_put_contents($directory.'/project-workspace-monitoring.html', $response->getContent());
         ProjectProgressReport::query()->where('topic_id', $this->project->id)->update(['progress_percentage' => 100]);
         TopicProposal::query()->where('user_id', $this->researcher->id)->update(['project_status' => 'completed']);
-        $response = $this->get(route('research_head.completed-projects.index'))->assertSuccessful()
+        $response = $this->get(route('research_head.completed-projects.index', ['view' => 'files']))->assertSuccessful()
             ->assertViewHas('workspaceProjects', fn (array $projects): bool => count($projects) === 18);
         file_put_contents($directory.'/project-workspace.html', $response->getContent());
     }
@@ -456,7 +456,7 @@ test('project libraries expose a view context menu and wheel sizing for folders 
     expect($menu->hasAttribute('x-cloak'))->toBeTrue()
         ->and($menu->hasAttribute('x-show'))->toBeTrue()
         ->and($xpath->query('.//button[@role="menuitemradio"]', $menu)->length)->toBe(4)
-        ->and($xpath->query('//*[@data-project-workspace]//button[not(@role="menuitemradio") and (normalize-space(.)="Icons" or normalize-space(.)="Details")]')->length)->toBe(0);
+        ->and($xpath->query('//*[@data-project-workspace]//button[not(@role="menuitemradio" or @data-item-details-toggle) and (normalize-space(.)="Icons" or normalize-space(.)="Details")]')->length)->toBe(0);
     foreach (['small' => 'Small icons', 'medium' => 'Medium icons', 'large' => 'Large icons', 'list' => 'Details'] as $option => $label) {
         $button = $xpath->query('.//button[@type="button" and @role="menuitemradio" and @data-view-option="'.$option.'"]', $menu)->item(0);
         expect($button)->not->toBeNull();
@@ -465,18 +465,45 @@ test('project libraries expose a view context menu and wheel sizing for folders 
     }
 })->with(['research_head.projects.index', 'research_head.completed-projects.index']);
 
-test('completed project controls are scoped to monitoring and preserve the completed library', function () {
+test('completed monitoring stays scoped while the project library shows active projects and their progress', function () {
     $this->project->update(['project_status' => 'completed']);
     $ongoing = $this->project->replicate();
     $ongoing->fill(['title' => 'Ongoing study', 'project_status' => 'ongoing'])->save();
 
+    $delayed = $this->project->replicate();
+    $delayed->fill(['title' => 'Delayed study', 'project_status' => 'delayed'])->save();
+    $unissued = $this->project->replicate();
+    $unissued->fill(['title' => 'Awaiting release', 'project_status' => 'ongoing', 'notice_to_proceed_issued_at' => null])->save();
+
+    foreach ([$this->project->id => 100, $ongoing->id => 35] as $projectId => $percentage) {
+        ProjectProgressReport::create([
+            'topic_id' => $projectId, 'submitted_by' => $this->researcher->id,
+            'reporting_date' => '2026-09-30', 'progress_percentage' => $percentage,
+            'accomplishments' => 'Survey data collected.',
+        ]);
+    }
+
     $response = $this->get(route('research_head.completed-projects.index'))
-        ->assertSuccessful()->assertViewHas('initialRecordsView', 'files')
+        ->assertSuccessful()->assertViewHas('initialRecordsView', 'monitoring')
+        ->assertViewHas('projects', fn ($projects): bool => $projects->total() === 1 && $projects->first()->is($this->project))
         ->assertDontSee('id="project-status"', false)
         ->assertDontSee('All project statuses')
         ->assertDontSee('data-kpi-strip', false)
         ->assertDontSee('>Clear</a>', false)
-        ->assertViewHas('workspaceProjects', fn (array $projects): bool => count($projects) === 1 && $projects[0]['id'] === $this->project->id);
+        ->assertViewHas('workspaceProjects', fn (array $projects): bool => count($projects) === 3);
+
+    $records = collect($response->viewData('workspaceProjects'))->keyBy('id');
+    expect($records[$this->project->id])->toMatchArray(['status' => 'completed', 'progress' => 100])
+        ->and($records[$ongoing->id])->toMatchArray([
+            'status' => 'ongoing', 'progress' => 35,
+            'url' => route('topics.show', $ongoing).'#project-monitoring', 'action_label' => 'Monitor project',
+        ])
+        ->and($records[$delayed->id])->toMatchArray(['status' => 'delayed', 'progress' => null])
+        ->and($records->has($unissued->id))->toBeFalse();
+
+    $this->get(route('research_head.projects.index', ['view' => 'files']))
+        ->assertSuccessful()->assertViewHas('initialRecordsView', 'files')
+        ->assertViewHas('workspaceProjects', fn (array $projects): bool => count($projects) === 3);
 
     $document = new DOMDocument;
     @$document->loadHTML($response->getContent());
@@ -489,7 +516,7 @@ test('completed project controls are scoped to monitoring and preserve the compl
     $this->get(route('research_head.completed-projects.index', ['search' => 'No matching study', 'view' => 'monitoring']))
         ->assertSuccessful()->assertViewHas('initialRecordsView', 'monitoring')
         ->assertViewHas('projects', fn ($projects): bool => $projects->isEmpty())
-        ->assertViewHas('workspaceProjects', fn (array $projects): bool => count($projects) === 1 && $projects[0]['id'] === $this->project->id)
+        ->assertViewHas('workspaceProjects', fn (array $projects): bool => count($projects) === 3)
         ->assertSee('name="view" value="monitoring"', false)
         ->assertSee('href="'.route('research_head.completed-projects.index', ['view' => 'monitoring']).'"', false);
 

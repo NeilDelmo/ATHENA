@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/css/welcome.css', 'resources/js/welcome.js'])
+    @auth
+        <link rel="prefetch" as="script" href="{{ Vite::asset('resources/js/app.js') }}">
+    @endauth
 </head>
 
 <body class="landing-page bg-white text-slate-900 antialiased">
@@ -28,16 +31,16 @@
             </a>
 
             <nav class="hidden items-center gap-1 text-sm font-semibold text-slate-600 lg:flex" aria-label="Primary navigation">
-                <a href="#home" class="rounded-lg px-4 py-2 transition hover:bg-[#7A0019]/5 hover:text-[#7A0019]">Home</a>
-                <a href="#about" class="rounded-lg px-4 py-2 transition hover:bg-[#7A0019]/5 hover:text-[#7A0019]">Overview</a>
-                <a href="#people" class="rounded-lg px-4 py-2 transition hover:bg-[#7A0019]/5 hover:text-[#7A0019]">Roles</a>
-                <a href="#features" class="rounded-lg px-4 py-2 transition hover:bg-[#7A0019]/5 hover:text-[#7A0019]">Functions</a>
+                <a href="#home" class="rounded-lg px-4 py-2 transition hover:bg-slate-100 hover:text-[#7A0019]">Home</a>
+                <a href="#about" class="rounded-lg px-4 py-2 transition hover:bg-slate-100 hover:text-[#7A0019]">Overview</a>
+                <a href="#people" class="rounded-lg px-4 py-2 transition hover:bg-slate-100 hover:text-[#7A0019]">Roles</a>
+                <a href="#features" class="rounded-lg px-4 py-2 transition hover:bg-slate-100 hover:text-[#7A0019]">Functions</a>
             </nav>
 
             <div class="flex items-center gap-2">
                 @if (Route::has('login'))
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="hidden items-center justify-center rounded-xl bg-[#7A0019] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(122,0,25,.9)] transition hover:-translate-y-0.5 hover:bg-[#620014] sm:inline-flex">Dashboard</a>
+                        <a href="{{ $dashboardUrl }}" class="hidden items-center justify-center rounded-xl bg-[#7A0019] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(122,0,25,.9)] transition hover:-translate-y-0.5 hover:bg-[#620014] sm:inline-flex">Dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="hidden items-center justify-center rounded-xl bg-[#7A0019] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(122,0,25,.9)] transition hover:-translate-y-0.5 hover:bg-[#620014] sm:inline-flex">Sign in</a>
                     @endauth
@@ -56,7 +59,7 @@
                         <a href="#features" class="block rounded-xl px-4 py-3 hover:bg-slate-50 hover:text-[#7A0019]">Functions</a>
                         @if (Route::has('login'))
                             @auth
-                                <a href="{{ url('/dashboard') }}" class="mt-1 block rounded-xl bg-[#7A0019] px-4 py-3 text-center text-white">Dashboard</a>
+                                <a href="{{ $dashboardUrl }}" class="mt-1 block rounded-xl bg-[#7A0019] px-4 py-3 text-center text-white">Dashboard</a>
                             @else
                                 <a href="{{ route('login') }}" class="mt-1 block rounded-xl bg-[#7A0019] px-4 py-3 text-center text-white">Sign in</a>
                             @endauth
@@ -91,7 +94,7 @@
 
                     <div class="mt-9 flex flex-col gap-3 sm:flex-row">
                         @auth
-                            <a href="{{ url('/dashboard') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-[#7A0019] shadow-xl transition hover:-translate-y-0.5 hover:bg-slate-50">
+                            <a href="{{ $dashboardUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-[#7A0019] shadow-xl transition hover:-translate-y-0.5 hover:bg-slate-50">
                                 Open your workspace
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                             </a>
@@ -157,10 +160,10 @@
                     ];
                 @endphp
 
-                <div class="mt-14 grid gap-px overflow-hidden rounded-3xl border border-[#7A0019]/10 bg-[#7A0019]/10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div class="mt-14 grid gap-px overflow-hidden rounded-3xl border border-[#7A0019]/10 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     @foreach ($people as $person)
-                        <article class="group bg-white p-7 transition duration-300 hover:bg-[#7A0019]/[0.025] sm:p-8">
-                            <span class="block h-2 w-2 rounded-full bg-[#7A0019]/25 transition group-hover:bg-[#7A0019]" aria-hidden="true"></span>
+                        <article class="group bg-white p-7 transition duration-300 hover:bg-slate-50 sm:p-8">
+                            <span class="block h-2 w-2 rounded-full bg-red-700 transition group-hover:bg-[#7A0019]" aria-hidden="true"></span>
                             <h3 class="mt-6 text-xl font-extrabold text-slate-900">{{ $person[0] }}</h3>
                             <p class="mt-3 text-sm leading-7 text-slate-500">{{ $person[1] }}</p>
                         </article>
@@ -193,7 +196,7 @@
                 <div class="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     @foreach ($features as $index => $feature)
                         <article class="rounded-2xl border border-slate-200 bg-white p-7 sm:p-8">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#7A0019]/5 text-sm font-extrabold text-[#7A0019]">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-sm font-extrabold text-[#7A0019]">
                                 {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
                             </div>
                             <h3 class="mt-7 text-xl font-extrabold text-slate-900">{{ $feature[0] }}</h3>
@@ -212,7 +215,7 @@
                         <h2 class="mt-4 text-3xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-4xl">Sign in with your institutional account.</h2>
                         <p class="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600">Access is limited to authorized BatStateU ARASOF–Nasugbu users. Your assigned role determines the records and actions available.</p>
                         @auth
-                            <a href="{{ url('/dashboard') }}" class="mt-8 inline-flex items-center justify-center rounded-xl bg-[#7A0019] px-6 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#620014]">Open dashboard</a>
+                            <a href="{{ $dashboardUrl }}" class="mt-8 inline-flex items-center justify-center rounded-xl bg-[#7A0019] px-6 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#620014]">Open dashboard</a>
                         @else
                             <a href="{{ route('login') }}" class="mt-8 inline-flex items-center justify-center rounded-xl bg-[#7A0019] px-6 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#620014]">Sign in to ATHENA</a>
                         @endauth

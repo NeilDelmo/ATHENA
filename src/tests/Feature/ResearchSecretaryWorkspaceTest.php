@@ -98,7 +98,7 @@ test('the secretary sidebar groups office links and keeps workspace switching in
 
     foreach ([
         'Overview' => ['Dashboard'],
-        'Research workflow' => ['Report reviews', 'Notices to Proceed'],
+        'Research workflow' => ['LREC proposals', 'Report reviews', 'Notices to Proceed'],
         'Monitoring & planning' => ['Budget monitoring', 'Research targets'],
         'Resources' => ['Signatories'],
     ] as $section => $labels) {
@@ -123,7 +123,7 @@ test('report review filters identify the selected view using the existing tab fo
         ->and(trim($selected->item(0)->textContent))->toBe($label)
         ->and($selected->item(0)->getAttribute('href'))->toBe(route('research_secretary.reports.index', $type ? ['type' => $type] : []));
     $inactiveFilters = $xpath->query('//nav[@data-report-review-filters]//a[not(@aria-current)]');
-    expect($inactiveFilters->length)->toBe(4);
+    expect($inactiveFilters->length)->toBe(5);
     foreach ($inactiveFilters as $filter) {
         expect($filter->getAttribute('class'))->toContain('border-slate-400');
     }
@@ -132,7 +132,7 @@ test('report review filters identify the selected view using the existing tab fo
         File::put(storage_path('framework/testing/secretary-reports-'.($type ?: 'all').'.html'), $response->getContent());
     }
 })->with([
-    ['', 'All pending'], ['monitoring', 'Monitoring Tools'], ['progress', 'Progress Reports'], ['returned', 'Returned by Research Head'],
+    ['', 'All pending'], ['monitoring', 'Monitoring Tools'], ['progress', 'Progress Reports'], ['terminal', 'Terminal Reports'], ['final', 'Final deliverables'], ['returned', 'Returned by Research Head'],
 ]);
 
 test('project and review filters keep college and assignment access boundaries', function () {

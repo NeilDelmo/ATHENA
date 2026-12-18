@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\ProposalDraft;
+use App\Models\ProposalVersionFile;
 use App\Models\ResearchCall;
 use App\Models\TopicProposal;
 use App\Models\User;
+use App\Support\ProposalBudgetConsistency;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
@@ -28,6 +30,29 @@ test('each account role is sent to its own dashboard', function (string $role, s
     'research secretary' => ['research_office_secretary', 'research_secretary.dashboard'],
     'VCRDES' => ['vcrdes', 'vcrdes.dashboard'],
 ]);
+
+test('the home page links straight to a known workspace and preserves role selection', function () {
+    $this->withoutVite();
+    $user = User::factory()->create();
+    $user->assignRole('faculty');
+
+    $this->get('/')->assertOk()->assertDontSee('href="'.route('faculty.dashboard').'"', false)
+        ->assertDontSee('rel="prefetch"', false);
+    $response = $this->actingAs($user)->get('/')->assertOk()->assertSee('rel="prefetch" as="script"', false);
+    expect(substr_count($response->getContent(), 'href="'.route('faculty.dashboard').'"'))->toBe(4);
+
+    $user->assignRole('research_coordinator');
+    $this->get('/')->assertSee('href="'.route('dashboard').'"', false);
+    $this->get(route('dashboard'))->assertRedirectToRoute('role-selection.show');
+
+    $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_OFFICE])
+        ->get('/')->assertSee('href="'.route('research_coordinator.dashboard').'"', false);
+
+    $this->flushSession();
+    $this->withSession([User::WORKSPACE_RECOVERY_SESSION_KEY => $user->id])
+        ->get('/')->assertSee('href="'.route('dashboard').'"', false);
+    $this->get(route('dashboard'))->assertRedirectToRoute('workspace.select');
+});
 
 test('role dashboards share the research head layout and render their own primary action as a button', function (string $role, string $route, string $action, string $destination) {
     $this->withoutVite();
@@ -149,6 +174,46 @@ test('the faculty dashboard shows recent accessible proposal drafts', function (
         ->assertDontSee('Private Draft That Must Stay Hidden');
 });
 
+test('the dashboard reuses unchanged draft progress but checks edits and uploaded files immediately', function () {
+    $this->withoutVite();
+    $this->freezeTime();
+    Storage::fake('local');
+    $faculty = User::factory()->create();
+    $faculty->assignRole('faculty');
+    $draft = $faculty->proposalDrafts()->create(['project_title' => 'Research in progress']);
+    $cv = $draft->documents()->create([
+        'document_type' => ProposalVersionFile::TYPE_CURRICULUM_VITAE,
+        'source_data' => ['people' => [['name' => 'Project leader']]],
+        'completed_at' => now(),
+    ]);
+    Storage::disk('local')->put('drafts/checklist.pdf', 'checklist');
+    $draft->documents()->create([
+        'document_type' => ProposalVersionFile::TYPE_GAD_CHECKLIST,
+        'file_path' => 'drafts/checklist.pdf',
+        'original_filename' => 'checklist.pdf',
+        'completed_at' => now(),
+    ]);
+
+    $budget = $this->partialMock(ProposalBudgetConsistency::class);
+    $budget->shouldReceive('compare')->passthru();
+    $this->actingAs($faculty);
+    $ready = fn (): int => $this->get(route('faculty.dashboard'))->assertOk()
+        ->viewData('proposalDraftProgress')[$draft->id]['completed'];
+    expect($ready())->toBe(2);
+    expect($ready())->toBe(2);
+    Storage::disk('local')->delete('drafts/checklist.pdf');
+    expect($ready())->toBe(1);
+    $budget->shouldHaveReceived('compare')->once();
+
+    $cv->update(['source_data' => ['people' => []]]);
+    expect($ready())->toBe(0);
+    $draft->update([
+        'project_leader' => 'Project leader', 'duration_months' => 2,
+        'planned_start' => '2027-01-01', 'planned_end' => '2027-02-28',
+    ]);
+    expect($ready())->toBe(1);
+});
+
 test('the faculty dashboard prioritizes revisions and links to dedicated submissions', function () {
     $this->withoutVite();
 
@@ -179,6 +244,11 @@ test('the faculty dashboard prioritizes revisions and links to dedicated submiss
     $topic->reviews()->create([
         'reviewer_id' => $head->id,
         'decision' => 'revision_requested',
+        'comment' => 'Outdated feedback.',
+    ]);
+    $topic->reviews()->create([
+        'reviewer_id' => $head->id,
+        'decision' => 'revision_requested',
         'comment' => 'Clarify the sampling plan before resubmitting.',
     ]);
 
@@ -196,6 +266,9 @@ test('the faculty dashboard prioritizes revisions and links to dedicated submiss
         ->assertSee('Changes requested')
         ->assertDontSee('Action required')
         ->assertSee('Clarify the sampling plan before resubmitting.')
+        ->assertViewHas('topics', fn ($topics): bool => $topics->first()->reviews->count() === 1
+            && ! array_key_exists('description', $topics->first()->getAttributes()))
+        ->assertDontSee('Outdated feedback.')
         ->assertSee('Revise and resubmit proposal')
         ->assertSee(route('faculty.topics.revision', $topic), false)
         ->assertSee(route('faculty.submissions'), false)

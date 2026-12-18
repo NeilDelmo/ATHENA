@@ -3,12 +3,16 @@
 namespace App\Models;
 
 use Database\Factories\ProjectDocumentFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class ProjectDocument extends Model
 {
+    public const MIME_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
     public const CATEGORY_PROPOSAL_PAPERS = 'proposal_papers';
 
     public const CATEGORY_ASSESSMENT_FORMS = 'assessment_forms';
@@ -36,6 +40,12 @@ class ProjectDocument extends Model
 
     public const REVIEW_PENDING = 'pending';
 
+    public const REVIEW_HEAD = 'awaiting_head';
+
+    public const REVIEW_OFFICE_CORRECTIONS = 'office_corrections';
+
+    public const OFFICE_ONLY_STATUSES = [self::REVIEW_PENDING, self::REVIEW_OFFICE_CORRECTIONS];
+
     public const REVIEW_ACCEPTED = 'accepted';
 
     public const REVIEW_CORRECTIONS = 'corrections_requested';
@@ -60,6 +70,9 @@ class ProjectDocument extends Model
         'similarity_percentage',
         'review_status',
         'review_remarks',
+        'secretary_reviewed_by',
+        'secretary_reviewed_at',
+        'secretary_remarks',
         'reviewed_by',
         'reviewed_at',
     ];
@@ -69,6 +82,7 @@ class ProjectDocument extends Model
         return [
             'file_size' => 'integer',
             'similarity_percentage' => 'decimal:2',
+            'secretary_reviewed_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
     }
@@ -88,6 +102,42 @@ class ProjectDocument extends Model
             self::CATEGORY_FINAL_DELIVERABLES => 'Final deliverables',
             self::CATEGORY_OTHER => 'Other files',
         ];
+    }
+
+    public function scopeLatestFinalDeliverables(Builder $query): Builder
+    {
+        return $query->whereIn('project_documents.id', self::query()
+            ->selectRaw('MAX(id)')
+            ->where('category', self::CATEGORY_FINAL_DELIVERABLES)
+            ->whereIn('deliverable_type', array_keys(self::FINAL_DELIVERABLE_TYPES))
+            ->groupBy('topic_id', 'deliverable_type'));
+    }
+
+    public function isAcceptedFinalDeliverable(bool $verifyChecksum = false): bool
+    {
+        if ($this->category !== self::CATEGORY_FINAL_DELIVERABLES
+            || $this->review_status !== self::REVIEW_ACCEPTED
+            || ($this->deliverable_type === self::DELIVERABLE_TURNITIN && $this->similarity_percentage === null)) {
+            return false;
+        }
+
+        $disk = Storage::disk('local');
+
+        return $this->file_size > 0 && filled($this->checksum)
+            && $disk->exists($this->file_path)
+            && $disk->size($this->file_path) === $this->file_size
+            && (! $verifyChecksum || hash_file('sha256', $disk->path($this->file_path)) === $this->checksum);
+    }
+
+    public function isAwaitingOfficeClearance(): bool
+    {
+        return $this->category === self::CATEGORY_FINAL_DELIVERABLES
+            && in_array($this->review_status, self::OFFICE_ONLY_STATUSES, true);
+    }
+
+    public function needsCorrections(): bool
+    {
+        return in_array($this->review_status, [self::REVIEW_OFFICE_CORRECTIONS, self::REVIEW_CORRECTIONS], true);
     }
 
     public function categoryLabel(): string

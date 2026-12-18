@@ -8,6 +8,17 @@ use App\Models\User;
 
 class TopicProposalPolicy
 {
+    public function uploadSupportingFiles(User $user, TopicProposal $topic): bool
+    {
+        if ($user->isUsingWorkspace(User::WORKSPACE_RESEARCH_HEAD)) {
+            return $topic->hasIssuedNoticeToProceed();
+        }
+
+        return $topic->user_id === $user->id
+            && $user->isUsingWorkspace([User::WORKSPACE_FACULTY, User::WORKSPACE_FACULTY_RESEARCHER])
+            && $this->view($user, $topic);
+    }
+
     public function submitFinalDeliverables(User $user, TopicProposal $topic): bool
     {
         return $topic->hasIssuedNoticeToProceed()
@@ -17,7 +28,8 @@ class TopicProposalPolicy
 
     public function reviewFinalDeliverables(User $user, TopicProposal $topic): bool
     {
-        return $topic->hasIssuedNoticeToProceed() && $this->viewAny($user);
+        return $topic->hasIssuedNoticeToProceed() && $topic->user_id !== $user->id
+            && ($this->viewAny($user) || $topic->canReviewImplementationReports($user));
     }
 
     public function updatePackage(User $user, TopicProposal $topicProposal): bool

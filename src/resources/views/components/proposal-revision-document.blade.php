@@ -68,7 +68,7 @@
 >
     <div class="flex flex-wrap items-center justify-between gap-4 p-4">
         <div class="flex min-w-0 items-center gap-3">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#7A0019] dark:bg-red-950/40 dark:text-red-300" aria-hidden="true">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-[#7A0019] dark:bg-slate-800 dark:text-red-300" aria-hidden="true">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3.75h7.5l3 3v13.5H6.75V3.75Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 3.75v3h3" /></svg>
             </span>
             <div class="min-w-0">
@@ -102,7 +102,7 @@
                     <button type="button" data-revision-close class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">Done</button>
                 </div>
             </header>
-            <div data-revision-dialog-submit-error hidden role="alert" class="border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
+            <div data-revision-dialog-submit-error hidden role="alert" class="border-b border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                 <p class="font-bold">This document still needs an action before the revision can be sent.</p>
                 <p class="mt-1">Make a change, upload a replacement, or choose “Keep submitted paper” and provide an explanation.</p>
             </div>

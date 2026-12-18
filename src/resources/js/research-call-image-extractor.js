@@ -135,7 +135,7 @@ function buildSuggestionContent(row, entries, { onAccept, onDismiss }) {
     row.replaceChildren();
 
     const wrapper = document.createElement('span');
-    wrapper.className = 'inline-flex flex-wrap items-center gap-2 rounded-2xl border border-rose-100 bg-rose-50/80 px-3 py-1.5 text-xs dark:border-red-950 dark:bg-red-950/30';
+    wrapper.className = 'inline-flex flex-wrap items-center gap-2 rounded-2xl border border-slate-300 bg-gray-50 px-3 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-800';
 
     const sparkle = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     sparkle.setAttribute('class', 'h-3.5 w-3.5 shrink-0 text-[#7A0019] dark:text-red-300');
@@ -170,7 +170,7 @@ function buildSuggestionContent(row, entries, { onAccept, onDismiss }) {
 
     const dismissButton = document.createElement('button');
     dismissButton.type = 'button';
-    dismissButton.className = 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-[#7A0019] transition hover:bg-rose-200 focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-red-950 dark:text-red-300 dark:hover:bg-red-900';
+    dismissButton.className = 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-gray-50 text-[#7A0019] transition hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-slate-800 dark:text-red-300 dark:hover:bg-slate-700';
     dismissButton.setAttribute('aria-label', 'Dismiss suggested date');
     dismissButton.title = 'Dismiss suggested date';
     dismissButton.append('✕');
@@ -439,7 +439,7 @@ function initializeResearchCallImageExtractors() {
 
         const setDropzoneActive = (isActive) => {
             dropzone?.classList.toggle('border-red-500', isActive);
-            dropzone?.classList.toggle('bg-red-50', isActive);
+            dropzone?.classList.toggle('bg-slate-200', isActive);
             dropzone?.classList.toggle('dark:border-red-600', isActive);
             dropzone?.classList.toggle('dark:bg-red-950/40', isActive);
         };

@@ -239,6 +239,7 @@ test('completion waits for the Research Head to accept every current quarterly r
     $this->get(route('topics.show', $this->topic))->assertSuccessful()->assertSee('accepted quarterly reports');
 
     $pending->update(['review_status' => 'reviewed']);
+    recordAcceptedFinalDeliverables($this->topic);
     $this->patch(route('research_head.projects.update-status', $this->topic), ['project_status' => 'completed', 'completion_confirmed' => true])
         ->assertSessionHasNoErrors();
     expect($this->topic->fresh()->project_status)->toBe('completed');

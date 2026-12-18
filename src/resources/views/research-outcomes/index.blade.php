@@ -28,7 +28,7 @@
                             <td class="px-5 py-4">
                                 <div class="flex flex-wrap gap-2">
                                     @forelse ($outcome->labels as $label)
-                                        <span class="rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-brand dark:bg-red-950/40 dark:text-red-200">{{ App\Models\ResearchOutcome::LABELS[$label] }}</span>
+                                        <span class="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-brand dark:bg-slate-800 dark:text-red-200">{{ App\Models\ResearchOutcome::LABELS[$label] }}</span>
                                     @empty
                                         <span class="text-slate-500 dark:text-slate-400">No status recorded</span>
                                     @endforelse

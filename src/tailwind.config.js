@@ -22,7 +22,7 @@ export default {
                 brand: {
                     DEFAULT: '#7A0019',
                     soft: '#9F1239',
-                    wash: '#FEF2F4',
+                    wash: '#E8EDF3',
                 },
             },
             boxShadow: {

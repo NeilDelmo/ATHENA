@@ -359,7 +359,7 @@ test('historical Comment Response entries retain their review and version after 
         ->and($papers->firstWhere('key', 'comment-response-review-'.$laterReview->id.'-'.CommentResponseFeedback::FORM_RESEARCH_HEAD)['source'])->toBe('Version 2 · LREC');
 });
 
-test('faculty can browse existing project files without a standalone upload form', function () {
+test('faculty can browse existing project files alongside the supporting upload control', function () {
     foreach (['corrected-checklist.pdf', 'comment-response.pdf'] as $filename) {
         $path = 'project-documents/'.$this->topic->id.'/'.$filename;
         Storage::disk('local')->put($path, "%PDF-1.7\nSaved project document");
@@ -381,8 +381,7 @@ test('faculty can browse existing project files without a standalone upload form
         ->assertSee('id="project-files-tab-button"', false)
         ->assertSee('data-project-document-browser', false)
         ->assertDontSee('data-project-documents-floating-trigger', false)
-        ->assertDontSee('Add PDF files')
-        ->assertDontSee('project-file-upload', false)
+        ->assertSee('data-project-file-upload', false)
         ->assertSee('Reviews &amp; responses', false)
         ->assertSee('corrected-checklist.pdf')
         ->assertSee('comment-response.pdf')
@@ -414,7 +413,7 @@ test('faculty researcher files use an inline folder browser with the shared post
         ->assertSee('id="project-files-tab-button"', false)
         ->assertSee('data-project-document-browser', false)
         ->assertDontSee('data-project-documents-floating-trigger', false)
-        ->assertDontSee('Add PDF files')
+        ->assertSee('data-project-file-upload', false)
         ->assertSee('@wheel="resizeWithWheel($event)"', false)
         ->assertSee('@contextmenu="openViewMenu($event)"', false)
         ->assertDontSee('aria-label="Item size"', false);
@@ -427,15 +426,16 @@ test('faculty researcher files use an inline folder browser with the shared post
     foreach ($surfaces as $surface) {
         expect($surface->getAttribute('tabindex'))->toBe('0');
     }
-    expect($xpath->query($files.'//*[@data-project-file-category]')->length)->toBe(2)
+    expect($xpath->query($files.'//*[@data-project-file-category and not(ancestor::template)]')->length)->toBe(2)
         ->and($xpath->query($files.'//*[@data-workspace-sizing and @data-size="medium"]')->length)->toBe(1)
-        ->and($xpath->query($files.'//button[not(@role="menuitemradio") and (normalize-space(.)="Icons" or normalize-space(.)="Details")]')->length)->toBe(0)
+        ->and($xpath->query($files.'//button[not(@role="menuitemradio" or @data-item-details-toggle) and (normalize-space(.)="Icons" or normalize-space(.)="Details")]')->length)->toBe(0)
         ->and(trim($xpath->query('//*[@id="project-files-heading"]/following-sibling::p')->item(0)->textContent))->toBe('2 folders · 3 documents')
         ->and(trim($xpath->query('//*[@id="project-files-tab-button"]')->item(0)->textContent))->toBe('Folders 2')
         ->and($xpath->query($files.'//*[@data-project-document-key="proposal-version-file-'.$paper->id.'"]')->length)->toBe(1)
         ->and($xpath->query($files.'//*[@data-project-document-key="terminal-report-poster-'.$report->id.'-0"]//img')->length)->toBe(1)
-        ->and($xpath->query($files.'//form[@id="project-file-upload"]')->length)->toBe(0)
-        ->and($xpath->query($files.'//*[@data-pdf-annotation-config]')->length)->toBe(2);
+        ->and($xpath->query($files.'//form[@data-project-file-upload]')->length)->toBe(1)
+        ->and($xpath->query($files.'//*[@data-item-details-pane]')->length)->toBe(1)
+        ->and($xpath->query($files.'//*[@data-pdf-annotation-config and not(ancestor::template[@x-if="show && supportingPreview"])]')->length)->toBe(2);
     $menu = $xpath->query($files.'//*[@role="menu" and @aria-label="View"]')->item(0);
     expect($menu)->not->toBeNull();
     expect($menu->hasAttribute('x-cloak'))->toBeTrue()
@@ -454,18 +454,19 @@ test('faculty researcher files use an inline folder browser with the shared post
         }
         file_put_contents($directory.'/project-files-faculty.html', $response->getContent());
     }
-    $head = User::factory()->create();
-    $head->assignRole('research_head');
-    $reader = $this->actingAs($head)->withSession([
-        User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD,
-    ])->get(route('topics.show', $this->topic))->assertSuccessful()->assertDontSee('Add PDF files');
-    $reader->assertSee('2 folders · 3 documents')->assertSee('Browse 2 folders');
+    $collaborator = User::factory()->create();
+    $collaborator->assignRole('faculty_researcher');
+    $this->topic->collaborators()->create([
+        'user_id' => $collaborator->id, 'name' => $collaborator->name, 'email' => $collaborator->email, 'accepted_at' => now(),
+    ]);
+    $reader = $this->actingAs($collaborator)->get(route('research.show', $this->topic))
+        ->assertSuccessful()->assertDontSee('data-project-file-upload', false)->assertSee('2 folders · 3 documents');
     if (getenv('ATHENA_EXPORT_PROJECT_FILES') === '1') {
         file_put_contents(storage_path('framework/testing/project-files-reader.html'), $reader->getContent());
     }
 });
 
-test('project folders cannot receive direct uploads in faculty workspaces', function (string $workspace) {
+test('project owners can upload supporting PDFs from the project folders', function (string $workspace) {
     if ($workspace === User::WORKSPACE_FACULTY_RESEARCHER) {
         $this->faculty->assignRole('faculty_researcher');
         $this->topic->update([
@@ -477,12 +478,66 @@ test('project folders cannot receive direct uploads in faculty workspaces', func
 
     $this->actingAs($this->faculty)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => $workspace])
         ->post(route('topics.show', $this->topic).'/documents', [
-            'category' => ProjectDocument::CATEGORY_SUPPORTING_FILES,
-            'documents' => [UploadedFile::fake()->createWithContent('support.pdf', "%PDF-1.7\nsupport")],
-        ])->assertNotFound();
+            'category' => ProjectDocument::CATEGORY_FINAL_DELIVERABLES,
+            'documents' => [UploadedFile::fake()->createWithContent('support.pdf', libraryPdf())],
+        ])->assertRedirect(($workspace === User::WORKSPACE_FACULTY_RESEARCHER
+            ? route('research.show', $this->topic) : route('topics.show', $this->topic)).'#project-files');
+
+    $document = $this->topic->projectDocuments()->sole();
+    expect($document->category)->toBe(ProjectDocument::CATEGORY_SUPPORTING_FILES)
+        ->and($document->uploaded_by)->toBe($this->faculty->id);
+    Storage::disk('local')->assertExists($document->file_path);
+    $this->get(route('topics.show', $this->topic))->assertSuccessful()->assertSee('support.pdf');
+})->with([User::WORKSPACE_FACULTY, User::WORKSPACE_FACULTY_RESEARCHER]);
+
+test('the head can add supporting files to an open project in the project library', function () {
+    $this->topic->update(['status' => 'approved', 'project_status' => 'ongoing', 'notice_to_proceed_issued_at' => now()]);
+    $head = User::factory()->create();
+    $head->assignRole('research_head');
+    $library = route('research_head.projects.index', ['view' => 'files']);
+
+    $this->actingAs($head)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD])
+        ->from($library)->post(route('topics.show', $this->topic).'/documents?library=1', [
+            'documents' => [UploadedFile::fake()->createWithContent('reference.pdf', libraryPdf())],
+        ])->assertRedirect($library);
+
+    $this->getJson(route('research_head.projects.workspace.documents', $this->topic))
+        ->assertOk()->assertJsonFragment(['filename' => 'reference.pdf', 'category' => ProjectDocument::CATEGORY_SUPPORTING_FILES]);
+});
+
+test('uploaded Word documents can be downloaded from their supporting files folder', function () {
+    $this->actingAs($this->faculty)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY]);
+    $this->post(route('topics.documents.store', $this->topic), [
+        'documents' => [UploadedFile::fake()->createWithContent(
+            'work-plan.docx',
+            file_get_contents(resource_path('documents/BatStateU-FO-RES-02-Work-Plan.docx')),
+        )],
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $document = $this->topic->projectDocuments()->sole();
+    $this->get(route('topics.documents.download', [$this->topic, $document]))
+        ->assertDownload('work-plan.docx')->assertHeader('content-type', ProjectDocument::MIME_DOCX);
+    $storedFile = app(ProjectDocumentLibrary::class)->build($this->topic->fresh(), $this->faculty)['documents']->sole();
+    expect($storedFile['view_url'])->toBeNull();
+});
+
+test('supporting uploads reject unrelated users and unsupported file types', function () {
+    $otherFaculty = User::factory()->create();
+    $otherFaculty->assignRole('faculty');
+    $url = route('topics.show', $this->topic).'/documents';
+
+    $this->actingAs($otherFaculty)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY])
+        ->postJson($url, ['documents' => [UploadedFile::fake()->createWithContent('support.pdf', '%PDF-1.7 support')]])
+        ->assertForbidden();
+
+    $html = UploadedFile::fake()->createWithContent('script.pdf', '<html>Not a document</html>');
+    $this->actingAs($this->faculty)->postJson($url, ['documents' => [
+        UploadedFile::fake()->createWithContent('support.pdf', '%PDF-1.7 support'),
+        new UploadedFile($html->getPathname(), 'script.pdf', 'application/pdf', null, true),
+    ]])->assertUnprocessable()->assertJsonValidationErrors(['documents.1']);
 
     expect($this->topic->projectDocuments()->count())->toBe(0);
-})->with([User::WORKSPACE_FACULTY, User::WORKSPACE_FACULTY_RESEARCHER]);
+});
 
 test('another faculty member cannot read existing files in a project they do not own', function () {
     $otherFaculty = User::factory()->create();

@@ -22,6 +22,7 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
     const styles = await postcss([tailwindcss(loadConfig(resolve('tailwind.config.js')))])
         .process(readFileSync(resolve('resources/css/app.css'), 'utf8') + '\n' + readFileSync(resolve('resources/css/project-workspace.css'), 'utf8'), { from: undefined });
     const module = readFileSync(resolve('resources/js/report-library.js'), 'utf8').replaceAll('export ', '') + '\n'
+        + readFileSync(resolve('resources/js/project-library-upload.js'), 'utf8').replace(/^import .+;\r?\n/gm, '').replaceAll('export ', '') + '\n'
         + readFileSync(resolve('resources/js/project-document-drawer.js'), 'utf8').replace(/^import .*;\r?\n/gm, '').replaceAll('export ', '');
     const posterImage = readFileSync(resolve('public/images/sample-maintenance-poster.png'));
     const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
@@ -94,6 +95,28 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 const topic = page.locator('[data-topic-workspace]');
                 const files = page.locator('#project-files-tab');
                 const fileBrowser = files.locator('[data-project-document-browser]');
+                const filePane = fileBrowser.locator('[data-project-file-surface]');
+                const itemDetails = fileBrowser.getByRole('complementary', { name: 'Item details', exact: true });
+                const detailsToggle = fileBrowser.getByRole('button', { name: 'Item details', exact: true });
+                const showDetails = async () => {
+                    if (width < 1280) {
+                        await expect(itemDetails).toBeHidden();
+                        await detailsToggle.click();
+                        await expect(itemDetails).toHaveCSS('position', 'fixed');
+                    }
+                    await expect(itemDetails).toBeVisible();
+                    if (width >= 1280) {
+                        const [files, details] = await Promise.all([filePane.boundingBox(), itemDetails.boundingBox()]);
+                        assert.ok(details.x >= files.x + files.width - 1);
+                    }
+                };
+                const closeMobileDetails = async () => {
+                    if (width < 1280) {
+                        await itemDetails.getByRole('button', { name: 'Close item details' }).click();
+                        await expect(detailsToggle).toBeFocused();
+                        await expect(itemDetails).toBeHidden();
+                    }
+                };
                 const filesTab = page.locator('#project-files-tab-button');
                 const chooseView = async (target, name) => {
                     await target.click({ button: 'right' });
@@ -124,15 +147,12 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                     });
                 };
                 const screenshot = async name => {
-                    await page.locator('main').evaluate(async element => {
-                        await new Promise(requestAnimationFrame);
-                        await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})));
-                    });
+                    await page.evaluate(() => new Promise(requestAnimationFrame));
                     assert.deepEqual(errors, []);
                     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `overflow at ${width}px (${name})`);
                     if (process.env.PROJECT_FILES_SCREENSHOT_DIRECTORY) {
                         mkdirSync(process.env.PROJECT_FILES_SCREENSHOT_DIRECTORY, { recursive: true });
-                        await page.screenshot({ path: resolve(process.env.PROJECT_FILES_SCREENSHOT_DIRECTORY, `project-files-${name}-${width}-${dark ? 'dark' : 'light'}.png`), fullPage: false });
+                        await page.screenshot({ path: resolve(process.env.PROJECT_FILES_SCREENSHOT_DIRECTORY, `project-files-${name}-${width}-${dark ? 'dark' : 'light'}.png`), fullPage: false, animations: 'disabled' });
                     }
                 };
 
@@ -140,6 +160,16 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 await expect(filesTab).toHaveAttribute('aria-selected', 'true');
                 await expect(files).toBeVisible();
                 assert.equal((await drawerState()).inline, true);
+                await expect(fileBrowser.locator('[data-final-deliverables]')).toHaveCount(0);
+                await expect(fileBrowser.getByLabel('Upload supporting documents')).toBeHidden();
+                const newMenu = fileBrowser.getByRole('button', { name: 'New', exact: true });
+                await newMenu.click();
+                const chooser = page.waitForEvent('filechooser');
+                await fileBrowser.getByRole('button', { name: 'File upload', exact: true }).click();
+                const fileChooser = await chooser;
+                assert.equal(fileChooser.isMultiple(), true);
+                await fileChooser.setFiles([]);
+                await expect(fileBrowser.getByRole('button', { name: 'File upload', exact: true })).toBeHidden();
                 await expect(fileBrowser.locator('[data-project-file-category]:visible')).toHaveCount(2);
                 await expect(fileBrowser.locator('[data-project-document-key]:visible')).toHaveCount(0);
                 await unlocked();
@@ -161,7 +191,8 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 await chooseView(reportsFolder, 'Medium icons');
                 const nameSize = await reportsFolder.locator('.workspace-item-name').evaluate(element => parseFloat(getComputedStyle(element).fontSize));
                 assert.ok(nameSize >= 16);
-                await fileBrowser.getByRole('button', { name: 'Open folder', exact: true }).click();
+                await showDetails();
+                await itemDetails.getByRole('button', { name: 'Open folder', exact: true }).click();
                 assert.equal((await drawerState()).category, 'monitoring_reports');
                 await expect(fileBrowser.locator('[data-project-file-category]:visible')).toHaveCount(0);
                 await expect(fileBrowser.locator('[data-project-document-key]:visible')).toHaveCount(2);
@@ -171,7 +202,9 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 await poster.click();
                 await expect(poster).toHaveAttribute('aria-pressed', 'true');
                 await expect(page.locator('[data-project-document-preview-content]')).toHaveCount(0);
+                await showDetails();
                 await expect(posterSelection.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
+                await closeMobileDetails();
                 const thumbnail = poster.locator('img');
                 assert.ok(await poster.locator('.workspace-item-name').evaluate(element => parseFloat(getComputedStyle(element).fontSize)) >= 16);
                 await thumbnail.evaluate(image => image.decode());
@@ -198,6 +231,7 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 await page.keyboard.press('Escape');
                 await expect(page.locator('[data-project-document-preview-content]')).toHaveCount(0);
                 await unlocked();
+                await showDetails();
                 const downloadPromise = page.waitForEvent('download');
                 await posterSelection.getByRole('link', { name: 'Download', exact: true }).click();
                 const downloadedPoster = await downloadPromise;
@@ -207,17 +241,21 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 assert.deepEqual(Buffer.concat(chunks), posterImage);
                 await thumbnail.evaluate(image => image.dispatchEvent(new Event('error')));
                 await expect(poster.getByText('IMG', { exact: true })).toBeVisible();
+                await closeMobileDetails();
 
                 const terminal = fileBrowser.locator('[data-project-document-key^="narrative-report-"]');
                 await terminal.click();
                 const terminalSelection = fileBrowser.locator(`[data-project-file-selection="${await terminal.getAttribute('data-project-document-key')}"]`);
-                await expect(terminalSelection.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
-                await terminal.press('Enter');
+                await showDetails();
+                const terminalPreview = terminalSelection.getByRole('button', { name: 'Preview', exact: true });
+                await terminalPreview.click();
                 await expect(page.locator('[data-project-document-preview-content]:visible [data-pdf-annotation-config]')).toBeVisible();
-                await page.keyboard.press('Escape');
+                await terminalPreview.press('Escape');
+                await expect(page.locator('[data-project-document-preview-content]')).toHaveCount(0);
                 const terminalDownload = page.waitForEvent('download');
                 await terminalSelection.getByRole('link', { name: 'Download', exact: true }).click();
                 assert.equal((await terminalDownload).suggestedFilename(), 'terminal-report.pdf');
+                await closeMobileDetails();
 
                 await page.getByRole('button', { name: 'Up to project folders', exact: true }).click();
                 assert.equal((await drawerState()).category, 'all');
@@ -226,6 +264,7 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 const proposal = fileBrowser.locator('[data-project-document-key^="proposal-version-file-"]');
                 await expect(proposal).toBeVisible();
                 await proposal.click();
+                await showDetails();
                 const proposalSelection = fileBrowser.locator(`[data-project-file-selection="${await proposal.getAttribute('data-project-document-key')}"]`);
                 const proposalDownloadUrl = await proposalSelection.getByRole('link', { name: 'Download', exact: true }).getAttribute('href');
                 assert.match(proposalDownloadUrl, /\/files\//);
@@ -236,10 +275,11 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 assert.equal(previewConfiguration.canAnnotate, false);
                 assert.equal(await pdfPreview.getAttribute('data-preview-url'), previewConfiguration.pdfUrl);
                 await page.keyboard.press('Escape');
+                await expect(page.locator('[data-project-document-preview-content]')).toHaveCount(0);
                 await unlocked();
 
-                await expect(fileBrowser.getByRole('button', { name: 'Add PDF files', exact: false })).toHaveCount(0);
-                await expect(fileBrowser.locator('#project-file-upload')).toHaveCount(0);
+                await closeMobileDetails();
+                await expect(fileBrowser.getByLabel('Upload supporting documents')).toHaveCount(1);
                 const selectedBeforeLayout = (await drawerState()).selected;
                 await chooseView(proposal, 'Large icons');
                 await chooseView(proposal, 'Details');
@@ -280,8 +320,9 @@ test('project folders preserve the folder grid, mouse scrolling, previews and re
                 await initialize();
                 await filesTab.click();
                 await expect(files).toBeVisible();
-                await expect(fileBrowser.getByRole('button', { name: 'Add PDF files', exact: false })).toHaveCount(0);
-                await expect(fileBrowser.locator('#project-file-upload')).toHaveCount(0);
+                await expect(fileBrowser.locator('[data-final-deliverables], input[type="file"]')).toHaveCount(0);
+                await expect(fileBrowser.locator('[data-project-file-upload]')).toHaveCount(0);
+                await expect(fileBrowser.getByRole('button', { name: 'New', exact: true })).toHaveCount(0);
                 await expect(fileBrowser.locator('[data-project-file-category]:visible')).toHaveCount(2);
                 await expect(files.locator('[data-workspace-sizing]')).toHaveAttribute('data-size', 'medium');
                 assert.equal((await drawerState()).view, 'grid');

@@ -31,7 +31,7 @@
                 <article data-submitted-version="{{ $version->version_number }}">
                     <details class="group">
                         <summary class="flex cursor-pointer list-none items-center gap-4 px-5 py-4 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-red-700 dark:hover:bg-gray-900 sm:px-6">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-bold text-red-700 dark:bg-red-950/40 dark:text-red-300" aria-hidden="true">{{ $version->version_number }}</span>
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-sm font-bold text-red-700 dark:bg-slate-800 dark:text-red-300" aria-hidden="true">{{ $version->version_number }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <span class="truncate text-sm font-bold text-gray-950 dark:text-white">Version {{ $version->version_number }} · {{ $version->title }}</span>

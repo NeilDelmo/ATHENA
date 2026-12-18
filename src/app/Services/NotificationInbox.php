@@ -12,6 +12,10 @@ use Illuminate\Support\Str;
 
 class NotificationInbox
 {
+    private const MENU_SIZE = 15;
+
+    private const GROUP_SIZE = 50;
+
     public const CATEGORIES = [
         'invitations' => ['label' => 'Invitations', 'description' => 'Invitations to serve as project staff.'],
         'collaboration' => ['label' => 'Project team', 'description' => 'Accepted invitations and project team activity.'],
@@ -24,18 +28,49 @@ class NotificationInbox
     /** @param list<array{key: string, label: string, title: string, url: string}> $actions */
     public function for(User $user, array $actions, bool $recentOnly = false): Collection
     {
+        $notifications = $user->visibleNotificationsQuery()->latest()->orderByDesc('id')
+            ->when($recentOnly, fn (Builder $query): Builder => $query->limit(self::MENU_SIZE * self::GROUP_SIZE))->get();
+
+        return $this->grouped($notifications, $actions, $recentOnly);
+    }
+
+    /** @param list<array{key: string, label: string, title: string, url: string}> $actions */
+    public function forMenu(User $user, array $actions): Collection
+    {
+        $query = $user->visibleNotificationsQuery()->latest()->orderByDesc('id');
+        $notifications = (clone $query)->limit(self::MENU_SIZE)->get();
+
+        // Older activity can only change the visible groups when a notice has a shared key.
+        if ($notifications->count() === self::MENU_SIZE && $notifications->contains(
+            fn (DatabaseNotification $notification): bool => $this->groupKey($notification) !== 'notification:'.$notification->id
+        )) {
+            $last = $notifications->last();
+            $older = $query->whereRowValues(['created_at', 'id'], '<', [$last->created_at, $last->id])
+                ->limit(self::MENU_SIZE * (self::GROUP_SIZE - 1))
+                ->get(['id', 'type', 'data', 'read_at', 'created_at']);
+            $notifications = $notifications->concat($older);
+        }
+
+        return $this->grouped($notifications, $actions, recentOnly: true, includeHistory: false);
+    }
+
+    /**
+     * @param  Collection<int, DatabaseNotification>  $notifications
+     * @param  list<array{key: string, label: string, title: string, url: string}>  $actions
+     */
+    private function grouped(Collection $notifications, array $actions, bool $recentOnly, bool $includeHistory = true): Collection
+    {
         $actionsByEntity = $this->actionsByEntity($actions);
 
-        // Keep header loading bounded; the inbox retains older history.
-        return $user->visibleNotificationsQuery()->latest()->orderByDesc('id')
-            ->when($recentOnly, fn (Builder $query): Builder => $query->limit(750))->get()
+        return $notifications
             ->groupBy(fn (DatabaseNotification $notification): string => $this->groupKey($notification))
-            ->flatMap(fn (Collection $notifications): Collection => $notifications->chunk(50))
+            ->flatMap(fn (Collection $notifications): Collection => $notifications->chunk(self::GROUP_SIZE))
             ->when($recentOnly, fn (Collection $groups): Collection => $groups
                 ->sortByDesc(fn (Collection $group): array => [$group->first()->created_at->toIso8601String(), $group->first()->id])
-                ->take(15))
-            ->map(function (Collection $notifications) use ($actionsByEntity): array {
-                $history = $notifications->map(fn (DatabaseNotification $notification): array => $this->present($notification))->values();
+                ->take(self::MENU_SIZE))
+            ->map(function (Collection $notifications) use ($actionsByEntity, $includeHistory): array {
+                $history = ($includeHistory ? $notifications : $notifications->take(1))
+                    ->map(fn (DatabaseNotification $notification): array => $this->present($notification))->values();
                 $latest = $history->first();
                 $actions = $actionsByEntity[$this->actionEntity($notifications->first())] ?? [];
 
@@ -52,8 +87,10 @@ class NotificationInbox
                     'read_at' => $notifications->contains(fn (DatabaseNotification $notification): bool => $notification->read_at === null) ? null : $latest['read_at'],
                     'needs_action' => $actions !== [],
                     'actions' => $actions,
-                    'history' => $history->all(),
-                    'search_text' => $history->pluck('search_text')->join(' '),
+                    ...($includeHistory ? [
+                        'history' => $history->all(),
+                        'search_text' => $history->pluck('search_text')->join(' '),
+                    ] : []),
                 ];
             })->sortBy([['created_at_iso', 'desc'], ['id', 'desc']])->values();
     }

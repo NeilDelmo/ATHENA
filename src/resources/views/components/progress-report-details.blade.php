@@ -30,7 +30,9 @@
             <div class="pt-1">
                 <a data-progress-report-reader-link href="{{ route('project-narrative-reports.show', $report) }}" aria-label="Read full Q{{ $quarter }} progress report" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                     Report details
+                    @unless ($topic->isCompletedProject())
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" /></svg>
+                    @endunless
                 </a>
             </div>
         </div>
