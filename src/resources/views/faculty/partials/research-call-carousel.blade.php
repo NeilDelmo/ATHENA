@@ -11,7 +11,7 @@
                         <p class="max-w-xl text-xs leading-5 text-rose-100 sm:text-sm">{{ $carouselItem['canSubmitProposal'] ? 'Prepare your proposal for this research call.' : 'Research activities and updates from the Research Office.' }}</p>
                     </div>
                     <button type="button" data-research-call-preview class="col-start-2 row-start-1 inline-flex max-w-full cursor-zoom-in justify-self-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:row-span-2" aria-label="Enlarge {{ $carouselItem['alt'] }}">
-                        <img src="{{ $carouselItem['url'] }}" alt="{{ $carouselItem['alt'] }}" data-research-call-poster-trigger class="h-28 w-auto max-w-full object-contain shadow-xl ring-1 ring-[#B04C60] sm:h-40" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async">
+                        <img src="{{ $carouselItem['url'] }}" alt="{{ $carouselItem['alt'] }}" data-research-call-poster-trigger class="h-28 w-auto max-w-full object-contain shadow-xl ring-1 ring-slate-400 sm:h-40" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async">
                     </button>
                     <div class="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-1">
                         @if ($carouselItem['isResearchCall'] && $carouselItem['canSubmitProposal'])

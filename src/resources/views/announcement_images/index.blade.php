@@ -14,11 +14,9 @@
         @endif
 
         <section class="relative isolate overflow-hidden rounded-3xl border border-gray-200 bg-white px-6 py-7 text-gray-950 shadow-xl shadow-gray-950/10 dark:border-slate-800 dark:bg-gray-950 dark:text-white sm:px-8 sm:py-9" aria-labelledby="announcement-overview-heading">
-            <div class="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[44px] border-red-900/[0.04] dark:border-white/[0.04]" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute bottom-0 right-1/4 h-28 w-72 bg-red-700/25 blur-3xl" aria-hidden="true"></div>
             <div class="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                 <div class="max-w-2xl">
-                    <span class="inline-flex rounded-full border border-slate-300 bg-gray-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-700 dark:border-red-400/20 dark:bg-red-500/10 dark:text-red-200">Announcement visibility</span>
+                    <span class="inline-flex rounded-full border border-slate-300 bg-gray-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">Announcement visibility</span>
                     <h3 id="announcement-overview-heading" class="mt-4 text-2xl font-black tracking-tight sm:text-3xl">Publish with the right audience.</h3>
                     <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">Linked posters show only while submissions are open. General notices stay visible until archived.</p>
                 </div>

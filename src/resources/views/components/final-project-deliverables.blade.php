@@ -8,7 +8,7 @@
 @endphp
 
 <section id="final-deliverables" data-final-deliverables aria-labelledby="final-deliverables-heading"
-    class="scroll-mt-36 overflow-hidden rounded-xl border border-brand/20 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+    class="scroll-mt-36 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
     <header class="border-b-2 border-[#b78d51] bg-brand px-5 py-5 text-white sm:px-6">
         <h3 id="final-deliverables-heading" class="text-2xl font-bold tracking-tight">Final deliverables</h3>
         <p class="mt-1 text-sm leading-6 text-rose-100">The Research Office Secretary checks each submission before forwarding it to the Research Head.</p>

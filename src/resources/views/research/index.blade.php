@@ -156,7 +156,7 @@
                                         </div>
                                         @if (! $isCompleted)
                                             <div data-project-progress class="w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800" role="progressbar" aria-label="Reported project completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completion }}">
-                                                <div class="h-2.5 rounded-full bg-gradient-to-r from-red-300 via-red-500 to-red-700 dark:from-red-800 dark:via-red-600 dark:to-red-400" style="width: {{ $completion }}%"></div>
+                                                <div class="h-2.5 rounded-full bg-brand dark:bg-slate-300" style="width: {{ $completion }}%"></div>
                                             </div>
                                         @endif
                                     </div>

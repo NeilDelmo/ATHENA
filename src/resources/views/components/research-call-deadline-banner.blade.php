@@ -78,7 +78,7 @@
                         <span class="font-black">{{ $researchCall->title }}</span>
                         {{ $submissionPeriodEnded ? 'closed on' : 'closes on' }} <time datetime="{{ $deadline->toIso8601String() }}" class="font-bold">{{ $deadline->format('M j, Y \a\t g:i A') }} PHT</time>.
                         @if ($submissionPeriodEnded)
-                            New proposals cannot be started or submitted until the Research Office opens another call.
+                            Faculty can still create and submit independent proposals.
                         @endif
                     </p>
                 </div>

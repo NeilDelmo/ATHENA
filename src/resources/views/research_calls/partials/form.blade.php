@@ -63,7 +63,7 @@
         <section class="rounded-2xl border border-slate-300 bg-gray-50 p-4 shadow-sm dark:border-slate-600 dark:bg-slate-800 sm:p-5">
             <div class="flex items-start gap-3">
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-600 text-xs font-black text-white">01</span>
-                <div><p class="text-[11px] font-black uppercase tracking-[0.18em] text-red-700 dark:text-red-300">Submission window</p><h3 class="mt-1 text-lg font-black tracking-tight text-gray-950 dark:text-white">When faculty can submit</h3><p class="mt-1 text-xs leading-5 text-gray-600 dark:text-slate-400">Choose the opening and closing date, then set the time from the same calendar.</p></div>
+                <div><p class="text-[11px] font-black uppercase tracking-[0.18em] text-red-700 dark:text-red-300">Submission window</p><h3 class="mt-1 text-lg font-black tracking-tight text-gray-950 dark:text-white">Dates for this call</h3><p class="mt-1 text-xs leading-5 text-gray-600 dark:text-slate-400">Set the opening and closing dates and times. Independent proposals are unaffected.</p></div>
             </div>
             <div class="mt-5 grid gap-5 md:grid-cols-2">
                 <label class="block"><span class="{{ $labelClass }}">Submission starts</span><x-date-time-picker id="{{ $formId }}-opens-at" name="opens_at" :value="$fieldValue('opens_at')" required class="mt-2" /><x-input-error :messages="$errors->get('opens_at')" class="mt-2" /></label>
@@ -101,7 +101,7 @@
                 @unless ($isEditing)
                     <label class="block sm:max-w-sm"><span class="{{ $labelClass }}">Publication</span><select name="status" class="{{ $inputClass }}"><option value="draft" @selected($fieldValue('status', 'draft') === 'draft')>Save as draft</option><option value="open" @selected($fieldValue('status') === 'open')>Publish and follow schedule</option></select><span class="{{ $hintClass }} block">A published call opens and ends automatically according to the dates above.</span></label>
                 @endunless
-                <button class="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-black text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:focus:ring-offset-slate-900">{{ $isEditing ? 'Save changes' : 'Create call' }}</button>
+                <button class="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-black text-white shadow-sm shadow-slate-900/10 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:focus:ring-offset-slate-900">{{ $isEditing ? 'Save changes' : 'Create call' }}</button>
             </div>
         </section>
 
@@ -120,7 +120,7 @@
             </label>
             <div class="mt-3 flex items-center justify-between gap-3">
                 <p data-research-call-image-name class="min-w-0 truncate text-xs font-bold text-gray-600 dark:text-slate-300">{{ $currentImageUrl ? 'Current poster saved. Choose a new image to replace it.' : '' }}</p>
-                <button type="button" data-research-call-extract disabled class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-red-700 px-3.5 py-2.5 text-xs font-black text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-slate-950"><x-assistant-icon />
+                <button type="button" data-research-call-extract disabled class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-red-700 px-3.5 py-2.5 text-xs font-black text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed dark:focus:ring-offset-slate-950"><x-assistant-icon />
                     <svg data-research-call-extract-spinner class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-30" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"></circle><path class="opacity-90" fill="currentColor" d="M21 12a9 9 0 00-9-9v3a6 6 0 016 6h3z"></path></svg>
                     <span data-research-call-extract-label>Read image</span>
                 </button>

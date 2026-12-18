@@ -10,7 +10,7 @@
     </x-slot>
 
     <div x-data="{ poster: null }" x-on:keydown.escape.window="poster = null" class="mx-auto max-w-7xl space-y-7" data-faculty-research-calls>
-        <p class="text-sm text-slate-600 dark:text-slate-300">Drafts can be prepared at any time. Select an open call when submitting a proposal.</p>
+        <p class="text-sm text-slate-600 dark:text-slate-300">Research calls are optional. Select <strong>New proposal</strong> to create and submit a proposal without choosing a call.</p>
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" aria-label="Research-call counts">
             <dl class="grid sm:grid-cols-3 sm:divide-x sm:divide-slate-200 dark:sm:divide-slate-800">
                 @foreach (collect([
@@ -83,7 +83,7 @@
                 @empty
                     <div class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900 xl:col-span-2">
                         <p class="text-sm font-black text-slate-700 dark:text-slate-200">No calls are accepting proposals today.</p>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">You can prepare a draft before the next call opens.</p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">You can still create and submit an independent proposal.</p>
                     </div>
                 @endforelse
             </div>

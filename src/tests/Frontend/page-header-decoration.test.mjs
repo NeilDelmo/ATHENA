@@ -37,19 +37,61 @@ for (const [workspace, view] of [
     headings.push([workspace, heading]);
 }
 
-function renderHeader(heading) {
-
+function renderView(template) {
     return execFileSync('php', ['-r', String.raw`
         require "vendor/autoload.php";
         $app = require "bootstrap/app.php";
         $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
         $user = new App\Models\User(["name" => "Header Tester", "college" => "Test College"]);
         Illuminate\Support\Facades\Auth::setUser($user);
+        view()->share("errors", new Illuminate\Support\ViewErrorBag);
         echo Illuminate\Support\Facades\Blade::render(file_get_contents("php://stdin"), ["coordinator" => $user]);
-    `], { cwd: root, input: `<x-page-header container>${heading}</x-page-header>`, encoding: 'utf8' });
+    `], { cwd: root, input: template, encoding: 'utf8' });
 }
 
-test('page header decoration stays behind readable clickable content at desktop and mobile sizes in both themes', async () => {
+function renderHeader(heading) {
+    return renderView(`<x-page-header container>${heading}</x-page-header>`);
+}
+
+test('workspace choices and research call controls keep neutral surfaces and distinct primary actions', async () => {
+    const selector = renderView(`<x-workspace-selector :user="$coordinator" action="/workspace"
+        :workspaces="['research_head' => [], 'faculty' => []]" current-workspace="research_head" />`);
+    const form = renderView(`@include('research_calls.partials.form', [
+        'researchCall' => null, 'institutionalBudgetCeiling' => App\\Models\\ResearchCall::MAXIMUM_BUDGET,
+    ])`);
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        for (const width of [390, 1440]) {
+            for (const dark of [false, true]) {
+                const page = await browser.newPage({ viewport: { width, height: 960 } });
+                await page.setContent(`<html class="${dark ? 'dark' : ''}"><style>${css}</style>
+                    <body>${selector}<div data-app-shell style="max-width:1024px">${form}</div></body></html>`);
+                const current = page.locator('[data-current-workspace="true"]');
+                const readImage = page.locator('[data-research-call-extract]');
+                const background = locator => locator.evaluate(element => getComputedStyle(element).backgroundColor);
+                assert.equal(await background(current), dark ? 'rgb(30, 41, 59)' : 'rgb(248, 250, 252)');
+                assert.equal(await background(current.locator('button')), 'rgb(185, 28, 28)');
+                assert.equal(await background(page.locator('section').filter({ has: page.locator('input[name="opens_at"]') })),
+                    dark ? 'rgb(30, 41, 59)' : 'rgb(249, 250, 251)');
+                assert.equal(await background(readImage), dark ? 'rgb(51, 65, 85)' : 'rgb(226, 232, 240)');
+                assert.equal(await readImage.evaluate(element => getComputedStyle(element).opacity), '1');
+                assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+                if (process.env.ATHENA_HEADER_SCREENSHOTS) {
+                    const directory = process.env.ATHENA_HEADER_SCREENSHOTS;
+                    await mkdir(directory, { recursive: true });
+                    for (const [name, locator] of [['selector', page.locator('[data-workspace-options]')], ['call', page.locator('[data-research-call-form]')]]) {
+                        await locator.screenshot({ path: `${directory}/${name}-${width}-${dark ? 'dark' : 'light'}.png` });
+                    }
+                }
+                await page.close();
+            }
+        }
+    } finally {
+        await browser.close();
+    }
+});
+
+test('page headers keep neutral backgrounds and accessible actions in both themes at desktop and mobile sizes', async () => {
     const browser = await chromium.launch({
         headless: true,
         executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -92,15 +134,7 @@ test('page header decoration stays behind readable clickable content at desktop 
                                 }
                                 return true;
                             }),
-                            gridWidth: parseFloat(before.width),
-                            glowWidth: parseFloat(after.width),
-                            grid: before.backgroundImage,
-                            gridSize: before.backgroundSize,
-                            gridAnchor: before.backgroundPosition,
-                            mask: before.maskImage,
-                            glow: after.backgroundImage,
-                            gridEvents: before.pointerEvents,
-                            glowEvents: after.pointerEvents,
+                            backgrounds: [getComputedStyle(header), before, after].map(style => style.backgroundImage),
                             zIndex: getComputedStyle(header.firstElementChild).zIndex,
                             background: getComputedStyle(header).backgroundColor,
                             headingColor: getComputedStyle(header.querySelector('h1, h2')).color,
@@ -117,28 +151,15 @@ test('page header decoration stays behind readable clickable content at desktop 
                         };
                     });
 
-                    assert.ok(Math.abs(result.gridWidth / result.width - (width < 640 ? 0.4 : 0.62)) < 0.001);
-                    assert.ok(Math.abs(result.glowWidth / result.width - (width < 640 ? 0.4 : 0.48)) < 0.001);
-                    assert.ok(result.gridSize.split(', ').every((size) => size === '26px 26px'));
-                    assert.ok(result.gridAnchor.split(', ').every((position) => position === '100% 100%'));
-                    assert.match(result.grid, /linear-gradient/);
-                    assert.match(result.mask, /radial-gradient/);
-                    assert.match(result.glow, /radial-gradient/);
-                    if (workspace === 'simple') {
-                        const buttonRgb = result.buttonColor.match(/\d+/g).slice(0, 3).join(', ');
-                        assert.ok(result.glow.includes(buttonRgb), 'Glow must use the primary action button color');
-                    } else if (result.buttonColor) {
-                        assert.equal(result.buttonColor, previousStyle.buttonColor, 'Header decorations must preserve dashboard action colors');
-                    }
-                    assert.equal(result.gridEvents, 'none');
-                    assert.equal(result.glowEvents, 'none');
+                    assert.deepEqual(result.backgrounds, ['none', 'none', 'none'], 'Headers must not add a gradient or color wash');
+                    assert.equal(result.buttonColor, previousStyle.buttonColor, 'Actions must keep their original colors');
                     assert.equal(result.zIndex, '1');
                     assert.equal(result.background, dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
                     assert.equal(result.headingColor, dark ? 'rgb(255, 255, 255)' : 'rgb(2, 6, 23)');
                     assert.equal(result.height, previousStyle.height, `${workspace} header height must stay unchanged`);
-                    assert.ok(result.transparentTextContainers, `${workspace} text containers must leave the grid and glow visible`);
+                    assert.ok(result.transparentTextContainers, `${workspace} text containers must inherit the header surface`);
                     assert.ok(result.noOverflow, `Titles, subtitles, and actions must fit inside the header (workspace=${workspace}, width=${width}, dark=${dark})`);
-                    assert.ok(result.buttonsReachable, 'Decorations must not intercept action clicks');
+                    assert.ok(result.buttonsReachable, 'Header actions must be clickable');
                     assert.ok(result.headingBorderWidths.every(width => width === '0px'), 'Workspace headings must not have a decorative vertical bar');
 
                     if (workspace === 'simple') await page.locator('button').first().click();

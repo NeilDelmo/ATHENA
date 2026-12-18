@@ -88,8 +88,7 @@
             data-app-content-shell
         >
             
-            <nav data-app-topbar class="sticky top-0 z-30 flex h-[120px] items-end justify-between border-b border-red-200/60 bg-white px-4 pb-3 shadow-sm transition-colors duration-300 dark:border-red-950 dark:bg-slate-900 sm:px-8 relative">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-red-700 via-red-700 to-red-950 md:from-transparent md:via-red-700/70 md:to-red-950" aria-hidden="true"></div>
+            <nav data-app-topbar class="sticky top-0 z-30 flex h-[120px] items-end justify-between border-b border-slate-200 bg-brand px-4 pb-3 shadow-sm transition-colors duration-300 dark:border-slate-700 dark:bg-slate-900 sm:px-8 relative">
 
                 <div
                     class="pointer-events-none absolute inset-y-0 left-0 hidden w-[30rem] overflow-hidden md:block"
@@ -97,9 +96,7 @@
                     aria-hidden="true"
                 >
                     <img src="{{ asset('images/front.jpg') }}" alt="" class="absolute inset-0 h-full w-full object-cover object-center" loading="lazy" decoding="async" />
-                    <div class="absolute inset-0 bg-gradient-to-r from-red-950/65 via-red-700/25 to-red-600/60"></div>
-                    <div class="absolute -bottom-14 right-20 h-32 w-32 rotate-45 rounded-3xl border border-white/20 bg-white/10"></div>
-                    <div class="absolute -top-16 left-24 h-36 w-36 rounded-full border-[18px] border-white/10"></div>
+                    <div class="absolute inset-0 bg-slate-950/50"></div>
                 </div>
 
                 <svg class="pointer-events-none absolute inset-y-0 right-0 h-full w-[55%] text-white/[0.11]" aria-hidden="true">
@@ -119,10 +116,10 @@
                     <rect width="100%" height="100%" fill="url(#athena-header-hexagons)" mask="url(#athena-header-pattern-mask)" />
                 </svg>
 
-                <div class="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[5px] bg-gradient-to-r from-red-700 via-red-400 to-yellow-400" aria-hidden="true"></div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[3px] bg-amber-400" aria-hidden="true"></div>
 
                 <div class="absolute right-8 top-3 z-10 hidden min-w-0 items-center gap-3 md:flex">
-                    <div class="rounded-xl border border-white/15 bg-red-950/25 px-4 py-2 text-xs font-medium text-red-100 shadow-sm backdrop-blur-sm">
+                    <div class="rounded-xl border border-white/15 bg-black/15 px-4 py-2 text-xs font-medium text-white shadow-sm backdrop-blur-sm">
                         Philippine Time:
                         <time
                             id="manila-system-time"

@@ -40,14 +40,14 @@
             <div class="flex items-center gap-2">
                 @if (Route::has('login'))
                     @auth
-                        <a href="{{ $dashboardUrl }}" class="hidden items-center justify-center rounded-xl bg-[#7A0019] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(122,0,25,.9)] transition hover:-translate-y-0.5 hover:bg-[#620014] sm:inline-flex">Dashboard</a>
+                        <a href="{{ $dashboardUrl }}" class="hidden items-center justify-center rounded-xl bg-[#7A0019] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(15,23,42,.4)] transition hover:-translate-y-0.5 hover:bg-[#620014] sm:inline-flex">Dashboard</a>
                     @else
-                        <a href="{{ route('login') }}" class="hidden items-center justify-center rounded-xl bg-[#7A0019] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(122,0,25,.9)] transition hover:-translate-y-0.5 hover:bg-[#620014] sm:inline-flex">Sign in</a>
+                        <a href="{{ route('login') }}" class="hidden items-center justify-center rounded-xl bg-[#7A0019] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(15,23,42,.4)] transition hover:-translate-y-0.5 hover:bg-[#620014] sm:inline-flex">Sign in</a>
                     @endauth
                 @endif
 
                 <details class="relative lg:hidden">
-                    <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-[#7A0019]/30 hover:text-[#7A0019]" aria-label="Open navigation">
+                    <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-400 hover:text-[#7A0019]" aria-label="Open navigation">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
                         </svg>
@@ -74,7 +74,6 @@
         <section id="home" class="hero-campus relative isolate flex min-h-[760px] items-end overflow-hidden sm:min-h-screen">
             <img src="{{ asset('images/bsu_front.png') }}" alt="Batangas State University - TNEU ARASOF–Nasugbu campus" class="absolute inset-0 -z-30 h-full w-full object-cover object-center" fetchpriority="high">
             <div class="absolute inset-0 -z-20 bg-gradient-to-r from-slate-950/70 via-slate-950/25 to-transparent"></div>
-            <div class="hero-maroon-accent absolute bottom-0 right-0 -z-10 h-[76%] w-[72%] sm:w-[62%]"></div>
             <div class="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-white via-white/30 to-transparent"></div>
 
             <div class="mx-auto w-full max-w-7xl px-6 pb-24 pt-36 sm:pb-28 lg:px-8 lg:pb-32">
@@ -120,7 +119,7 @@
                             Authorized researchers and research offices use ATHENA to submit proposals, record reviews, maintain project documents, and prepare required reports.
                         </p>
 
-                        <div class="mt-10 grid gap-5 border-t border-[#7A0019]/10 pt-8 sm:grid-cols-3">
+                        <div class="mt-10 grid gap-5 border-t border-slate-200 pt-8 sm:grid-cols-3">
                             <div class="landing-stat-card">
                                 <p class="text-2xl font-extrabold text-[#7A0019]">Project records</p>
                                 <p class="mt-2 text-sm leading-6 text-slate-500">Proposal versions, documents, and review decisions.</p>
@@ -160,7 +159,7 @@
                     ];
                 @endphp
 
-                <div class="mt-14 grid gap-px overflow-hidden rounded-3xl border border-[#7A0019]/10 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div class="mt-14 grid gap-px overflow-hidden rounded-3xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     @foreach ($people as $person)
                         <article class="group bg-white p-7 transition duration-300 hover:bg-slate-50 sm:p-8">
                             <span class="block h-2 w-2 rounded-full bg-red-700 transition group-hover:bg-[#7A0019]" aria-hidden="true"></span>
@@ -209,7 +208,7 @@
 
         <section class="bg-white pb-24 pt-4 sm:pb-28">
             <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <div class="rounded-2xl border border-[#7A0019]/10 px-6 py-14 text-center sm:px-12 sm:py-16">
+                <div class="rounded-2xl border border-slate-200 px-6 py-14 text-center sm:px-12 sm:py-16">
                     <div class="relative mx-auto max-w-3xl">
                         <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-[#7A0019]">Authorized access</p>
                         <h2 class="mt-4 text-3xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-4xl">Sign in with your institutional account.</h2>

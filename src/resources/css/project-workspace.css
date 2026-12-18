@@ -179,7 +179,7 @@
     @apply inline-flex max-w-full rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1 text-sm font-medium leading-5 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200;
 }
 .workspace-status:is([data-status="completion_pending"], [data-status="delayed"]) {
-    @apply border-brand/20 bg-brand-wash text-brand dark:border-slate-600 dark:bg-slate-800 dark:text-rose-200;
+    @apply border-slate-300 bg-brand-wash text-brand dark:border-slate-600 dark:bg-slate-800 dark:text-rose-200;
 }
 .project-library-browser {
     @apply grid min-w-0 grid-cols-1;

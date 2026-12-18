@@ -720,7 +720,7 @@ test('compiled centered Sources dialog supports reading evidence, synthesis revi
                 await expect(savedButton).toHaveAttribute('aria-pressed', 'true');
                 await expect(savedButton).toBeEnabled();
                 await expect(savedButton.locator('svg')).toHaveAttribute('fill', 'currentColor');
-                await expect(savedButton).toHaveCSS('color', dark ? 'rgb(252, 165, 165)' : 'rgb(185, 28, 28)');
+                await expect(savedButton).toHaveCSS('color', dark ? 'rgb(203, 213, 225)' : 'rgb(185, 28, 28)');
                 assert.equal(await page.evaluate(() => sourceRequests.filter(request => request.url === '/proposal/sources/8').length), 1);
                 assert.equal(await page.evaluate(() => Alpine.$data(document.querySelector('main')).literatureSources.length), 2);
                 await page.getByLabel('Search in', { exact: true }).selectOption('library');

@@ -57,7 +57,7 @@ test('filled actions match Revise tool while outlined and table actions retain t
                 await expect(page.locator('#report')).toHaveCSS('background-color', dark ? 'rgb(30, 41, 59)' : 'rgb(248, 250, 252)');
                 await page.mouse.move(width - 1, 699);
                 await expect(page.locator('[data-find-journals]')).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
-                await expect(page.locator('[data-find-journals]')).toHaveCSS('color', dark ? 'rgb(254, 202, 202)' : 'rgb(153, 27, 27)');
+                await expect(page.locator('[data-find-journals]')).toHaveCSS('color', dark ? 'rgb(226, 232, 240)' : 'rgb(153, 27, 27)');
                 await page.locator('[data-find-journals]').hover();
                 await expect(page.locator('[data-find-journals]')).toHaveCSS('background-color', dark ? 'rgb(30, 41, 59)' : 'rgb(243, 244, 246)');
                 await page.mouse.move(width - 1, 699);

@@ -202,7 +202,7 @@ test('manual reader reuses the shared thumbnail and modal with complete search, 
             if (width !== 390) {
                 assert.ok(Math.abs(toolbarGeometry.download.y - toolbarGeometry.search.y) < 1, 'Download and Search must align on the same row.');
             }
-            assert.equal(toolbarGeometry.downloadColor, dark ? 'rgb(253, 164, 175)' : 'rgb(122, 0, 25)', 'Download uses ATHENA\'s red accent in both themes.');
+            assert.equal(toolbarGeometry.downloadColor, dark ? 'rgb(226, 232, 240)' : 'rgb(122, 0, 25)', 'Download uses maroon on light surfaces and slate on dark surfaces.');
             if (process.env.MANUAL_READER_SCREENSHOTS) {
                 await page.screenshot({ path: resolve(process.env.MANUAL_READER_SCREENSHOTS, `manual-reader-${width}-${dark ? 'dark' : 'light'}.png`), fullPage: true });
             }

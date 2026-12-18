@@ -108,7 +108,7 @@ test('faculty can open the draft form after a call ends without seeing the Resea
     $faculty = User::factory()->create();
     $faculty->assignRole(User::WORKSPACE_FACULTY);
 
-    ResearchCall::create([
+    $endedCall = ResearchCall::create([
         'title' => 'Ended Research Call',
         'academic_year' => '2026-2027',
         'opens_at' => now()->subMonth(),
@@ -116,8 +116,15 @@ test('faculty can open the draft form after a call ends without seeing the Resea
         'status' => 'open',
     ]);
 
+    $this->view('components.research-call-deadline-banner', ['researchCall' => $endedCall])
+        ->assertSeeText('Faculty can still create and submit independent proposals.');
+
     $this->actingAs($faculty)
-        ->get(route('faculty.dashboard'))
+        ->get(route('research-calls.index'))
+        ->assertOk()
+        ->assertSeeText('You can still create and submit an independent proposal.');
+
+    $this->get(route('faculty.dashboard'))
         ->assertOk()
         ->assertDontSee('data-research-call-deadline-banner', false)
         ->assertDontSee('Start next-call draft');

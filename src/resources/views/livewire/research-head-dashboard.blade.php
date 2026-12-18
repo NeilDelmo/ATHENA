@@ -93,7 +93,7 @@
                                 @foreach ($analytics['trend'] as $month)
                                     <button type="button" wire:click="showSubmissionMonth('{{ $month['key'] }}')" class="min-w-12 flex-1 rounded-md px-1 text-center hover:bg-brand-wash dark:hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand {{ $submissionMonth === $month['key'] ? 'bg-brand-wash dark:bg-slate-800 ring-1 ring-brand' : '' }}" aria-label="{{ $month['label'] }}: {{ $month['new'] }} new proposals and {{ $month['revision'] }} revisions. Filter inbox." aria-pressed="{{ $submissionMonth === $month['key'] ? 'true' : 'false' }}" title="{{ $month['label'] }}: {{ $month['new'] }} new · {{ $month['revision'] }} revisions">
                                         <span class="flex h-52 items-end justify-center gap-1.5" aria-hidden="true">
-                                            <span class="w-4 rounded-t-md bg-brand dark:bg-rose-400 sm:w-5" style="height: {{ 100 * $month['new'] / $chartAxisMax }}%"></span>
+                                            <span class="w-4 rounded-t-md bg-brand dark:bg-red-500 sm:w-5" style="height: {{ 100 * $month['new'] / $chartAxisMax }}%"></span>
                                             <span class="w-4 rounded-t-md bg-slate-400 sm:w-5" style="height: {{ 100 * $month['revision'] / $chartAxisMax }}%"></span>
                                         </span>
                                         <span class="mt-3 block text-sm font-medium rh-muted">{{ $month['label'] }}</span>
@@ -122,7 +122,7 @@
                 @foreach ($analytics['pipeline'] as $stage)
                     <button type="button" wire:click="setPipeline('{{ $stage['key'] }}')" aria-pressed="{{ $pipeline === $stage['key'] ? 'true' : 'false' }}" class="rounded-xl px-2 py-1.5 text-left hover:bg-brand-wash dark:hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand {{ $pipeline === $stage['key'] ? 'bg-brand-wash dark:bg-slate-800' : '' }}">
                         <span class="flex items-center justify-between gap-3 text-sm font-semibold"><span>{{ $stage['label'] }} @if ($pipeline === $stage['key'])<span class="ml-1 text-xs text-brand dark:text-rose-300">Selected</span>@endif</span><strong class="text-lg tabular-nums">{{ $stage['count'] }}</strong></span>
-                        <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true"><span class="block h-full rounded-full bg-brand dark:bg-rose-400" style="width: {{ 100 * $stage['count'] / $pipelineMax }}%"></span></span>
+                        <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true"><span class="block h-full rounded-full bg-brand dark:bg-red-500" style="width: {{ 100 * $stage['count'] / $pipelineMax }}%"></span></span>
                     </button>
                 @endforeach
             </div>
@@ -151,7 +151,7 @@
                                 <svg class="h-full w-full -rotate-90" viewBox="0 0 100 100" fill="none" aria-hidden="true">
                                     <circle cx="50" cy="50" r="42" stroke-width="7" class="stroke-slate-100 dark:stroke-slate-800" />
                                     @if ($achievementPercent > 0)
-                                        <circle cx="50" cy="50" r="42" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{{ 100 - min(100, $achievementPercent) }}" class="stroke-brand dark:stroke-rose-400" />
+                                        <circle cx="50" cy="50" r="42" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{{ 100 - min(100, $achievementPercent) }}" class="stroke-brand dark:stroke-red-500" />
                                     @endif
                                 </svg>
                                 <strong class="absolute inset-0 flex items-center justify-center text-3xl font-bold tabular-nums">{{ $metric['actual'] }}</strong>
@@ -203,7 +203,7 @@
                         <p class="break-words text-sm rh-muted">{{ $project['lead'] }}</p>
                         @if ($project['percentage'] !== null)
                             <strong class="block text-2xl font-bold tabular-nums text-brand dark:text-rose-300">{{ number_format($project['percentage'], 1) }}%</strong>
-                            <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="{{ $project['title'] }} budget utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ min(100, max(0, $project['percentage'])) }}" aria-valuetext="{{ $project['percentage'] }} percent reported utilization"><div class="h-full rounded-full bg-brand dark:bg-rose-400" style="width: {{ min(100, max(0, $project['percentage'])) }}%"></div></div>
+                            <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="{{ $project['title'] }} budget utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ min(100, max(0, $project['percentage'])) }}" aria-valuetext="{{ $project['percentage'] }} percent reported utilization"><div class="h-full rounded-full bg-brand dark:bg-red-500" style="width: {{ min(100, max(0, $project['percentage'])) }}%"></div></div>
                         @else
                             <p class="text-sm rh-muted">{{ $project['utilized'] !== null ? ($project['budget_availability'] === 'zero' ? 'Zero budget recorded; utilization unavailable' : 'Budget not recorded; utilization unavailable') : 'No utilization reported' }}</p>
                         @endif
@@ -237,7 +237,7 @@
                     class="grid w-full gap-2 rounded-lg border p-3 text-left hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:grid-cols-[15rem_minmax(0,1fr)_5rem] sm:items-center {{ $projectStatus === $stage['key'] ? 'border-brand bg-brand-wash dark:border-rose-400 dark:bg-slate-800' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800' }}">
                     <span class="text-sm font-medium">{{ $stage['label'] }} @if ($projectStatus === $stage['key'])<span class="block text-xs font-semibold text-brand dark:text-rose-300">Selected filter</span>@endif</span>
                     <span class="block h-5 overflow-hidden rounded bg-slate-100 dark:bg-slate-800" aria-hidden="true">
-                        <span class="block h-full rounded {{ $stage['key'] === 'delayed' ? 'bg-red-600 dark:bg-red-400' : ($stage['key'] === 'completed' ? 'bg-emerald-600 dark:bg-emerald-400' : ($stage['key'] === 'awaiting' ? 'bg-slate-500 dark:bg-slate-400' : 'bg-brand dark:bg-rose-400')) }}" style="width: {{ $share }}%"></span>
+                        <span class="block h-full rounded {{ $stage['key'] === 'delayed' ? 'bg-red-600 dark:bg-red-400' : ($stage['key'] === 'completed' ? 'bg-emerald-600 dark:bg-emerald-400' : ($stage['key'] === 'awaiting' ? 'bg-slate-500 dark:bg-slate-400' : 'bg-brand dark:bg-red-500')) }}" style="width: {{ $share }}%"></span>
                     </span>
                     <span class="text-sm font-semibold tabular-nums sm:text-right">{{ $stage['count'] }} <span class="text-xs font-normal rh-muted">({{ $share }}%)</span></span>
                 </button>

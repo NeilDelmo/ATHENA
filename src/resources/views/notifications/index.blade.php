@@ -36,7 +36,6 @@
     >
         <section class="overflow-hidden rounded-3xl bg-gray-950 text-white shadow-xl dark:border dark:border-slate-700">
             <div class="relative px-6 py-7 sm:px-8 lg:flex lg:items-center lg:justify-between lg:gap-8">
-                <div class="absolute inset-y-0 right-0 hidden w-72 bg-gradient-to-l from-red-700/30 to-transparent lg:block"></div>
                 <div class="relative mt-6 flex flex-wrap items-center gap-3 lg:mt-0 lg:justify-end">
                     <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3">
                         <p class="text-[10px] font-black uppercase tracking-wider text-gray-400">Needs your action</p>

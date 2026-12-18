@@ -69,7 +69,7 @@
                 <div class="space-y-4 p-5">
                     <p class="text-4xl font-bold tracking-tight tabular-nums text-brand dark:text-rose-300">{{ $budgetPercentage ?? '–' }}@if ($budgetPercentage !== null)<span class="text-xl">%</span>@endif</p>
                     <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="img" aria-label="{{ $budgetPercentage !== null ? $budgetPercentage.' percent budget utilization' : 'Budget utilization unavailable' }}">
-                        <div class="h-full rounded-full bg-brand dark:bg-rose-300" style="width: {{ max(0, min(100, $budgetPercentage ?? 0)) }}%"></div>
+                        <div class="h-full rounded-full bg-brand dark:bg-red-500" style="width: {{ max(0, min(100, $budgetPercentage ?? 0)) }}%"></div>
                     </div>
                     <dl class="grid grid-cols-2 gap-4">
                         <div><dt class="text-sm rh-muted">Reported spending</dt><dd class="mt-1 break-words font-semibold tabular-nums">{{ $reportedCount ? '₱'.number_format($utilized, 2) : 'Not reported' }}</dd></div>
@@ -82,7 +82,7 @@
                             <p class="text-sm tabular-nums rh-muted">{{ $completed }} of {{ $total }} completed · {{ $completionPercentage }}%</p>
                         </div>
                         <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true">
-                            <div class="h-full rounded-full bg-brand dark:bg-rose-300" style="width: {{ $completionPercentage }}%"></div>
+                            <div class="h-full rounded-full bg-brand dark:bg-red-500" style="width: {{ $completionPercentage }}%"></div>
                         </div>
                     </div>
                 </div>

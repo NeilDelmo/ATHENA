@@ -24,7 +24,7 @@
             <div class="flex min-w-0 items-center gap-3 sm:gap-5">
                 <div class="min-w-0 text-right">
                     <p class="max-w-52 break-words text-xs font-bold sm:max-w-72">{{ $user->name }}</p>
-                    <p class="mt-0.5 max-w-52 truncate text-xs text-red-100 sm:max-w-72">{{ $user->email }}</p>
+                    <p class="mt-0.5 max-w-52 truncate text-xs text-slate-100 sm:max-w-72">{{ $user->email }}</p>
                 </div>
                 <button id="workspace-theme-toggle" data-theme-toggle type="button" aria-label="Toggle light and dark theme" title="Toggle theme" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <svg class="h-5 w-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 15.75A9 9 0 118.25 2.25a7.5 7.5 0 0013.5 13.5z" /></svg>
@@ -63,11 +63,11 @@
                     @endphp
                     <article data-workspace-option="{{ $key }}" data-current-workspace="{{ $isCurrent ? 'true' : 'false' }}" @class([
                         'flex min-w-0 flex-col rounded-xl border p-5',
-                        'border-[#7A0019] bg-brand-wash dark:border-red-400 dark:bg-slate-700' => $isCurrent,
+                        'border-[#7A0019] bg-slate-50 dark:border-slate-400 dark:bg-slate-800' => $isCurrent,
                         'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900' => ! $isCurrent,
                     ]) aria-labelledby="{{ $titleId }}">
                         <div class="flex min-h-11 flex-wrap items-center justify-between gap-2">
-                            <span class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-[#7A0019] dark:bg-slate-800 dark:text-red-300">
+                            <span class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-[#7A0019] dark:bg-slate-800 dark:text-slate-200">
                                 @if ($key === 'vcrdes')
                                     <x-report-library-icon name="presentation" />
                                 @elseif ($key === 'research_head')
@@ -81,7 +81,7 @@
                                 @endif
                             </span>
                             @if ($isCurrent)
-                                <span data-current-workspace-badge class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#7A0019] dark:border-red-900 dark:bg-slate-900 dark:text-red-300">
+                                <span data-current-workspace-badge class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#7A0019] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200">
                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" /></svg>
                                     Current workspace
                                 </span>
@@ -95,7 +95,7 @@
                             <button id="{{ $titleId }}-action" type="submit" aria-labelledby="{{ $titleId }}-action {{ $titleId }}" @class([
                                 'inline-flex min-h-11 w-full items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0019] disabled:cursor-wait disabled:opacity-60 dark:focus-visible:outline-red-300',
                                 'border-[#7A0019] bg-[#7A0019] text-white hover:bg-[#5C0013] dark:border-red-700 dark:bg-red-700 dark:hover:bg-red-800' => $isCurrent,
-                                'border-slate-300 bg-white text-[#7A0019] hover:border-[#7A0019] hover:bg-gray-100 dark:border-slate-600 dark:bg-slate-800 dark:text-red-200 dark:hover:border-red-400 dark:hover:bg-slate-700' => ! $isCurrent,
+                                'border-slate-300 bg-white text-[#7A0019] hover:border-[#7A0019] hover:bg-gray-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-700' => ! $isCurrent,
                             ])>{{ $isCurrent ? 'Continue in workspace' : 'Enter workspace' }}</button>
                         </form>
                     </article>

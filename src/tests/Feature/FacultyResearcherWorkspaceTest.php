@@ -140,7 +140,7 @@ test('faculty researcher projects include only issued active and completed proje
         ->assertSeeHtml('data-project-progress class="w-full overflow-hidden')
         ->assertSeeHtml('data-project-progress-percent')
         ->assertSeeHtml('aria-valuenow="64"')
-        ->assertSeeHtml('from-red-300 via-red-500 to-red-700')
+        ->assertSeeHtml('h-2.5 rounded-full bg-brand dark:bg-slate-300')
         ->assertSeeHtml('style="width: 64%"')
         ->assertSeeHtml('data-project-action class="flex shrink-0 items-center justify-center')
         ->assertSeeHtml('border-[#7A0019] bg-[#7A0019] px-4 py-2.5 text-sm font-bold text-white')

@@ -85,6 +85,15 @@ test('faculty researchers can follow official calendar links and view published 
     $this->get(route('research-calls.reference-image', $private))->assertNotFound();
 });
 
+test('faculty calendar distinguishes the call dates from independent submissions', function () {
+    $this->actingAs($this->faculty)
+        ->get(route('research-calls.index', ['call' => $this->call->id]))
+        ->assertOk()
+        ->assertSeeText('These dates apply only to this call.')
+        ->assertSeeText('You can submit an independent proposal')
+        ->assertSeeText('Create proposal');
+});
+
 test('researcher schedule pages do not offer proposal actions unavailable in their workspace', function () {
     Role::findOrCreate('faculty_researcher');
     $this->faculty->assignRole('faculty_researcher');

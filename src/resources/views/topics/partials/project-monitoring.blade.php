@@ -183,7 +183,7 @@
         </div>
     @endif
         </div>
-        <dl data-project-monitoring-details class="grid grid-cols-2 gap-x-5 gap-y-4 border-b border-brand/15 bg-gray-50 px-5 py-5 dark:border-slate-700 dark:bg-slate-800 sm:grid-cols-4 sm:px-6">
+        <dl data-project-monitoring-details class="grid grid-cols-2 gap-x-5 gap-y-4 border-b border-slate-200 bg-gray-50 px-5 py-5 dark:border-slate-700 dark:bg-slate-800 sm:grid-cols-4 sm:px-6">
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Monitoring starts</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $window['start']->format('M j, Y') }}</dd></div>
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Project ends</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $projectHealth && ! $projectHealth['has_schedule'] ? 'Not recorded' : $window['end']->format('M j, Y') }}</dd></div>
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Next submission</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $nextSubmission }}</dd></div>

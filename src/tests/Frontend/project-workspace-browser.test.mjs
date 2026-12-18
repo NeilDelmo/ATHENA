@@ -240,7 +240,7 @@ test('project selection opens details on the right on mobile and desktop', async
                 Object.assign(project, { status: 'completion_pending', status_label: 'Completion pending', progress: 100 });
             });
             await expect(status).toHaveText('Completion pending');
-            await expect(status).toHaveCSS('color', dark ? 'rgb(254, 205, 211)' : 'rgb(122, 0, 25)');
+            await expect(status).toHaveCSS('color', dark ? 'rgb(226, 232, 240)' : 'rgb(122, 0, 25)');
             await expect(selected.getByRole('progressbar')).toHaveAttribute('value', '100');
             await selected.evaluate(element => {
                 const project = Alpine.$data(element).selectedProject;

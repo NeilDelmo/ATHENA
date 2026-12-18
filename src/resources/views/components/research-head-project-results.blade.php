@@ -40,7 +40,7 @@
                     <div><dt class="rh-muted">Reported completion</dt><dd class="mt-1 font-medium tabular-nums">{{ $project['progress'] !== null ? $project['progress'].'%' : 'Not reported' }}</dd></div>
                 </dl>
                 @if ($project['progress'] !== null)
-                    <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="{{ $project['title'] }} reported completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ min(100, max(0, $project['progress'])) }}"><div class="h-full rounded-full bg-brand dark:bg-rose-400" style="width: {{ min(100, max(0, $project['progress'])) }}%"></div></div>
+                    <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="{{ $project['title'] }} reported completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ min(100, max(0, $project['progress'])) }}"><div class="h-full rounded-full bg-brand dark:bg-red-500" style="width: {{ min(100, max(0, $project['progress'])) }}%"></div></div>
                 @endif
                 @foreach ($project['issues']->reject(fn ($issue) => $issue['type'] === 'delayed')->take(2) as $issue)
                     <a href="{{ $issue['url'] }}" class="monitoring-secondary-action !justify-start whitespace-normal break-words !text-left">{{ $issue['issue'] }}</a>

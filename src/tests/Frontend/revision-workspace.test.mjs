@@ -134,7 +134,7 @@ test('revision stepper shows current completed and upcoming steps without overfl
                     const states = await steps.evaluateAll((items) => items.map((item) => item.dataset.state));
                     assert.deepEqual(states, labels.map((_, index) => index + 1 < current ? 'complete' : (index + 1 === current ? 'current' : 'upcoming')));
                     const activeColor = await steps.nth(current - 1).locator('[data-revision-progress-mark]').evaluate((element) => getComputedStyle(element).backgroundColor);
-                    assert.equal(activeColor, dark ? 'rgb(251, 113, 133)' : 'rgb(122, 0, 25)');
+                    assert.equal(activeColor, dark ? 'rgb(203, 213, 225)' : 'rgb(122, 0, 25)');
                     if (current > 1) {
                         assert.equal(await steps.first().locator('[data-revision-progress-mark]').innerText(), '✓');
                         assert.equal(await steps.first().locator('[data-revision-progress-description]').innerText(), 'Completed');

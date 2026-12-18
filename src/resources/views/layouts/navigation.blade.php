@@ -12,7 +12,7 @@
     class="fixed inset-y-0 left-0 z-40 flex w-[76px] flex-col overflow-hidden rounded-r-[28px] bg-white/95 shadow-slate-900/10 backdrop-blur-xl dark:bg-slate-950/95 border-r border-slate-200/80 transition-colors duration-300 dark:border-slate-800/80 sm:w-[280px]"
 >
     <svg
-        class="pointer-events-none absolute inset-0 z-0 h-full w-full text-[#7A0019]/[0.035] dark:text-white/[0.025]"
+        class="pointer-events-none absolute inset-0 z-0 h-full w-full text-slate-700/[0.035] dark:text-white/[0.025]"
         aria-hidden="true"
     >
         <defs>
@@ -61,7 +61,7 @@
 
     <div
         class="pointer-events-none absolute inset-y-0 right-0 z-[1] w-px bg-gradient-to-b
-               from-transparent via-[#7A0019]/15 to-transparent dark:via-white/10"
+               from-transparent via-slate-300 to-transparent dark:via-white/10"
     ></div>
 
     <div
@@ -77,7 +77,7 @@
             title="ATHENA dashboard"
             aria-label="ATHENA dashboard"
         >
-            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 ring-1 ring-[#7A0019]/10 dark:bg-white/5 dark:ring-white/10">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                 <img
                     src="{{ asset('images/athenalogo-transparent.png') }}"
                     alt="ATHENA logo"
@@ -103,7 +103,7 @@
             aria-controls="app-sidebar-navigation"
             class="absolute right-3 top-6 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
                    text-slate-400 transition hover:bg-slate-100 hover:text-[#7A0019]
-                   focus:outline-none focus:ring-2 focus:ring-[#7A0019]/20
+                   focus:outline-none focus:ring-2 focus:ring-slate-400
                    dark:text-slate-500 dark:hover:bg-slate-900 dark:hover:text-white"
             aria-label="Collapse navigation menu"
             title="Collapse menu"
@@ -121,8 +121,8 @@
             :aria-expanded="$store.sidebar.open"
             aria-controls="app-sidebar-navigation"
             class="group inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl
-                   bg-slate-100 ring-1 ring-[#7A0019]/10 transition
-                   hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-[#7A0019]/20
+                   bg-slate-100 ring-1 ring-slate-200 transition
+                   hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400
                    dark:bg-white/5 dark:ring-white/10 dark:hover:bg-white/10"
             aria-label="Expand navigation menu"
             title="Expand menu"
@@ -134,7 +134,7 @@
             />
 
             <svg
-                class="hidden h-5 w-5 text-[#7A0019] group-hover:block dark:text-[#E7A5B2]"
+                class="hidden h-5 w-5 text-[#7A0019] group-hover:block dark:text-slate-200"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"

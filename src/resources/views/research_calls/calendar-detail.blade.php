@@ -73,7 +73,7 @@
 
                     @can('create', \App\Models\ProposalDraft::class)
                         <div class="mt-auto flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <p class="max-w-sm text-xs leading-5 text-slate-500 dark:text-slate-400">You can prepare a draft anytime. Submit while the call is open.</p>
+                            <p class="max-w-sm text-xs leading-5 text-slate-500 dark:text-slate-400">These dates apply only to this call. You can submit an independent proposal from <strong>New proposal</strong>.</p>
                             @if ($call->isAcceptingSubmissions())
                                 <a href="{{ route('faculty.proposal-drafts.create', ['research_call_id' => $call->id]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#800020] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#650019] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#800020] dark:focus-visible:outline-red-300">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>

@@ -20,9 +20,7 @@
         @apply rounded-md border-red-900 bg-red-950;
     }
     body:has([data-draft-page-header]) #app-sidebar > .pointer-events-none,
-    body:has([data-draft-page-header]) [data-app-topbar] > [aria-hidden="true"],
-    .athena-page-header:has([data-draft-page-header])::before,
-    .athena-page-header:has([data-draft-page-header])::after {
+    body:has([data-draft-page-header]) [data-app-topbar] > [aria-hidden="true"] {
         display: none;
     }
 
@@ -285,6 +283,31 @@ html :is(button, a, input[type="submit"], input[type="button"], [role="button"])
     outline-color: theme('colors.red.600');
 }
 
+/* Keep disabled primary actions opaque on both light and dark surfaces. */
+:root {
+    --disabled-fill: theme('colors.slate.200');
+    --disabled-border: theme('colors.slate.300');
+    --disabled-ink: theme('colors.slate.600');
+}
+
+html.dark {
+    --disabled-fill: theme('colors.slate.700');
+    --disabled-border: theme('colors.slate.600');
+    --disabled-ink: theme('colors.slate.300');
+}
+
+html :is(button, input[type="submit"], input[type="button"], [role="button"]):is(:disabled, [aria-disabled="true"]):is(
+    .bg-brand, .bg-red-600, .bg-red-700, .bg-red-800, .bg-red-900,
+    [class~="bg-[#7A0019]"], [class~="bg-[#7a0019]"], [class~="bg-[#800020]"],
+    .dashboard-action, .rh-button, .workspace-primary
+) {
+    background-color: var(--disabled-fill);
+    border-color: var(--disabled-border);
+    color: var(--disabled-ink);
+    box-shadow: none;
+    opacity: 1;
+}
+
 @layer components {
     .secondary-action {
         @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-slate-400 bg-white px-3 py-2 text-center text-sm font-semibold text-red-800 no-underline transition-colors [overflow-wrap:anywhere] hover:border-red-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:bg-slate-900 dark:text-red-200 dark:hover:border-red-700 dark:hover:bg-slate-800 dark:focus-visible:outline-red-300;
@@ -368,7 +391,7 @@ html :is(button, a, input[type="submit"], input[type="button"], [role="button"])
     }
 
     .quarterly-reports [data-report-controls]:has([aria-expanded="true"]) {
-        @apply border-brand/40 dark:border-rose-700;
+        @apply border-slate-400 dark:border-slate-500;
     }
 
     .quarterly-reports .monitoring-report-dot {
@@ -616,49 +639,6 @@ html :is(button, a, input[type="submit"], input[type="button"], [role="button"])
         }
     }
 
-    .athena-page-header::before,
-    .athena-page-header::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        height: 100%;
-        pointer-events: none;
-    }
-
-    .athena-page-header::before {
-        width: 62%;
-        background-image:
-            linear-gradient(to left, rgba(128, 0, 32, 0.14) 1px, transparent 1px),
-            linear-gradient(to top, rgba(128, 0, 32, 0.14) 1px, transparent 1px);
-        background-size: 26px 26px;
-        background-position: right bottom;
-        -webkit-mask-image: radial-gradient(ellipse at 100% 100%, #000 0%, rgba(0, 0, 0, 0.5) 35%, transparent 72%);
-        mask-image: radial-gradient(ellipse at 100% 100%, #000 0%, rgba(0, 0, 0, 0.5) 35%, transparent 72%);
-    }
-
-    .athena-page-header::after {
-        width: 48%;
-        background: radial-gradient(ellipse at 100% 100%, theme('colors.red.600 / 0.28') 0%, theme('colors.red.600 / 0.10') 40%, transparent 72%);
-    }
-
-    .dark .athena-page-header::before {
-        background-image:
-            linear-gradient(to left, rgba(128, 0, 32, 0.10) 1px, transparent 1px),
-            linear-gradient(to top, rgba(128, 0, 32, 0.10) 1px, transparent 1px);
-    }
-
-    .dark .athena-page-header::after {
-        background: radial-gradient(ellipse at 100% 100%, theme('colors.red.600 / 0.18') 0%, theme('colors.red.600 / 0.06') 40%, transparent 72%);
-    }
-
-    @media (max-width: 639px) {
-        .athena-page-header::before,
-        .athena-page-header::after {
-            width: 40%;
-        }
-    }
-
     .ntp-workspace {
         @apply bg-slate-100 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
     }
@@ -903,16 +883,6 @@ html :is(button, a, input[type="submit"], input[type="button"], [role="button"])
         padding-right: 0;
     }
     /* Analytics has a reading scale of its own; overview queues stay compact. */
-    .athena-page-header:has(.rh-analytics-header)::before,
-    .athena-page-header:has(.rh-analytics-header)::after {
-        display: none;
-    }
-
-    .athena-page-header:has([data-dashboard-header]:not([data-page-header-variant="hero"]))::before,
-    .athena-page-header:has([data-dashboard-header]:not([data-page-header-variant="hero"]))::after {
-        display: none;
-    }
-
     .dark .athena-page-header:has(.rh-analytics-header) {
         background-color: #0f172a !important;
         border-color: #334155;
@@ -1880,7 +1850,7 @@ html.dark :is([data-app-shell], [data-revision-embedded]) [class~="bg-purple-50/
 }
 
 html.dark :is([data-app-shell], [data-revision-embedded]) .text-red-700 {
-    color: rgb(252 165 165);
+    color: theme('colors.slate.300');
 }
 
 html.dark :is([data-app-shell], [data-revision-embedded]) .text-green-700,
@@ -1969,12 +1939,12 @@ html.dark :is([data-app-shell], [data-revision-embedded]) .hover\:bg-gray-100:ho
 html.dark .revision-target-cue {
     border-color: rgb(153 27 27);
     background: rgb(30 41 59);
-    color: rgb(254 202 202);
+    color: theme('colors.slate.200');
 }
 
 html.dark .revision-target-active {
-    outline-color: rgb(248 113 113) !important;
-    box-shadow: 0 0 0 8px rgb(127 29 29 / 0.5) !important;
+    outline-color: theme('colors.slate.300') !important;
+    box-shadow: 0 0 0 8px rgb(71 85 105 / 0.5) !important;
 }
 
 
@@ -2037,10 +2007,10 @@ html.dark .revision-target-active {
 .revision-location-button:disabled, .revision-location-confirm button:disabled { cursor: wait; opacity: .6; }
 html.dark .revision-comment-context { color: #94a3b8; }
 html.dark .revision-comment-context p:first-child { color: #cbd5e1; }
-html.dark .revision-feedback-and-response .revision-reviewer-comment { border-color: #fb7185; background: #351d2c; color: #f1f5f9; }
+html.dark .revision-feedback-and-response .revision-reviewer-comment { border-color: #94a3b8; background: #1e293b; color: #f1f5f9; }
 html.dark :is(.revision-location-button, .revision-location-confirm button) { border-color: #475569; background: #1e293b; color: #e2e8f0; }
-html.dark :is(.revision-location-button, .revision-location-confirm button):hover { border-color: #fb7185; background: #351d2c; }
-html.dark :is(.revision-location-button, .revision-location-confirm button):focus-visible { outline-color: #fb7185; }
+html.dark :is(.revision-location-button, .revision-location-confirm button):hover { border-color: #94a3b8; background: #1e293b; }
+html.dark :is(.revision-location-button, .revision-location-confirm button):focus-visible { outline-color: #94a3b8; }
 html.dark .revision-resolution-panel { border-color: #334155; }
 .revision-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-shrink: 0; padding: .625rem 1rem; border-bottom: 1px solid #e2e8f0; }
 .revision-editor-frame, .revision-pdf-frame { display: block; width: 100%; flex: 1; min-height: 0; border: 0; background: white; }
@@ -2089,7 +2059,7 @@ html.dark .revision-resolution-panel { border-color: #334155; }
 .revision-comment-response-paper:modal .revision-comment-response-paper-content { flex: 1; cursor: auto; }
 .revision-comment-response-paper:modal .revision-pdf-viewer { height: 100%; }
 html.dark .revision-comment-response-paper { border-color: #475569; background: #0f172a; }
-html.dark .revision-comment-response-paper-content:focus-visible { outline-color: #fb7185; }
+html.dark .revision-comment-response-paper-content:focus-visible { outline-color: #94a3b8; }
 @media (max-width: 639px) {
     .revision-comment-response-paper:modal { inset: .5rem; width: calc(100% - 1rem); height: calc(100dvh - 1rem); }
     .revision-comment-response-paper .revision-pdf-pages { padding: .5rem; scrollbar-gutter: auto; }
@@ -2101,12 +2071,12 @@ html.dark .revision-response-heading { border-color: #334155; }
 html.dark .revision-feedback-count { background: #1e293b; }
 html.dark .revision-feedback, html.dark .revision-paper-tabs { background: #020617; }
 html.dark .revision-paper-tabs button { color: #94a3b8; }
-html.dark .revision-paper-tabs button[aria-pressed='true'] { background: #1e293b; color: #fecdd3; }
+html.dark .revision-paper-tabs button[aria-pressed='true'] { background: #1e293b; color: #e2e8f0; }
 html.dark :is(.revision-reference-footer button, .revision-editor-heading button, .revision-action-options label, [data-revision-reference-dismiss], .revision-response-heading button) { border-color: #475569; color: #cbd5e1; }
-html.dark .revision-action-options label:has(input:checked) { border-color: #fb7185; color: #fecdd3; background: rgb(51 65 85); }
+html.dark .revision-action-options label:has(input:checked) { border-color: #94a3b8; color: #e2e8f0; background: rgb(51 65 85); }
 html.dark .revision-frame-loading { background: rgb(15 23 42 / .94); color: #cbd5e1; }
 .revision-dialog :is(button, input, textarea, select, summary):focus-visible { outline: 2px solid #7a0019; outline-offset: 2px; }
-html.dark .revision-dialog :is(button, input, textarea, select, summary):focus-visible { outline-color: #fb7185; }
+html.dark .revision-dialog :is(button, input, textarea, select, summary):focus-visible { outline-color: #94a3b8; }
 @media (min-width: 1280px) {
     .revision-responses-visible { grid-template-columns: clamp(15rem, 24%, 23rem) minmax(0, 1fr) clamp(20rem, 25%, 24rem); }
 }

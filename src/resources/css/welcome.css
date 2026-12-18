@@ -6,21 +6,17 @@ html {
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.hero-maroon-accent {
-    background: radial-gradient(ellipse at right bottom, rgb(122 0 25 / 0.92) 0%, rgb(122 0 25 / 0.68) 26%, rgb(122 0 25 / 0.2) 52%, transparent 72%);
-}
-
 .landing-section {
     position: relative;
 }
 
 .landing-section--people {
     background: #f8fafc;
-    border-block: 1px solid rgb(122 0 25 / 0.08);
+    border-block: 1px solid #e2e8f0;
 }
 
 .landing-stat-card {
-    border-left: 2px solid rgb(122 0 25 / 0.16);
+    border-left: 2px solid #cbd5e1;
     padding-left: 1rem;
 }
 
