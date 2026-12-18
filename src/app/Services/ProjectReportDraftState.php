@@ -15,7 +15,10 @@ class ProjectReportDraftState
     public function forEditor(TopicProposal $topic, User $user, string $kind, ?string $reportingDate, int $source = 0): array
     {
         $schedule = app(MonitoringQuarterService::class);
-        $reportingDate ??= $kind === 'terminal' ? null : $schedule->projectPeriods($topic)->first()['end']->toDateString();
+        if ($kind !== 'terminal' && $reportingDate === null) {
+            $periodEnd = $schedule->projectPeriods($topic)->first()['end'] ?? null;
+            $reportingDate = $periodEnd?->toDateString();
+        }
         $period = $kind !== 'terminal' && filled($reportingDate) ? $schedule->forDate($reportingDate, $topic) : null;
         $query = $kind === 'monitoring' ? ProjectProgressReport::query()->whereBelongsTo($topic, 'topic')
             : ProjectNarrativeReport::query()->whereBelongsTo($topic, 'topic')->where('report_type', $kind);

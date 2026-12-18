@@ -38,6 +38,7 @@ import '../css/secretary-workspace.css';
 import '../css/report-library.css';
 import initializeAnnouncementImageUploads from './announcement-image-upload';
 import { projectDocumentDrawer } from './project-document-drawer';
+import { finalDeliverables, deliverableUpload, deliverableThumbnail } from './final-deliverables';
 import { projectStatusManager } from './project-status-manager';
 import { projectWorkspace, projectRecordsPage } from './project-workspace';
 import { proposalSignedUploads } from './proposal-signed-uploads';
@@ -214,6 +215,9 @@ Alpine.store('researchSupport', {
 Alpine.data('journalFinder', journalFinder);
 Alpine.data('projectDissemination', projectDissemination);
 Alpine.data('projectDocumentDrawer', projectDocumentDrawer);
+Alpine.data('finalDeliverables', finalDeliverables);
+Alpine.data('deliverableUpload', deliverableUpload);
+Alpine.data('deliverableThumbnail', deliverableThumbnail);
 Alpine.data('projectStatusManager', projectStatusManager);
 Alpine.data('projectWorkspace', projectWorkspace);
 Alpine.data('projectRecordsPage', projectRecordsPage);
@@ -2365,13 +2369,13 @@ Alpine.store('researchAssistant', {
     },
 
     starterPromptHeading() {
-        return this.hasStarterPrompts() ? 'Let’s move your research forward.' : 'What are we working on?';
+        return this.hasStarterPrompts() ? 'What would you like to work on?' : 'How can I help with your research?';
     },
 
     starterPromptDescription() {
         return this.hasStarterPrompts()
-            ? 'Pick a starting point below, or ask a question of your own.'
-            : 'Talk through an idea, review your work, or add a project for answers grounded in its saved records.';
+            ? 'Choose a task or ask a question about your research.'
+            : 'Select a question to edit it, or add a project to ask about its records.';
     },
 
     capturePaperField(target) {
@@ -2556,7 +2560,10 @@ Alpine.store('researchAssistant', {
             const input = this.drawerOpen
                 ? document.getElementById('research-assistant-drawer-message')
                 : document.getElementById('research-assistant-message');
-            input?.focus();
+            if (input) {
+                this.resizeComposer({ currentTarget: input });
+                input.focus();
+            }
         });
     },
 
@@ -3463,7 +3470,7 @@ Alpine.store('researchAssistant', {
             if (requestSequence === this.requestSequence) {
                 this.isLoading = false;
                 this.abortController = null;
-                this.scrollToLatest();
+                this.scrollToLatest({ revealReply: true });
                 await this.saveConversation();
                 if (paperToOpen && requestSequence === this.requestSequence) await this.openLiteraturePaper(paperToOpen);
             }
@@ -3667,10 +3674,17 @@ Alpine.store('researchAssistant', {
         });
     },
 
-    scrollToLatest() {
+    scrollToLatest({ revealReply = false } = {}) {
         window.setTimeout(() => {
             document.querySelectorAll('[data-assistant-messages]').forEach((container) => {
-                if (container.offsetParent !== null) {
+                if (!container.clientHeight) return;
+                if (revealReply && container.hasAttribute('data-reading-earlier')) return;
+
+                const reply = revealReply && container.querySelector('[data-assistant-thread] article:last-of-type[data-role="assistant"]');
+                if (reply) {
+                    const top = reply.getBoundingClientRect().top - container.getBoundingClientRect().top;
+                    container.scrollTop += top - 20;
+                } else {
                     container.scrollTop = container.scrollHeight;
                 }
             });

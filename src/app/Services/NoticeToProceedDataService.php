@@ -11,6 +11,8 @@ use NumberFormatter;
 
 class NoticeToProceedDataService
 {
+    public const QUARTERLY_REPORTING_REQUIREMENT = 'For each project quarter, the project leader shall submit the Monitoring Tool and the Progress Report to the Research Office Secretary.';
+
     /** @return array<string, mixed> */
     public function defaults(TopicProposal $topic): array
     {
@@ -125,6 +127,7 @@ class NoticeToProceedDataService
             'END_DATE' => $this->formatDate($data['approved_end_date']),
             'BUDGET_WORDS' => $this->moneyInWords($budget),
             'BUDGET_AMOUNT' => number_format($budget, 2),
+            'QUARTERLY_REPORTING_REQUIREMENT' => self::QUARTERLY_REPORTING_REQUIREMENT,
             'ISSUING_OFFICER_NAME' => (string) $data['issuing_officer_name'],
             'ISSUING_OFFICER_TITLE' => (string) $data['issuing_officer_title'],
             'ISSUING_OFFICER_COMMITTEE_ROLE' => (string) $data['issuing_officer_committee_role'],

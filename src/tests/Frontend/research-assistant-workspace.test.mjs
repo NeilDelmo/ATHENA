@@ -14,7 +14,7 @@ const methodSource = name => {
     return app.slice(match.index, match.index + match[0].length);
 };
 const uiMethods = ['renderMessage', 'selectedContext', 'hasPaperContext', 'paperContextLabel', 'hasConversation',
-    'hasContextOptions', 'resizeComposer', 'handleComposerKeydown', 'closeDocumentPicker', 'sourceUrl',
+    'hasContextOptions', 'usePrompt', 'messageLengthNotice', 'scrollToLatest', 'resizeComposer', 'handleComposerKeydown', 'closeDocumentPicker', 'sourceUrl',
     'contextPayload', 'replyContext', 'clearConversation', 'selectProjectContext', 'stop',
     'openWorkspace', 'collapseWorkspace', 'closeWorkspace', 'closeDrawer', 'copyMessage']
     .map(methodSource).join('\n');
@@ -96,7 +96,7 @@ async function mountWorkspace(page, css, fixture, draft) {
         return surfaces.map(surface => surface.outerHTML).join('');
     }, { html: fixture, withDrawer: Boolean(draft.withDrawer) });
     await page.setContent(`<!doctype html><html class="${draft.dark ? 'dark' : ''}"><head><style>${css}\n[x-cloak]{display:none!important}</style></head><body x-data class="font-sans" style="height:100dvh;overflow:hidden" data-app-shell>${workspace}</body></html>`);
-    await page.addScriptTag({ content: `${helpers}\n${markdown}\n${citations}\n
+    await page.addScriptTag({ content: `const researchAssistantMessageLimit = 8000;\n${helpers}\n${markdown}\n${citations}\n
         document.addEventListener('alpine:init', () => Alpine.data('researchAssistantCitations', researchAssistantCitations));
         document.addEventListener('alpine:init', () => Alpine.store('researchAssistant', {
             ...({${uiMethods}}), ...researchAssistantReview(),
@@ -117,7 +117,7 @@ async function mountWorkspace(page, css, fixture, draft) {
             currentConversationId: 8, historyLoading: false, historyLoadError: '', historySearchOpen: false,
             historySearchLoading: false, historySearchResults: [], historySearchQuery: '',
             copiedConversation: false, copiedMessageId: null,
-            canSelectDocuments() { return false; }, hasLiveFormContext() { return false; },
+            literatureBusy() { return this.isLoading; }, canSelectDocuments() { return false; }, hasLiveFormContext() { return false; },
             formatHistoryDate() { return 'Yesterday'; }, starterPrompts() { return []; },
             hasStarterPrompts() { return false; }, starterPromptHeading() { return 'Research support'; },
             starterPromptDescription() { return 'Choose a proposal to begin.'; },
@@ -133,7 +133,7 @@ async function mountWorkspace(page, css, fixture, draft) {
                 return Promise.resolve();
             },
             currentPageScope() { return 'review'; }, formContext() { return null; },
-            resetComposers() {}, scrollToLatest() {}, syncPageScroll() {},
+            resetComposers() {}, syncPageScroll() {},
             setError(title, message) { this.errorTitle = title; this.error = message; },
             retry() { window.workspaceRetryCalls = (window.workspaceRetryCalls || 0) + 1; },
             openConversation() {}, loadHistory() {}, openHistorySearch() {}, closeHistorySearch() {},
@@ -144,6 +144,69 @@ async function mountWorkspace(page, css, fixture, draft) {
     await expect(page.locator('[data-assistant-composer]:visible')).toBeVisible();
     return review;
 }
+
+test('sample questions, long replies and scroll position work in both chat layouts', { timeout: 90000 }, async () => {
+    const fixture = readFileSync(resolve('storage/framework/testing/research-assistant.html'), 'utf8');
+    const { css } = await postcss([tailwindcss(loadConfig(resolve('tailwind.config.js')))])
+        .process(readFileSync(resolve('resources/css/app.css'), 'utf8'), { from: undefined });
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        for (const [width, drawer] of [[375, true], [1280, false]]) {
+            const page = await browser.newPage({ viewport: { width, height: 812 }, reducedMotion: 'reduce' });
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await mountWorkspace(page, css, fixture, { dark: drawer, isDraft: false, withDrawer: true });
+            await page.evaluate(drawer => {
+                const store = Alpine.store('researchAssistant');
+                Object.assign(store, { messages: [], contextEnabled: false, selectedContextId: 0,
+                    reviewContext: null, workspaceOpen: !drawer, drawerOpen: drawer });
+            }, drawer);
+            const root = page.locator(drawer ? '#research-assistant-panel' : '[data-assistant-workspace]');
+            const sample = root.getByRole('button', { name: /Which reports do I need/ });
+            await sample.click();
+            const composer = root.locator('[data-assistant-composer]');
+            await expect(composer).toBeFocused();
+            await expect(composer).toHaveValue('Which reports do I need to submit each quarter?');
+            await expect(sample).toBeDisabled();
+            await page.evaluate(() => {
+                const store = Alpine.store('researchAssistant');
+                store.messages = [{ id: 7, role: 'user', content: store.draft }];
+                store.draft = '';
+                store.isLoading = true;
+            });
+            await expect(root.getByLabel('Athena is preparing a response')).toBeVisible();
+            await page.evaluate(() => {
+                const store = Alpine.store('researchAssistant');
+                store.isLoading = false;
+                store.messages.push({ id: 8, role: 'assistant', content: 'First paragraph.\n\n| Report | Action | Deadline |\n| --- | --- | --- |\n| Quarterly | Submit | June |\n\n' + 'Details.\n\n'.repeat(50) });
+                store.scrollToLatest({ revealReply: true });
+            });
+            const log = root.getByRole('log');
+            const response = log.locator('[data-assistant-response]:visible').first();
+            await expect.poll(async () => Math.round((await response.boundingBox()).y - (await log.boundingBox()).y)).toBe(20);
+            await expect(log.getByText('First paragraph.')).toBeInViewport();
+            await expect(log.getByRole('table')).toBeVisible();
+            assert.ok(await log.evaluate(element => element.scrollWidth <= element.clientWidth));
+            const jump = root.getByRole('button', { name: 'Jump to latest message' });
+            await jump.click();
+            await expect(jump).toBeHidden();
+            await log.evaluate(el => { el.scrollTop = 85; });
+            await expect(log).toHaveAttribute('data-reading-earlier', '');
+            await page.evaluate(async () => {
+                const store = Alpine.store('researchAssistant');
+                store.messages.push({ id: 9, role: 'user', content: 'Next steps?' }, { id: 10, role: 'assistant', content: 'Review the report.' });
+                store.scrollToLatest({ revealReply: true });
+                await new Promise(resolve => setTimeout(resolve, 0));
+            });
+            await expect(log.getByText('Review the report.')).not.toBeInViewport();
+            assert.equal(await log.evaluate(el => el.scrollTop), 85);
+            await jump.click();
+            await expect(log.getByText('Review the report.')).toBeInViewport();
+            assert.deepEqual(errors, []);
+            await page.close();
+        }
+    } finally { await browser.close(); }
+});
 
 test('the full Athena workspace remains compact, readable, and usable across themes and screen sizes', async () => {
     const fixture = readFileSync(resolve('storage/framework/testing/research-assistant.html'), 'utf8');
@@ -177,48 +240,20 @@ test('the full Athena workspace remains compact, readable, and usable across the
                     assert.equal(visibleTitles, 1, 'The composer shows the selected proposal title once');
                     if (isDraft) await expect(composer.locator('[data-assistant-project-picker]')).toBeHidden();
                     const thread = page.locator('[data-assistant-thread]');
-                    const surfaces = await page.evaluate(() => Object.fromEntries([
-                        ['canvas', '[data-assistant-messages]'], ['answer', '[data-assistant-response]'],
-                        ['composer', '[data-assistant-composer-shell]'], ['sidebar', '[data-assistant-history-sidebar]'],
-                    ].map(([name, selector]) => {
-                        const element = Array.from(document.querySelectorAll(selector))
-                            .find(candidate => candidate.checkVisibility()) || document.querySelector(selector);
-                        const style = getComputedStyle(element);
-                        return [name, { color: style.backgroundColor.match(/[\d.]+/g).map(Number),
-                            opacity: Number(style.opacity), borderWidth: parseFloat(style.borderLeftWidth),
-                            borderColor: style.borderLeftColor.match(/[\d.]+/g).map(Number),
-                            borders: ['Top', 'Right', 'Bottom', 'Left'].map(edge => ({
-                                width: parseFloat(style[`border${edge}Width`]),
-                                color: style[`border${edge}Color`].match(/[\d.]+/g).map(Number),
-                            })),
-                            padding: parseFloat(style.paddingLeft), radius: parseFloat(style.borderTopLeftRadius) }];
-                    })));
-                    assert.deepEqual(surfaces.canvas.color.slice(0, 3), dark ? [12, 10, 9] : [238, 236, 232],
-                        'The conversation canvas has a visible solid warm-neutral background');
-                    assert.deepEqual(surfaces.answer.color.slice(0, 3), dark ? [28, 25, 23] : [255, 255, 255],
-                        'The answer has its own opaque reading surface');
-                    for (const [name, surface] of Object.entries(surfaces)) {
-                        assert.equal(surface.color[3] ?? 1, 1, `${name} background is opaque`);
-                        assert.equal(surface.opacity, 1, `${name} surface has no transparency`);
+                    const canvas = page.locator('[data-assistant-messages]');
+                    const answer = thread.locator('[data-assistant-response]:visible');
+                    const surface = dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)';
+                    await expect(canvas).toHaveCSS('background-color', surface);
+                    await expect(answer).toHaveCSS('background-color', surface);
+                    await expect(answer).toHaveCSS('border-width', '0px');
+                    await expect(thread.locator('[data-assistant-user-message]:visible'))
+                        .toHaveCSS('background-color', dark ? 'rgb(51, 65, 85)' : 'rgb(241, 245, 249)');
+                    await expect(composer).toHaveCSS('border-width', '1px');
+                    await expect(composer).toHaveCSS('background-color', dark ? 'rgb(30, 41, 59)' : 'rgb(255, 255, 255)');
+                    if (width === 1440) {
+                        assert.ok((await thread.boundingBox()).width > 768);
+                        assert.ok(Math.abs((await answer.boundingBox()).width - (await composer.boundingBox()).width) < 2);
                     }
-                    const colorDistance = (first, second) => Math.hypot(...first.slice(0, 3)
-                        .map((channel, index) => channel - second[index]));
-                    assert.ok(colorDistance(surfaces.canvas.color, surfaces.answer.color) >= 24,
-                        'The answer is visibly distinct from the surrounding canvas in both themes');
-                    assert.ok(surfaces.answer.borderWidth >= 1
-                        && colorDistance(surfaces.answer.borderColor, surfaces.answer.color) >= 24,
-                    'The answer has a clearly visible border');
-                    for (const border of surfaces.answer.borders) {
-                        assert.equal(border.width, 1, 'The answer has the same quiet 1px border on all four edges');
-                        assert.deepEqual(border.color.slice(0, 3), dark ? [68, 64, 60] : [214, 211, 209],
-                            'All answer borders use the same neutral stone color');
-                    }
-                    assert.ok(surfaces.answer.padding >= 16 && surfaces.answer.radius >= 12,
-                        'The answer gives its content a comfortable inset and distinct surface');
-                    assert.equal(await thread.locator('[data-assistant-user-message]:visible').evaluate(element =>
-                        getComputedStyle(element).backgroundColor), dark ? 'rgb(41, 37, 36)' : 'rgb(245, 245, 244)',
-                    'Message surfaces use opaque warm neutrals');
-                    if (width === 1440) assert.ok((await thread.boundingBox()).width > 768, 'Desktop conversation uses the available width');
                     const summary = thread.getByText(review.summary, { exact: true });
                     await expect(summary).toBeVisible();
                     const fontSize = await summary.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
@@ -346,7 +381,7 @@ test('the full Athena workspace remains compact, readable, and usable across the
                         background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color,
                     }));
                     assert.ok(retryStyles.border >= 1);
-                    assert.equal(retryStyles.background, 'rgb(127, 29, 29)');
+                    assert.equal(retryStyles.background, 'rgb(122, 0, 25)');
                     assert.equal(retryStyles.color, 'rgb(255, 255, 255)');
                     await page.evaluate(() => { Alpine.store('researchAssistant').retryAfter = 5; });
                     await expect(retry).toHaveText('Retry in 5s');

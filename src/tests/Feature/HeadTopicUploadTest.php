@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\CommentResponseFeedback;
 use App\Services\ProposalFormVerifier;
 use App\Services\ProposalPackageService;
+use App\Services\WorkspaceActionItems;
 use App\Support\InitialScreeningSubmissionOrder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Process;
@@ -1494,6 +1495,12 @@ test('Research Head can return a signing-stage paper to revision and supersede i
         ->where('source_data->purpose', ProposalVersionFile::HEAD_UPLOAD_PURPOSE_SIGNED)
         ->sole();
 
+    $this->actingAs($this->faculty)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY])
+        ->get(route('topics.show', $this->topic))->assertOk()->assertSee('Signed copy on file')
+        ->assertDontSee(route('topics.versions.files.signing-copy', [$this->topic, $this->version, $workPlan]), false);
+    $this->get(route('topics.versions.files.signing-copy', [$this->topic, $this->version, $signedCopy]))->assertNotFound();
+    $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD]);
+
     $workPlan->annotations()->create([
         'reviewer_id' => $this->head->id,
         'annotation_type' => ProposalFileAnnotation::TYPE_AREA,
@@ -1519,6 +1526,65 @@ test('Research Head can return a signing-stage paper to revision and supersede i
     ])->actingAs($this->faculty)
         ->get(route('topics.versions.files.download', [$this->topic, $this->version, $signedCopy]))
         ->assertNotFound();
+    $this->get(route('topics.versions.files.signing-copy', [$this->topic, $this->version, $workPlan]))->assertForbidden();
+    $this->get(route('topics.show', $this->topic))->assertOk()->assertDontSee('id="papers-for-signing"', false)
+        ->assertDontSee('/signing-copy', false);
+});
+
+test('faculty download only the three papers cleared by LREC and return them to the secretary', function () {
+    recordApprovedProposalAssessments($this->version);
+    $this->topic->update(['status' => TopicProposal::STATUS_LREC_REVIEW, 'review_stage' => 'lrec']);
+    $files = $this->version->files()->get();
+    $workPlan = $files->firstWhere('document_type', ProposalVersionFile::TYPE_WORK_PLAN);
+    $workPlan->update(['original_filename' => 'corrected.docx', 'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
+    $url = fn ($file) => route('topics.versions.files.signing-copy', [$this->topic, $this->version, $file]);
+    $page = route('topics.show', $this->topic);
+
+    $this->actingAs($this->faculty)->get($page)->assertOk()->assertDontSee('Papers for signing');
+    $this->get($url($workPlan))->assertForbidden();
+
+    $this->actingAs($this->head)->patch(route('research_head.topics.updateStatus', $this->topic), [
+        'status' => TopicProposal::STATUS_READY_FOR_SIGNATURE,
+        'lrec_clearance_confirmed' => '1',
+    ])->assertSessionHasNoErrors();
+
+    $this->get($url($workPlan))->assertForbidden();
+    ($this->asSigningStaff)()->get($page)->assertOk()->assertSee('View cleared copy')
+        ->assertSee(route('topics.versions.files.view', [$this->topic, $this->version, $workPlan]), false);
+
+    $response = $this->actingAs($this->faculty)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY])
+        ->get($page)->assertOk()->assertSee('Papers for signing')->assertDontSee('data-signed-paper-input', false);
+    expect(collect(app(WorkspaceActionItems::class)->for($this->faculty))->pluck('url'))
+        ->toContain($page.'#papers-for-signing');
+    foreach ($files as $file) {
+        if (! in_array($file->document_type, ['detailed_proposal', 'work_plan', 'line_item_budget'], true)) {
+            $response->assertDontSee($url($file), false);
+            $this->get($url($file))->assertNotFound();
+
+            continue;
+        }
+
+        $response->assertSee($url($file), false);
+        $download = $this->get($url($file))->assertDownload()->assertHeader('Content-Type', 'application/pdf');
+        expect($download->streamedContent())->toBe($file->isPdf() ? $file->document_type : "%PDF-1.7\n".hash('sha256', $file->document_type));
+    }
+    $this->postJson(route('topics.head-uploads.store', $this->topic), [
+        'purpose' => ProposalVersionFile::HEAD_UPLOAD_PURPOSE_SIGNED,
+        'source_file_id' => $workPlan->id,
+        'review_file' => UploadedFile::fake()->create('signed.pdf', 100, 'application/pdf'),
+    ])->assertForbidden();
+
+    $outsider = User::factory()->create();
+    $outsider->assignRole('faculty');
+    $this->actingAs($outsider)->get($url($workPlan))->assertForbidden();
+    $this->actingAs($this->faculty);
+    Storage::disk('local')->delete($workPlan->file_path);
+    $this->get($url($workPlan))->assertNotFound();
+    $this->get($page)->assertOk()->assertSee('The cleared set is unavailable.')->assertDontSee('/signing-copy', false);
+    Storage::disk('local')->put($workPlan->file_path, $workPlan->document_type);
+    $this->topic->reviews()->where('decision', TopicProposal::STATUS_READY_FOR_SIGNATURE)->update(['signature_superseded_at' => now()]);
+    $this->get($url($workPlan))->assertNotFound();
+    $this->get($page)->assertOk()->assertDontSee($url($workPlan), false);
 });
 
 test('a cleared proposal moves to final signing without a manual approval step', function () {
@@ -1542,7 +1608,7 @@ test('a cleared proposal moves to final signing without a manual approval step',
         ->assertSee('@submit.prevent="submitDecision"', false)
         ->assertSee('Required signed proposal papers')
         ->assertSee('Required signed assessment forms')
-        ->assertSee('All five listed documents require signed PDFs before final release.')
+        ->assertSee('Clearance lets faculty download the three proposal papers for signing.')
         ->assertDontSee('Approve proposal');
 
     $document = new DOMDocument;
@@ -1592,7 +1658,7 @@ test('a cleared proposal moves to final signing without a manual approval step',
         ])
         ->assertRedirect(route('topics.show', $this->topic).'#proposal-review')
         ->assertSessionHas('topic_tab', 'review')
-        ->assertSessionHas('success', 'LREC cleared. The Research Office Secretary will prepare and release the signed documents and Notice to Proceed.');
+        ->assertSessionHas('success', 'LREC cleared. Faculty can now download the papers for signing and return them to the Research Office Secretary.');
 
     expect($this->signingStaff->notifications()->sole()->data['title'])->toBe('Notice to Proceed ready to prepare')
         ->and($coordinator->notifications()->count())->toBe(0)

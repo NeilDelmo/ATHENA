@@ -85,7 +85,7 @@ class ProjectDocumentController extends Controller
                 $stored->update([
                     'title' => ProjectDocument::FINAL_DELIVERABLE_TYPES[$validated['deliverable_type']],
                     'deliverable_type' => $validated['deliverable_type'],
-                    'similarity_percentage' => $validated['similarity_percentage'] ?? null,
+                    'similarity_percentage' => $request->similarityPercentage(),
                     'review_status' => ProjectDocument::REVIEW_PENDING,
                 ]);
             });

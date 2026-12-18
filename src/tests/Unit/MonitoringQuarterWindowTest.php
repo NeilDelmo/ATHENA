@@ -8,6 +8,26 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
+test('a missing or invalid project schedule cannot open quarterly or terminal submissions', function (array $dates) {
+    $this->travelTo(now()->setDate(2026, 10, 1)->startOfDay());
+    $topic = new TopicProposal([
+        'notice_to_proceed_issued_at' => '2025-01-01',
+        'notice_to_proceed_data' => $dates,
+    ]);
+    $schedule = app(MonitoringQuarterService::class);
+
+    expect($schedule->reportingWindow($topic)['end'])->toBeNull()
+        ->and($schedule->projectPeriods($topic))->toBeEmpty()
+        ->and($schedule->canSubmitForDate($topic, '2025-03-31'))->toBeFalse()
+        ->and($schedule->terminalOpensAt($topic))->toBeNull()
+        ->and($schedule->canSubmitTerminal($topic))->toBeFalse();
+})->with([
+    'no dates or duration' => [[]],
+    'invalid start' => [['approved_start_date' => 'invalid', 'approved_duration_months' => 3]],
+    'invalid end' => [['approved_end_date' => 'invalid', 'approved_duration_months' => 3]],
+    'end before start' => [['approved_start_date' => '2025-04-01', 'approved_end_date' => '2025-03-31']],
+]);
+
 test('quarter list covers the released project period across years and allows late reporting', function () {
     $this->travelTo(now()->setDate(2026, 9, 7)->startOfDay());
     $topic = new TopicProposal([
@@ -19,7 +39,8 @@ test('quarter list covers the released project period across years and allows la
     expect($rows->map(fn ($row) => $row['year'].'-'.$row['label'])->sort()->values()->all())
         ->toBe(['2025-Q1', '2026-Q2', '2026-Q3'])
         ->and($rows->firstWhere('label', 'Q3')['reporting_date'])->toBe('2026-08-10')
-        ->and($rows->firstWhere('year', 2025)['reporting_date'])->toBe('2026-02-19');
+        ->and($rows->firstWhere('year', 2025)['start']->toDateString())->toBe('2025-11-15')
+        ->and($rows->firstWhere('year', 2025)['reporting_date'])->toBe('2026-02-14');
 });
 
 test('a future project start does not open the current calendar quarter early', function () {

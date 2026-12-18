@@ -59,7 +59,7 @@ test('an older RMS form without editing state must reload before retrying its ed
 test('research head can open the quarterly monitoring workspace with missing colleges clearly shown', function () {
     $response = $this->get(route('research_head.rms-quarterly-reports.index', $this->period))
         ->assertOk()->assertViewIs('research_head.rms-quarterly-reports.index')
-        ->assertSeeText('RMS quarterly report · Q3 2026')->assertSeeText('Awaiting college reports')
+        ->assertSeeText('RMS quarterly report · Q3 2026')->assertSeeText('Waiting for all colleges to submit')->assertSeeText('6 pending')
         ->assertSeeText(User::COLLEGES['CICS'])
         ->assertViewHas('reportStatus', fn (array $status): bool => ! $status['ready'] && $status['submitted_count'] === 0 && $status['total_count'] === 6)
         ->assertSee(route('research_head.quarterly-reports.index'));
@@ -202,6 +202,38 @@ test('RMS report saves require a draft token', function () {
     $this->postJson(route('research_head.rms-quarterly-reports.store'), $input)
         ->assertUnprocessable()->assertJsonValidationErrors('draft_token');
     expect(RmsQuarterlyReport::count())->toBe(0);
+});
+
+test('the RMS summary separates draft totals from availability and links each submitted college once', function () {
+    $period = ['year' => 2026, 'quarter' => 2];
+    foreach (User::COLLEGES as $code => $college) {
+        $report = CollegeQuarterlyReport::factory()->create([
+            'college' => $college, 'reporting_year' => 2026, 'reporting_quarter' => 2, 'submitted_at' => now(),
+        ]);
+        $assets = in_array($code, ['CICS', 'CTE', 'CAS'], true) ? [[
+            'title' => 'Study guide', 'type' => 'Copyright', 'inventors' => 'Ana Researcher',
+            'date' => '2026-06-01', 'evidence_url' => 'https://example.org/proof',
+        ]] : [];
+        CollegeQuarterlyReportSubmission::factory()->for($report, 'report')->create(['snapshot' => ['college' => $college, 'ip_assets' => $assets]]);
+    }
+    RmsQuarterlyReport::factory()->create(['reporting_year' => 2026, 'reporting_quarter' => 2]);
+
+    $response = $this->get(route('research_head.rms-quarterly-reports.index', $period))
+        ->assertOk()->assertSeeText('Draft saved')->assertSeeText('Excel download available')
+        ->assertSeeText('6 of 6 college reports received')->assertSeeText('0 pending');
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+    $summary = '//*[@data-rms-summary]';
+    expect($xpath->query($summary.'//dl//dd')->length)->toBe(2)
+        ->and($xpath->query($summary.'//dl//dd')->item(0)->textContent)->toBe('3')
+        ->and($xpath->query($summary.'//dl//dd')->item(1)->textContent)->toBe('0')
+        ->and($xpath->query($summary.'//details//li/a')->length)->toBe(6)
+        ->and($xpath->query($summary.'//section[@data-rms-readiness="ready"]//button[@value="download" and not(@disabled)]')->length)->toBe(1);
+    if (getenv('ATHENA_EXPORT_RMS_UI') === '1') {
+        File::ensureDirectoryExists(storage_path('framework/testing'));
+        File::put(storage_path('framework/testing/rms-summary.html'), $response->getContent());
+    }
 });
 
 test('RMS editor exposes labeled save actions and category buttons with presentations open by default', function () {
@@ -492,6 +524,10 @@ test('saved RMS changes and returned college reports make the downloaded workboo
     ])->assertSessionHasNoErrors();
     $returned = $status->forPeriod(2026, 3, $report->fresh());
     expect($returned['ready'])->toBeFalse()->and($returned['outdated'])->toBeTrue();
+    $this->get(route('research_head.rms-quarterly-reports.index', $this->period))
+        ->assertOk()->assertSeeText('5 of 6 college reports received')->assertSeeText('1 pending')
+        ->assertSeeText('Updated since last download')->assertSeeText('Returned reports count as pending')
+        ->assertDontSee('aria-label="Open submitted report for '.User::COLLEGES['CICS'].'"', false);
     $this->getJson($url)->assertUnprocessable()->assertJsonValidationErrors('college_reports');
     $collegeReport->refresh()->update(['submitted_at' => now()]);
     CollegeQuarterlyReportSubmission::factory()->for($collegeReport, 'report')->create([

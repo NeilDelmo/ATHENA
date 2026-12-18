@@ -143,4 +143,27 @@ test('missing project schedules show unavailable dates rather than a default dea
     expect(trim($deadline->textContent))->toBe('Not recorded')
         ->and($overview->textContent)->toContain('No project schedule recorded')
         ->not->toContain('Jun 30, 2027');
+
+    $submitted = $this->topic->progressReports()->create([
+        'submitted_by' => $this->researcher->id, 'reporting_date' => '2026-09-30', 'reporting_quarter' => 1,
+        'progress_percentage' => 75, 'accomplishments' => 'Fieldwork completed.',
+        'review_stage' => 'secretary', 'review_status' => 'pending', 'submitted_at' => '2026-09-30',
+    ]);
+    $faculty = $this->actingAs($this->researcher)->get(route('topics.show', $this->topic))->assertOk();
+    $schedule = ($this->monitoringOverview)($faculty->getContent());
+    expect($schedule->query('//*[@data-reporting-quarter]')->length)->toBe(0)
+        ->and($schedule->query('//*[@id="narrative-report-history"]//*[@id="monitoring-tool-'.$submitted->id.'"]')->length)->toBe(1)
+        ->and($schedule->query('//*[@aria-label="Open terminal report"]')->length)->toBe(0)
+        ->and($schedule->query('//*[@id="terminal-reports"]')->item(0)->textContent)->not->toContain('Submission opens');
+});
+
+test('a late notice release keeps the approved project quarter on the schedule and dashboard', function () {
+    $this->topic->update(['notice_to_proceed_issued_at' => '2026-10-01']);
+    $response = $this->actingAs($this->researcher)->get(route('topics.show', $this->topic))->assertOk();
+    $schedule = ($this->monitoringOverview)($response->getContent());
+
+    expect($schedule->query('//*[@data-monitoring-overview]')->item(0)->textContent)
+        ->toContain('Sep 30, 2026', 'Q1 · Overdue')->not->toContain('Schedule not recorded')
+        ->and($schedule->query('//*[@data-reporting-quarter]')->length)->toBe(1)
+        ->and($schedule->query('//*[@data-reporting-deadline]')->item(0)->textContent)->toBe('Deadline Sep 30, 2026');
 });

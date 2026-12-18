@@ -8,7 +8,7 @@
     $reportLabel = $reportType === 'terminal' ? 'Terminal report' : 'Progress report';
     $schedule = app(\App\Services\MonitoringQuarterService::class);
     $submissionOpen = $reportType === 'terminal' ? $schedule->canSubmitTerminal($topic) : ($selectedReportingDate && $schedule->canSubmitForDate($topic, $selectedReportingDate));
-    $submissionOpensAt = $reportType === 'terminal' ? $schedule->terminalOpensAt($topic)->format('M j, Y') : ($selectedReportingDate ? $schedule->forDate($selectedReportingDate, $topic)['opens_at']->format('M j, Y') : '');
+    $submissionOpensAt = $reportType === 'terminal' ? $schedule->terminalOpensAt($topic)?->format('M j, Y') : ($selectedReportingDate ? $schedule->forDate($selectedReportingDate, $topic)['opens_at']->format('M j, Y') : '');
 @endphp
 
 @if ($preparedReport)
@@ -186,7 +186,13 @@
         @else
             <p class="text-sm leading-6 text-gray-600 dark:text-slate-300">Submit the Monitoring Tool for this quarter first to reuse its accomplishments, calculated progress, and supporting evidence here.</p>
         @endif
-        <p data-report-submission-lock x-show="!submissionOpen" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Fill and save this draft now. PDF preparation and submission open <span x-text="submissionOpensAt">{{ $submissionOpensAt }}</span>.</p>
+        <p data-report-submission-lock x-show="!submissionOpen" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            @if ($submissionOpensAt === null)
+                Contact the Research Office Secretary to confirm the approved project dates before submitting.
+            @else
+                Fill and save this draft now. PDF preparation and submission open <span x-text="submissionOpensAt">{{ $submissionOpensAt }}</span>.
+            @endif
+        </p>
 
         <div class="grid gap-3 rounded-xl bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="sm:col-span-2">
@@ -233,52 +239,74 @@
         <section class="space-y-4">
             <div>
                 <p class="text-lg font-bold text-gray-900">VI. Summary of Accomplishment for the Monitoring Period</p>
-                <p class="mt-1 text-sm text-gray-600">Compare the planned outputs with what was completed during this monitoring period.</p>
+                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    @if ($approvedObjectives)
+                        The objectives and targets come from the approved work plan. Record this quarter’s progress for each objective, including work that has yet to start.
+                    @else
+                        Compare each target with what you completed this quarter.
+                    @endif
+                </p>
             </div>
 
-            @if ($progressDefaults['objectives_from_work_plan'] ?? false)
-                <p class="rounded-lg bg-gray-50 px-4 py-3 text-sm leading-6 text-red-900 dark:bg-slate-800 dark:text-red-100">Objectives and target outputs come from the approved work plan. Update the actual accomplishments for this period, including any work not yet started.</p>
-            @endif
-            <div class="space-y-4">
+            <div class="space-y-5">
                 <template x-for="(row, index) in accomplishmentRows" :key="row.id">
-                    <div data-progress-accomplishment class="space-y-3 rounded-xl border border-red-200 p-4 dark:border-red-900">
-                        <div class="flex items-center justify-between gap-3">
-                            <h4 class="text-base font-semibold text-brand dark:text-red-200" x-text="'Objective ' + (index + 1)"></h4>
+                    <section data-progress-accomplishment :aria-labelledby="`progress-objective-${row.id}`" class="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-4 sm:p-5 dark:border-slate-600 dark:bg-slate-900">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                            <h4 :id="`progress-objective-${row.id}`" class="text-lg font-bold text-brand dark:text-white" x-text="'Objective ' + (index + 1)"></h4>
                             @unless ($approvedObjectives)
-                                <button type="button" @click="removeAccomplishment(index)" :disabled="accomplishmentRows.length === 1" class="secondary-action">Remove row</button>
+                                <button type="button" x-cloak x-show="accomplishmentRows.length > 1" @click="removeAccomplishment(index)" class="min-h-10 rounded px-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-white">Remove row</button>
                             @endunless
                         </div>
-                        <p x-show="row.activities" x-text="'Planned activities: ' + row.activities" class="whitespace-pre-line text-sm leading-6 text-gray-600 dark:text-slate-300"></p>
-                        <div class="grid gap-4 md:grid-cols-2" :class="{ 'xl:grid-cols-4': !previewPaneOpen }">
-                            <label class="min-w-0 text-sm font-semibold text-gray-700 dark:text-slate-200">Approved objective
-                                <textarea :name="'accomplishments[' + index + '][objective]'" x-model="row.objective" @readonly($approvedObjectives) rows="4" maxlength="1000" required class="mt-2 block w-full rounded-xl border-gray-200 text-base leading-7 dark:border-slate-700 dark:bg-slate-950 dark:text-white"></textarea>
+                        <p x-show="row.activities" x-text="'Planned activities: ' + row.activities" class="whitespace-pre-line text-sm leading-6 text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300"></p>
+                        <div data-accomplishment-fields class="grid gap-4 md:grid-cols-2" :class="{ 'lg:grid-cols-3': !previewPaneOpen }">
+                            <label class="min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-200">Approved objective
+                                <textarea :name="'accomplishments[' + index + '][objective]'" x-model="row.objective" @readonly($approvedObjectives) rows="2" maxlength="1000" required class="mt-2 block min-h-20 w-full resize-y rounded-md border-slate-300 text-base font-normal leading-6 read-only:bg-slate-50 focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:read-only:bg-slate-800 dark:focus:ring-white"></textarea>
                             </label>
-                            <label class="min-w-0 text-sm font-semibold text-gray-700 dark:text-slate-200">Target accomplishment
-                                <textarea :name="'accomplishments[' + index + '][target]'" x-model="row.target" @readonly($approvedObjectives) rows="4" maxlength="2000" required class="mt-2 block w-full rounded-xl border-gray-200 text-base leading-7 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Expected outputs from the approved work plan"></textarea>
+                            <label class="min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-200">Target accomplishment
+                                <textarea :name="'accomplishments[' + index + '][target]'" x-model="row.target" @readonly($approvedObjectives) rows="2" maxlength="2000" required class="mt-2 block min-h-20 w-full resize-y rounded-md border-slate-300 text-base font-normal leading-6 read-only:bg-slate-50 focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:read-only:bg-slate-800 dark:focus:ring-white" placeholder="Expected result from the work plan"></textarea>
                             </label>
-                            <label class="min-w-0 text-sm font-semibold text-gray-700 dark:text-slate-200">Actual accomplishment
-                                <textarea :name="'accomplishments[' + index + '][actual]'" x-model="row.actual" rows="4" maxlength="{{ \App\Support\ProgressReportData::MAXIMUM_ACCOMPLISHMENT_LENGTH }}" required class="mt-2 block w-full rounded-xl border-gray-200 text-base leading-7 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="What was completed during this period? Include partial progress or work not yet started."></textarea>
+                            <label class="min-w-0 text-sm font-semibold text-slate-800 md:col-span-2 dark:text-slate-200" :class="{ 'lg:col-span-1': !previewPaneOpen }">Actual accomplishment
+                                <textarea :name="'accomplishments[' + index + '][actual]'" x-model="row.actual" rows="2" maxlength="{{ \App\Support\ProgressReportData::MAXIMUM_ACCOMPLISHMENT_LENGTH }}" required class="mt-2 block min-h-20 w-full resize-y rounded-md border-slate-300 text-base font-normal leading-6 focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:focus:ring-white" placeholder="What did you complete this quarter?"></textarea>
                             </label>
-                            <div data-progress-evidence class="min-w-0 space-y-2 print:hidden">
-                                <input type="hidden" :name="`accomplishments[${index}][evidence_key]`" :value="row.evidence_key">
-                                <label :for="`progress-evidence-${row.id}`" class="block text-sm font-semibold text-gray-700 dark:text-slate-200">Evidence <span class="font-normal text-gray-500 dark:text-slate-400">(required for reported accomplishment before submission)</span></label>
-                                <input :id="`progress-evidence-${row.id}`" :name="`accomplishment_evidence[${row.evidence_key}][]`" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" @change="selectAccomplishmentEvidence(row, $event)" class="block w-full rounded-lg border border-gray-300 text-sm text-gray-600 file:mr-2 file:cursor-pointer file:border-0 file:bg-gray-100 file:px-3 file:py-3 file:font-semibold file:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:border-slate-600 dark:text-slate-300 dark:file:bg-slate-800 dark:file:text-white">
-                                <p class="text-xs leading-5 text-gray-500 dark:text-slate-400">Up to 5 PDF, Word, Excel, JPG or PNG files; 10 MB each. Saved for review, excluded from preview and PDF.</p>
-                                <p x-show="row.evidenceError" x-text="row.evidenceError" role="alert" class="text-sm font-semibold text-red-700 dark:text-red-300"></p>
-                                <template x-for="file in row.evidence" :key="file.id">
-                                    <div class="flex items-start gap-2 rounded-lg border border-gray-200 p-2 dark:border-slate-700">
-                                        <input type="hidden" :name="`accomplishments[${index}][evidence_ids][]`" :value="file.id">
-                                        <a :href="evidenceUrl(file.id)" class="min-w-0 flex-1 secondary-action justify-start text-left"><span class="min-w-0 [overflow-wrap:anywhere]" x-text="file.name"></span></a>
-                                        <button type="button" @click="removeAccomplishmentEvidence(row, file.id)" :aria-label="`Remove ${file.name}`" title="Remove evidence" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:border-slate-600 dark:text-slate-300"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="m6 6 12 12M6 18 18 6" /></svg></button>
+                        </div>
+                        <div data-progress-evidence class="min-w-0 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700 print:hidden">
+                            <input type="hidden" :name="`accomplishments[${index}][evidence_key]`" :value="row.evidence_key">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-baseline gap-x-3">
+                                        <h5 class="font-semibold text-slate-900 dark:text-white">Evidence</h5>
+                                        <span class="text-sm tabular-nums text-slate-600 dark:text-slate-300" aria-live="polite" x-text="row.evidence.length + ' of 5 files'"></span>
                                     </div>
+                                    <p :id="`progress-evidence-help-${row.id}`" class="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">PDF, Word, Excel, JPG or PNG. Up to 10 MB per file.</p>
+                                </div>
+                                <input hidden :id="`progress-evidence-${row.id}`" :name="`accomplishment_evidence[${row.evidence_key}][]`" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" @change="selectAccomplishmentEvidence(row, $event)">
+                                <button type="button" @click="accomplishmentEvidenceInput(row).click()" :aria-describedby="`progress-evidence-help-${row.id}`" :disabled="row.evidence.length >= 5" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors enabled:hover:bg-red-800 enabled:active:bg-red-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-slate-600 dark:bg-red-700 dark:enabled:hover:bg-red-600 dark:focus-visible:outline-white">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m20.5 11.5-8.6 8.6a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.1-8.1"/></svg>
+                                    Attach files
+                                </button>
+                            </div>
+                            <p x-show="row.evidenceError" x-text="row.evidenceError" role="alert" class="text-sm font-semibold text-red-700 dark:text-red-300"></p>
+                            <ul x-show="row.evidence.length || row.pendingEvidenceFiles.length" class="divide-y divide-slate-200 rounded-md bg-slate-50 px-3 dark:divide-slate-600 dark:bg-slate-800">
+                                <template x-for="file in row.evidence" :key="file.id">
+                                    <li class="flex min-w-0 items-center gap-3 py-1">
+                                        <input type="hidden" :name="`accomplishments[${index}][evidence_ids][]`" :value="file.id">
+                                        <a :href="evidenceUrl(file.id)" class="inline-flex min-h-11 min-w-0 items-center gap-2 rounded text-sm font-semibold text-brand underline underline-offset-4 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-brand dark:text-white dark:hover:text-slate-200 dark:focus-visible:ring-white">
+                                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 12h8m-8 4h5"/></svg>
+                                            <span class="min-w-0 [overflow-wrap:anywhere]" x-text="file.name"></span>
+                                        </a>
+                                        <button type="button" @click="removeAccomplishmentEvidence(row, file.id)" :aria-label="`Remove ${file.name}`" class="ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded px-1 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-200 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:ring-white">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M9 6V3h6v3m4 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6m5 4v7m4-7v7"/></svg>
+                                            <span class="hidden sm:inline">Remove</span>
+                                        </button>
+                                    </li>
                                 </template>
                                 <template x-for="(file, fileIndex) in row.pendingEvidenceFiles" :key="fileIndex">
-                                    <p class="[overflow-wrap:anywhere] text-xs text-gray-600 dark:text-slate-300" x-text="file.name + ' · waiting to save'"></p>
+                                    <li class="py-3 text-sm text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300" x-text="file.name + ' (waiting to save)'"></li>
                                 </template>
-                                <button type="button" x-show="row.pendingEvidenceFiles.length" @click="clearPendingAccomplishmentEvidence(row)" class="secondary-action">Clear selected files</button>
-                            </div>
+                            </ul>
+                            <button type="button" x-show="row.pendingEvidenceFiles.length" @click="clearPendingAccomplishmentEvidence(row)" class="secondary-action">Clear selected files</button>
                         </div>
-                    </div>
+                    </section>
                 </template>
             </div>
             @unless ($approvedObjectives)

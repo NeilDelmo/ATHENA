@@ -4,18 +4,22 @@ namespace App\Services;
 
 use App\Models\ProposalVersion;
 use App\Models\ProposalVersionFile;
+use App\Models\TopicProposal;
 use App\Support\InitialScreeningSubmissionOrder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class ProposalSignatureWorkflow
 {
-    public const REQUIRED_DOCUMENT_TYPES = [
+    public const FACULTY_DOCUMENT_TYPES = [
         ProposalVersionFile::TYPE_DETAILED_PROPOSAL,
         ProposalVersionFile::TYPE_WORK_PLAN,
         ProposalVersionFile::TYPE_LINE_ITEM_BUDGET,
-        ProposalVersionFile::TYPE_GAD_CHECKLIST,
-        ProposalVersionFile::TYPE_INITIAL_SCREENING_FORM,
+    ];
+
+    public const REQUIRED_DOCUMENT_TYPES = [
+        ...self::FACULTY_DOCUMENT_TYPES,
+        ...ProposalVersionFile::GENERATED_ASSESSMENT_FORM_TYPES,
     ];
 
     public function allowsDemoUploads(): bool
@@ -38,6 +42,27 @@ class ProposalSignatureWorkflow
         return collect(self::REQUIRED_DOCUMENT_TYPES)
             ->diff($this->requiredFiles($version)->pluck('document_type'))
             ->isEmpty();
+    }
+
+    /** @return Collection<int, ProposalVersionFile> */
+    public function clearedPapers(TopicProposal $topic, ProposalVersion $latestVersion): Collection
+    {
+        $topic->loadMissing('reviews');
+        $clearance = $topic->reviews->where('decision', TopicProposal::STATUS_READY_FOR_SIGNATURE)
+            ->sortByDesc('id')->first();
+
+        if (! $clearance || $clearance->signature_superseded_at
+            || $clearance->signature_proposal_version_id !== $latestVersion->id) {
+            return collect();
+        }
+
+        $papers = $this->requiredFiles($latestVersion)
+            ->whereIn('id', $clearance->required_signature_file_ids ?? [])
+            ->whereIn('document_type', self::FACULTY_DOCUMENT_TYPES)
+            ->sortBy('position')->values();
+
+        return collect(self::FACULTY_DOCUMENT_TYPES)->diff($papers->pluck('document_type'))->isEmpty()
+            ? $papers : collect();
     }
 
     /** @return Collection<int, int> */

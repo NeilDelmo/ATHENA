@@ -28,22 +28,29 @@
     <div class="flex flex-wrap items-start justify-between gap-4 px-5 py-6 sm:px-6">
         <div>
             <h3 id="signature-progress-heading" class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{{ $canUploadSignedPapers ? 'Upload the required signed PDFs' : ($isSigningStage ? 'Signed papers awaiting release' : 'Released signed copies') }}</h3>
-            <p class="mt-2 text-base text-slate-500 dark:text-slate-400">{{ $canUploadSignedPapers ? 'Drop a signed PDF onto its paper below. Files save automatically.' : 'View or download the signed proposal papers. The Research Office Secretary handles uploads.' }}</p>
+            @if ($canUploadSignedPapers)
+                <p class="mt-2 max-w-3xl text-base leading-6 text-slate-700 dark:text-slate-300">Compare each original returned by faculty with version {{ $latestVersion->version_number }} cleared by LREC. Check the title, every page and all required handwritten signatures. Return any incomplete or incorrect paper to the faculty member before uploading.</p>
+            @else
+                <p class="mt-2 text-base text-slate-500 dark:text-slate-400">The Research Office Secretary verifies and uploads the signed papers returned by faculty.</p>
+            @endif
         </div>
         <span data-signed-count="{{ $signedFileCount }}" :data-signed-count="count" class="text-base font-semibold tabular-nums text-slate-600 dark:text-slate-300" aria-live="polite"><span x-text="count">{{ $signedFileCount }}</span>/{{ $finalSigningFiles->count() }} saved</span>
     </div>
 
     @if ($canUploadSignedPapers)
-        <p class="px-5 pb-5 text-sm text-slate-500 dark:text-slate-400 sm:px-6">One PDF per paper, up to 25 MB. @if ($signingDemoMode) Check that each PDF is the correct signed form for this project. @else We check the official form and project title before saving. Scans use the configured AI document reader on the first two pages. Required wet signatures must still be checked by staff. @endif</p>
+        <p class="px-5 pb-5 text-sm text-slate-500 dark:text-slate-400 sm:px-6">Scan each verified paper as one PDF, up to 25 MB. Drop it below or select Browse PDF. Files save automatically. @unless ($signingDemoMode) ATHENA checks the form and project title. For scans, the document reader checks only the first two pages. @endunless</p>
         <noscript><p role="alert" class="px-5 pb-5 text-base text-red-700">Enable JavaScript to upload signed copies.</p></noscript>
     @endif
 
     <div class="divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">
         @foreach ($finalSigningFiles as $source)
-            <article data-signing-document data-signed-source="{{ $source->id }}" data-upload-state="{{ $signedSourceFileIds->contains($source->id) ? 'uploaded' : 'awaiting' }}" :data-upload-state="document.saved ? 'uploaded' : 'awaiting'" x-data="{ document: documents.find(item => item.id === {{ $source->id }}), dragging: false, replacing: false }" class="grid min-w-0 gap-4 border-l-4 px-5 py-6 sm:px-6" :class="document.saved ? 'border-l-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/20' : 'border-l-transparent'">
+            <article data-signing-document data-signed-source="{{ $source->id }}" data-upload-state="{{ $signedSourceFileIds->contains($source->id) ? 'uploaded' : 'awaiting' }}" :data-upload-state="document.saved ? 'uploaded' : 'awaiting'" x-data="{ document: documents.find(item => item.id === {{ $source->id }}), dragging: false, replacing: false }" class="grid min-w-0 gap-4 px-5 py-6 sm:px-6">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-3">
                         <h4 class="text-lg font-semibold leading-7 text-slate-900 dark:text-white">{{ $source->label() }}</h4>
+                        @if ($canUploadSignedPapers && $viewableFileIds->contains($source->id))
+                            <a href="{{ route('topics.versions.files.view', [$topic, $latestVersion, $source]) }}" target="_blank" rel="noopener" class="text-sm font-semibold text-brand underline underline-offset-4 dark:text-red-300">View cleared copy<span class="sr-only"> of {{ $source->label() }} (opens in a new tab)</span></a>
+                        @endif
                         <span data-uploaded-badge x-show="document.saved" x-cloak class="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-base font-semibold text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round" /></svg>Uploaded</span>
                     </div>
                     <p x-show="document.saved" class="mt-2 break-all text-base leading-6 text-slate-700 dark:text-slate-200" x-text="document.filename"></p>

@@ -37,8 +37,19 @@ class WorkspaceActionItems
             foreach ($submittedInvitations as $invitation) {
                 $items[] = $this->item('invitation:'.$invitation->id, 'Review project staff invitation', $invitation->collaborator->topic->title, route('notifications.proposal-invitations.show', $invitation->id));
             }
-            foreach (TopicProposal::query()->whereBelongsTo($user)->where('status', 'revision_requested')->oldest('status_started_at')->get() as $topic) {
-                $items[] = $this->item('proposal:'.$topic->id, 'Address proposal revisions', $topic->title, route('faculty.topics.revision', $topic));
+            $topics = TopicProposal::query()->whereBelongsTo($user)
+                ->whereIn('status', ['revision_requested', TopicProposal::STATUS_READY_FOR_SIGNATURE])
+                ->oldest('status_started_at')->get();
+            $topics->where('status', TopicProposal::STATUS_READY_FOR_SIGNATURE)->loadMissing(['latestVersion.files', 'reviews']);
+            $signatures = app(ProposalSignatureWorkflow::class);
+            foreach ($topics as $topic) {
+                if ($topic->status === 'revision_requested') {
+                    $items[] = $this->item('proposal:'.$topic->id, 'Address proposal revisions', $topic->title, route('faculty.topics.revision', $topic));
+                } elseif ($topic->latestVersion && $signatures->hasApprovedAssessments($topic->latestVersion)
+                    && $signatures->clearedPapers($topic, $topic->latestVersion)->isNotEmpty()
+                    && ! $signatures->isComplete($topic->latestVersion)) {
+                    $items[] = $this->item('proposal:'.$topic->id, 'Collect signatures on the cleared papers', $topic->title, route('topics.show', $topic).'#papers-for-signing');
+                }
             }
         }
 
@@ -71,7 +82,7 @@ class WorkspaceActionItems
                 [$label, $anchor] = match (true) {
                     Gate::forUser($user)->allows('startLrecReview', $topic) => ['Start the queued LREC review', '#proposal-review'],
                     Gate::forUser($user)->allows('recordLrecFeedback', $topic) => ['Record LREC feedback', '#proposal-review'],
-                    Gate::forUser($user)->allows('manageNoticeToProceed', $topic) => ['Prepare the Notice to Proceed and signed papers', '#notice-to-proceed'],
+                    Gate::forUser($user)->allows('manageNoticeToProceed', $topic) => ['Verify signed papers and prepare the Notice to Proceed', '#notice-to-proceed'],
                     default => [null, null],
                 };
                 if ($label !== null) {

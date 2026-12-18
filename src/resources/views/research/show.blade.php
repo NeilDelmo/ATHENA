@@ -11,7 +11,7 @@
 
         $statusDescription = match ($topic->status) {
             'approved' => 'This research proposal has been approved.',
-            'ready_for_signature' => 'Review is complete. The Research Office Secretary will prepare the Notice to Proceed and upload the required signed documents.',
+            'ready_for_signature' => 'In the Faculty workspace, open Papers for signing. Obtain the signatures and return the originals to the Research Office Secretary for verification and upload.',
             'rejected' => 'This proposal received a final rejection decision.',
             'revision_requested' => 'The Research Head requested changes before another review.',
             'resubmitted' => 'The revised proposal is waiting for the Research Head.',

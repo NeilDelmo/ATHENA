@@ -36,7 +36,7 @@ test('vcrdes uses neutral surfaces and brand accents for key figures and actions
                         assert.equal(background, dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)', selector + ' should use a neutral panel surface');
                     }
                     const applyFilters = page.getByRole('button', { name: 'Apply project filters' });
-                    assert.equal(await applyFilters.evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(185, 28, 28)');
+                    assert.equal(await applyFilters.evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(122, 0, 25)');
                     const awaitingLink = page.getByRole('link', { name: 'View projects (Awaiting report / review)' });
                     assert.match(await awaitingLink.getAttribute('href'), /status=awaiting#projects$/);
                     for (const control of await page.locator('#projects input, #projects select').all()) {
@@ -54,10 +54,16 @@ test('vcrdes uses neutral surfaces and brand accents for key figures and actions
                     }
                     if (fixture === 'vcrdes') {
                         const summary = page.locator('#projects summary').first();
+                        const awaiting = summary.getByText('Awaiting report / review', { exact: true }).filter({ visible: true });
+                        const ink = dark ? 'rgb(226, 232, 240)' : 'rgb(51, 65, 85)';
+                        assert.equal(await awaiting.evaluate(element => getComputedStyle(element).color), ink);
+                        assert.equal(await awaiting.evaluate(element => getComputedStyle(element).backgroundColor), dark ? 'rgb(30, 41, 59)' : 'rgb(248, 250, 252)');
+                        assert.equal(await summary.getByText('Details', { exact: true }).evaluate(element => getComputedStyle(element).color), dark ? 'rgb(226, 232, 240)' : 'rgb(122, 0, 25)');
                         await summary.focus();
                         await page.keyboard.press('Enter');
                         assert.equal(await summary.evaluate(element => element.parentElement.open), true);
                         assert.ok(await page.locator('#projects details[open]').count() > 0);
+                        assert.equal(await page.locator('#projects details[open] li').first().evaluate(element => getComputedStyle(element).color), ink);
                         await page.keyboard.press('Enter');
                         assert.equal(await summary.evaluate(element => element.parentElement.open), false);
                         if ([390, 1440].includes(width)) await page.screenshot({ path: resolve(`storage/framework/testing/dashboard-vcrdes-${width}-${dark ? 'dark' : 'light'}.png`), fullPage: true });

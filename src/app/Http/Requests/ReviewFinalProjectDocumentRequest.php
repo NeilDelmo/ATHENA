@@ -28,7 +28,7 @@ class ReviewFinalProjectDocumentRequest extends FormRequest
 
         return [
             'review_status' => ['required', Rule::in([$decision, ProjectDocument::REVIEW_CORRECTIONS])],
-            'review_remarks' => ['required_if:review_status,'.ProjectDocument::REVIEW_CORRECTIONS, 'nullable', 'string', 'max:2000'],
+            'review_remarks' => ['exclude_unless:review_status,'.ProjectDocument::REVIEW_CORRECTIONS, 'required', 'string', 'max:2000'],
         ];
     }
 }

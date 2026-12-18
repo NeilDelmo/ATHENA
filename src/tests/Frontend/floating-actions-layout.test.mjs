@@ -103,6 +103,7 @@ test('every fixed page action clears the chatbot across mobile tablet desktop an
                     document.addEventListener('submit', (event) => {event.preventDefault(); window.prepared = event.submitter.name});` });
                 await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
                 await page.waitForFunction(() => document.getElementById('research-assistant-launcher').offsetWidth > 0);
+                assert.equal(await page.locator('#research-assistant-launcher > svg:visible').count(), 1, 'The launcher displays a chat icon even when the hint is hidden');
                 const checked = await page.evaluate(() => {
                     const launcher = document.getElementById('research-assistant-launcher').getBoundingClientRect();
                     return [true, false].flatMap((collapsed) => {

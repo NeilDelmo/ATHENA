@@ -71,7 +71,7 @@ class ProgressReportData
             'objectives_from_work_plan' => $entries->isNotEmpty(),
             'researchers' => $researchers,
             'implementation_start' => $workPlan['planned_start'] ?? $window['start']->toDateString(),
-            'implementation_end' => $workPlan['planned_end'] ?? $window['end']->toDateString(),
+            'implementation_end' => $workPlan['planned_end'] ?? $window['end']?->toDateString(),
             'funding_agency' => 'Batangas State University',
             'accomplishments' => $accomplishments->all(),
             'introduction' => $this->plain((string) ($proposal['introduction'] ?? '')),

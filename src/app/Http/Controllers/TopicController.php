@@ -343,6 +343,11 @@ class TopicController extends Controller
                 || $topic->isAwaitingNoticeToProceed())
             && $latestVersion !== null
             && $this->signatureWorkflow->hasApprovedAssessments($latestVersion);
+        $canDownloadSigningPapers = $hasApprovedAssessments && $request->user()->can('downloadSigningPapers', $topic);
+        $signingPapers = $canDownloadSigningPapers ? $this->signatureWorkflow->clearedPapers($topic, $latestVersion) : collect();
+        $papersOnFile = $canDownloadSigningPapers && $this->signatureWorkflow->isComplete($latestVersion);
+        $signedPaperIds = $signingPapers->isNotEmpty() && ! $papersOnFile
+            ? $this->signatureWorkflow->signedSourceFileIds($latestVersion) : collect();
         $noticeToProceedForm = $canManageNoticeToProceed && $hasApprovedAssessments
             ? $this->noticeToProceedDataService->defaults($topic)
             : null;
@@ -400,6 +405,10 @@ class TopicController extends Controller
         return view('topics.show', compact(
             'researchHeadDecisionOptions',
             'hasApprovedAssessments',
+            'canDownloadSigningPapers',
+            'signingPapers',
+            'signedPaperIds',
+            'papersOnFile',
             'commentResponseRows',
             'latestRevisionReview',
             'topic',
@@ -932,6 +941,33 @@ class TopicController extends Controller
         return Storage::disk('local')->download($file->file_path, $file->original_filename);
     }
 
+    public function downloadSigningCopy(
+        Request $request,
+        TopicProposal $topic,
+        ProposalVersion $version,
+        ProposalVersionFile $file,
+        ProposalRevisionSectionMap $sectionMap,
+    ): StreamedResponse {
+        Gate::forUser($request->user())->authorize('downloadSigningPapers', $topic);
+        abort_unless($version->topic_id === $topic->id && $file->proposal_version_id === $version->id, 404);
+        abort_unless($topic->latestVersion()->whereKey($version)->exists()
+            && $this->signatureWorkflow->hasApprovedAssessments($version)
+            && $this->signatureWorkflow->clearedPapers($topic, $version)->contains('id', $file->id)
+            && $file->canPreviewAsPdf() && Storage::disk('local')->exists($file->file_path), 404);
+
+        $name = "proposal-{$topic->id}-v{$version->version_number}-{$file->document_type}-for-signing.pdf";
+        $headers = ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store'];
+        if ($file->isPdf()) {
+            return Storage::disk('local')->download($file->file_path, $name, $headers);
+        }
+
+        $pdf = $sectionMap->pdfContents($file);
+
+        return response()->streamDownload(static function () use ($pdf): void {
+            echo $pdf;
+        }, $name, $headers);
+    }
+
     public function downloadInitialScreeningDocx(
         Request $request,
         TopicProposal $topic,
@@ -1135,7 +1171,7 @@ class TopicController extends Controller
         $signedFormVerification = null;
         $assessmentFormVerification = null;
 
-        if ($isInitialReviewUpload || ($isSignedCopy && in_array($sourceFile->document_type, [ProposalVersionFile::TYPE_DETAILED_PROPOSAL, ProposalVersionFile::TYPE_WORK_PLAN, ProposalVersionFile::TYPE_LINE_ITEM_BUDGET], true))) {
+        if ($isInitialReviewUpload || ($isSignedCopy && in_array($sourceFile->document_type, ProposalSignatureWorkflow::FACULTY_DOCUMENT_TYPES, true))) {
             $projectTitle = (string) ($sourceFile->source_data['project_title'] ?? $latestVersion->title ?? $topic->title);
             try {
                 $check = $isSignedCopy && $this->signatureWorkflow->allowsDemoUploads()

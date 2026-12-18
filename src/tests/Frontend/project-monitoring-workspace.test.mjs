@@ -206,6 +206,13 @@ test('the rendered monitoring workspace shows actionable rows and supports tab n
                         await expect(page.locator('[data-project-monitoring-details]')).toHaveCount(0);
                     } else {
                         await expect(page.locator('[data-project-monitoring-heading]')).toHaveCSS('background-color', 'rgb(122, 0, 25)');
+                        await expect(page.locator('#quarterly-reports')).toHaveCSS('background-color', 'rgb(122, 0, 25)');
+                        await expect(page.locator('#quarterly-reporting-schedule-heading')).toHaveCSS('color', 'rgb(255, 255, 255)');
+                        if (fixture === 'active') {
+                            const due = page.locator('[data-progress-quarter="3"] .quarterly-report-due');
+                            await expect(due).toContainText('Start report');
+                            await expect(due).toHaveCSS('background-color', dark ? 'rgb(153, 27, 27)' : 'rgb(122, 0, 25)');
+                        }
                         await expect(page.locator('[data-project-monitoring-details] dd').first()).toHaveCSS('font-size', '16px');
                         assert.match(await page.locator('[data-project-monitoring-details]').innerText(), /Latest reported progress/);
                         await expect(page.locator('[data-monitoring-overview]')).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');

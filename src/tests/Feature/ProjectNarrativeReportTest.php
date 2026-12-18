@@ -372,7 +372,9 @@ test('the faculty monitoring page opens the progress report in a focused form pa
         ->assertSee('X. Results and Discussion')
         ->assertSee('Add figure')
         ->assertSee('Attach evidence for each accomplishment before submitting.')
-        ->assertSee('Saved for review, excluded from preview and PDF.')
+        ->assertSee('Reviewers can open these files separately from the PDF.')
+        ->assertSee('Attach files')
+        ->assertSee('data-accomplishment-fields', false)
         ->assertSee('data-progress-evidence', false)
         ->assertSee('data-narrative-progress-autosave-form', false);
 });

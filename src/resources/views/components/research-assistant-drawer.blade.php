@@ -8,10 +8,12 @@
     :aria-label="$store.researchAssistant.drawerOpen ? 'Close Athena AI research assistant' : 'Open Athena AI research assistant'"
     aria-controls="research-assistant-panel"
     aria-label="Open Athena AI research assistant"
-    class="group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-[71] inline-flex h-14 w-14 items-center justify-center rounded-full bg-gray-900 dark:bg-slate-200 dark:text-slate-900 text-white shadow-lg shadow-gray-950/20 transition hover:bg-gray-700 dark:hover:bg-white hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-950 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:right-[calc(1.5rem+env(safe-area-inset-right))] print:hidden"
+    class="group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-[71] inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand enabled:!bg-brand enabled:hover:!bg-[#590013] text-white shadow-lg shadow-gray-950/20 transition hover:bg-[#590013] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-950 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:right-[calc(1.5rem+env(safe-area-inset-right))] print:hidden"
 >
     <span x-show="!$store.researchAssistant.drawerOpen" class="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-slate-700" aria-hidden="true">Ask ATHENA</span>
-    <x-assistant-icon class="h-6 w-6" x-show="!$store.researchAssistant.drawerOpen" />
+    <svg x-show="!$store.researchAssistant.drawerOpen" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5c0 4.7-4 8.5-9 8.5a9.6 9.6 0 0 1-4-.9L3 21l1.4-5A8.1 8.1 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5ZM8 10h8m-8 4h5" />
+    </svg>
     <svg x-show="$store.researchAssistant.drawerOpen" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" />
     </svg>
@@ -34,16 +36,14 @@
         x-transition:leave-end="opacity-0 translate-y-4 scale-95"
         role="dialog"
         aria-labelledby="research-assistant-drawer-title"
-        class="athena-chat-panel pointer-events-auto absolute bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-[calc(1rem+env(safe-area-inset-left))] right-[calc(1rem+env(safe-area-inset-right))] flex h-[42rem] max-h-[calc(100dvh-6.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] origin-bottom-right flex-col overflow-hidden rounded-[1.75rem] border border-gray-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] sm:left-auto sm:right-[calc(1.5rem+env(safe-area-inset-right))] sm:max-h-[calc(100dvh-7.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:w-[32rem]"
+        class="athena-chat-panel pointer-events-auto absolute bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-[calc(1rem+env(safe-area-inset-left))] right-[calc(1rem+env(safe-area-inset-right))] flex h-[46rem] max-h-[calc(100dvh-6.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] origin-bottom-right flex-col overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white shadow-2xl shadow-slate-950/15 dark:border-slate-700 dark:bg-slate-900 sm:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] sm:left-auto sm:right-[calc(1.5rem+env(safe-area-inset-right))] sm:max-h-[calc(100dvh-7.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:w-[33rem]"
     >
-        <header class="relative flex min-h-20 shrink-0 items-center justify-between border-b border-gray-100 px-4 dark:border-slate-800 sm:px-5">
+        <header class="relative flex min-h-16 shrink-0 items-center justify-between border-b border-slate-200 px-3 dark:border-slate-800 sm:px-5">
             <div class="flex min-w-0 items-center gap-3">
-                <div class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:flex bg-gray-900 text-white dark:bg-slate-200 dark:text-slate-900 shadow-sm">
-                    <x-assistant-icon class="h-4 w-4" />
-                </div>
+                <span class="athena-chat-mark" aria-hidden="true">A</span>
                 <div class="min-w-0">
-                    <h2 id="research-assistant-drawer-title" class="truncate text-lg font-medium text-gray-900 dark:text-white">Athena</h2>
-                    <p class="hidden items-center gap-1.5 text-xs sm:flex text-gray-500 dark:text-slate-400" aria-live="polite"><span :class="$store.researchAssistant.isLoading ? 'animate-pulse bg-amber-400' : 'bg-emerald-500'" class="h-1.5 w-1.5 rounded-full"></span><span x-text="$store.researchAssistant.isLoading ? 'Thinking…' : 'Research assistant'"></span></p>
+                    <h2 id="research-assistant-drawer-title" class="truncate text-base font-semibold tracking-tight text-slate-900 dark:text-white">Athena</h2>
+                    <p class="hidden text-xs text-slate-500 dark:text-slate-400 sm:block">Research assistant</p>
                 </div>
             </div>
             <div class="flex items-center gap-1">
@@ -59,41 +59,12 @@
             </div>
         </header>
 
-        <div data-assistant-messages class="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth" aria-live="polite" :aria-busy="$store.researchAssistant.isLoading">
+        <x-research-assistant-thread>
             <x-research-assistant-proposal-help compact />
-            <div x-show="!$store.researchAssistant.proposalHelpOpen"><x-research-assistant-welcome compact /></div>
+            <x-research-assistant-welcome compact />
+        </x-research-assistant-thread>
 
-            <div x-show="$store.researchAssistant.hasConversation()" x-cloak class="px-4 py-6 sm:px-6">
-                <template x-for="message in $store.researchAssistant.messages" :key="message.id">
-                    <article :class="message.role === 'user' ? 'justify-end' : 'justify-start'" class="mb-6 flex">
-                        <div data-assistant-user-message x-show="message.role === 'user'" class="max-w-[85%] rounded-3xl bg-gray-100 px-4 py-3 text-sm leading-6 text-gray-800 dark:bg-slate-800 dark:text-slate-100"><p class="whitespace-pre-wrap" x-text="message.content"></p></div>
-                        <div x-show="message.role === 'assistant'" class="flex w-full gap-3">
-                            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-900 text-white dark:bg-slate-200 dark:text-slate-900"><x-assistant-icon class="h-4 w-4" /></div>
-                            <div data-assistant-response x-data="researchAssistantCitations" @click="openCitation($event, message)" class="min-w-0 flex-1 text-sm leading-7 text-gray-700 dark:text-slate-200">
-                                <p class="mb-1 text-xs font-semibold text-gray-900 dark:text-white">Athena</p>
-                                <x-research-assistant-evidence />
-                                <x-research-assistant-document-reading />
-                                <div x-html="$store.researchAssistant.renderMessage(message)"></div>
-                                <x-research-assistant-reply-notice />
-                                <x-research-assistant-citation />
-                                <x-research-assistant-literature />
-                                <x-research-assistant-proposal-changes />
-                                <x-research-assistant-report-changes />
-                                <x-research-assistant-dissemination />
-                                <x-research-assistant-sources />
-                                <div x-show="message.literature?.kind !== 'draft'" class="mt-2"><x-research-assistant-copy /></div>
-                            </div>
-                        </div>
-                    </article>
-                </template>
-                <div x-show="$store.researchAssistant.isLoading" x-cloak class="flex items-center gap-3" role="status" aria-label="Athena is preparing a response">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-white dark:bg-slate-200 dark:text-slate-900"><x-assistant-icon class="h-4 w-4" /></div>
-                    <div class="flex gap-1.5"><span class="h-2 w-2 animate-bounce motion-reduce:animate-none rounded-full bg-gray-400 [animation-delay:-0.3s]"></span><span class="h-2 w-2 animate-bounce motion-reduce:animate-none rounded-full bg-gray-400 [animation-delay:-0.15s]"></span><span class="h-2 w-2 animate-bounce motion-reduce:animate-none rounded-full bg-gray-400"></span></div>
-                </div>
-            </div>
-        </div>
-
-        <footer class="shrink-0 bg-white px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 dark:bg-slate-900 sm:px-5 sm:pb-4">
+        <footer class="shrink-0 bg-white px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-2 dark:bg-slate-900 sm:px-5 sm:pb-4">
             <div x-show="$store.researchAssistant.error" x-cloak role="alert" class="mb-3 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-red-600 bg-gray-50 px-4 py-3 text-xs text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                 <div><p class="font-semibold" x-text="$store.researchAssistant.errorTitle || 'Athena needs attention'"></p><p class="mt-1 leading-5" x-text="$store.researchAssistant.error"></p></div>
                 <button type="button" @click="$store.researchAssistant.retry()" :disabled="$store.researchAssistant.isLoading || $store.researchAssistant.retryAfter > 0" class="secondary-action" x-text="$store.researchAssistant.errorTitle === 'Chat is full' ? 'New chat' : ($store.researchAssistant.retryAfter > 0 ? `Retry in ${$store.researchAssistant.retryAfter}s` : 'Retry')"></button>
@@ -104,7 +75,7 @@
             </div>
 
             <x-research-assistant-composer id="drawer" input-id="research-assistant-drawer-message" />
-            <p class="mt-3 text-center text-xs text-gray-500 dark:text-slate-400">Athena can make mistakes. Check important answers.</p>
+            <p class="mt-2 text-center text-xs text-slate-600 dark:text-slate-400">Check important answers against the original source.</p>
         </footer>
     </aside>
 </div>

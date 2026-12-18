@@ -227,7 +227,11 @@ class ProjectProgressReport extends Model
         }
 
         if ($this->review_stage === 'head') {
-            return $this->review_status === 'reviewed' ? 'Accepted by Research Head' : 'Awaiting Research Head review';
+            return match ($this->review_status) {
+                'revision_requested' => 'Corrections requested by Research Head',
+                'reviewed' => 'Accepted by Research Head',
+                default => 'Awaiting Research Head review',
+            };
         }
 
         return match ($this->review_status) {

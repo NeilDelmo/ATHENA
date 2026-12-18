@@ -107,7 +107,7 @@ test('requested documents keep the editor between the paper reference and collap
         ->and($xpath->query('//input[@name="curricula_vitae[]"]')->length)->toBe(0)
         ->and($xpath->query($dialog.'//button[@type="submit"]')->length)->toBe(0)
         ->and($html)->toContain('Move fieldwork to June.', 'May fieldwork', 'data-revision-open', 'Revise paper', 'Revision action recorded')
-        ->and($html)->toContain('2. Revise and respond', 'Open a paper to edit it and reply to its reviewer comments in the same workspace.', 'Keep submitted paper', 'Saving your edits and generating the requested PDFs…')
+        ->and($html)->toContain('2. Revise and respond', 'Open a paper to edit it and reply to its reviewer comments in the same editor.', 'Keep submitted paper', 'Saving your edits and generating the requested PDFs…')
         ->and($html)->not->toContain('Open for review', 'Changes detected', 'Upload a replacement instead')
         ->and($xpath->query($dialog.'//div[@data-revision-resolution-panel]//input[@name="revision_resolutions[work_plan][action]"][@value="no_change"]')->length)->toBe(1)
         ->and($xpath->query($dialog.'//div[@data-revision-resolution-panel]//div[@data-revision-no-change-details][@hidden]//textarea[@name="revision_resolutions[work_plan][explanation]"]')->length)->toBe(1)
@@ -189,7 +189,9 @@ test('a single reviewer comment prioritizes the response and shares its keep-pap
         ->and($xpath->query('//*[@data-revision-feedback]/following-sibling::*[@data-revision-resolution-panel]')->length)->toBe(1)
         ->and($xpath->query('//input[@data-revision-no-change-explanation][@type="hidden"]')->length)->toBe(1)
         ->and($xpath->query('//textarea[@data-revision-no-change-explanation]')->length)->toBe(0)
-        ->and($xpath->query('//textarea[@data-revision-response-document]')->length)->toBe(1)
+        ->and($xpath->query('//textarea[@data-revision-response-document][@rows="2"]')->length)->toBe(1)
+        ->and($xpath->query('//section[@aria-labelledby="reviewer-work_plan-11"]/h5[contains(., "Research Head comment")]')->length)->toBe(1)
+        ->and($xpath->query('//section[@aria-labelledby="reviewer-work_plan-11"]/blockquote[contains(., "Move fieldwork to June.")]')->length)->toBe(1)
         ->and($xpath->query('//fieldset[@data-comment-response-location]//input[@data-location-document][@type="hidden"][@value="work_plan"]')->length)->toBe(1)
         ->and($xpath->query('//fieldset[@data-comment-response-location]//input[@data-comment-response-page][@type="hidden"]')->length)->toBe(1)
         ->and($xpath->query('//fieldset[@data-comment-response-location]//input[@data-comment-response-paragraph][@type="hidden"]')->length)->toBe(1)
@@ -199,6 +201,23 @@ test('a single reviewer comment prioritizes the response and shares its keep-pap
         ->and($xpath->query('//fieldset[@data-comment-response-location]//select | //fieldset[@data-comment-response-location]//details | //fieldset[@data-comment-response-location]//input[@type="number"]')->length)->toBe(0)
         ->and($html)->toContain('revision-reviewer-comment', 'will be added automatically')
         ->and($html)->not->toContain('Why keep this paper?', 'Response details', 'Changed this passage', 'Explanation only', 'Find page and paragraph', 'Choose a revised paper');
+});
+
+test('the revision panel identifies the source of each comment without disclosing reviewer names', function () {
+    $this->revision->annotations->first()->forceFill([
+        'feedback_source' => ProposalFileAnnotation::SOURCE_CO_EVALUATOR,
+        'co_evaluator_name' => 'Dr. Maria Santos',
+    ]);
+    $html = view('components.proposal-revision-document', [
+        'topic' => $this->topic, 'documentType' => 'work_plan', 'fileRevisions' => collect([$this->revision]), 'required' => true,
+        'commentResponseRows' => [
+            ['key' => 'file_6', 'form_source' => 'research_head'],
+            ['key' => 'annotation_12', 'stage' => 'lrec', 'form_source' => 'research_head'],
+        ],
+    ])->render();
+
+    expect($html)->toContain('Research Head comment', 'Co-evaluator comment', 'LREC comment')
+        ->not->toContain('Dr. Maria Santos');
 });
 
 test('embedded PDF uses the same annotation renderer without nested sidebars or focus controls', function () {

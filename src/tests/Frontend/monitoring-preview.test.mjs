@@ -162,6 +162,24 @@ test('monitoring previews use the proposal paper panel with live edits, images a
                         assert.ok(evidenceBounds.y > accomplishmentBounds.y + accomplishmentBounds.height, 'The evidence field should sit below the accomplishment');
                         assert.ok(Math.abs(evidenceBounds.width - accomplishmentBounds.width) <= 1, 'The evidence field should span the same width');
                     }
+                    if (type === 'terminal') {
+                        const objectives = form.locator('#terminal-accomplishments');
+                        const first = objectives.locator('article').first();
+                        const plan = first.locator('[data-terminal-plan]');
+                        const result = first.getByLabel('Final result', { exact: true });
+                        await result.waitFor();
+                        const planBox = await plan.boundingBox();
+                        const resultBox = await result.boundingBox();
+                        assert.ok(resultBox.y > planBox.y + planBox.height);
+                        assert.ok(Math.abs(resultBox.width - planBox.width) <= 1);
+                        assert.equal(await result.getAttribute('rows'), '2');
+                        assert.equal(await objectives.getByRole('button', { name: 'Remove objective' }).count(), 0);
+                        await result.fill('All 20 interviews were completed.');
+                        await objectives.getByRole('button', { name: 'Add another objective' }).click();
+                        await objectives.locator('article').nth(1).getByRole('button', { name: 'Remove objective' }).click();
+                        assert.equal(await result.inputValue(), 'All 20 interviews were completed.');
+                        assert.equal(await first.evaluate(element => element.scrollWidth <= element.clientWidth), true);
+                    }
                     if (type === 'monitoring' || type === 'progress') {
                         await page.evaluate(({ type, name }) => {
                             const row = (type === 'monitoring' ? window.monitorState.entries : window.monitorState.accomplishmentRows)[0];

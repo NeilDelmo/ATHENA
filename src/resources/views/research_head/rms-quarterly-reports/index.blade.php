@@ -42,72 +42,118 @@
             </div>
         @endif
 
-        <section aria-labelledby="rms-workbook-heading" class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-700 dark:bg-slate-900">
-            <div class="flex flex-wrap items-start justify-between gap-5">
-                <div class="min-w-0">
-                    <h2 id="rms-workbook-heading" class="text-xl font-bold text-slate-950 dark:text-white">{{ $period['start']->format('F') }}–{{ $period['end']->format('F Y') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $report ? 'Draft saved '.$report->updated_at->format('M j, Y g:i A') : 'Draft not yet saved' }}</p>
+        <div data-rms-summary class="space-y-3">
+            <section aria-labelledby="rms-workbook-heading" class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="rms-summary-icon rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            <x-report-library-icon name="calendar" class="!h-5 !w-5" />
+                        </span>
+                        <div>
+                            <h2 id="rms-workbook-heading" class="text-lg font-bold leading-6 text-slate-950 dark:text-white">{{ $period['start']->format('F') }}–{{ $period['end']->format('F Y') }}</h2>
+                            <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{{ $report ? 'Draft saved '.$report->updated_at->format('M j, Y · g:i A') : 'Draft not yet saved' }}</p>
+                        </div>
+                    </div>
+                    <div role="group" aria-label="Draft actions" class="rms-draft-actions grid grid-cols-2 divide-x divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+                        <button type="submit" form="rms-report-form" name="intent" value="save" title="Save draft" class="{{ $iconAction }} !w-full !rounded-r-none">
+                            <x-report-library-icon name="save" class="!h-5 !w-5" /><span class="sr-only">Save draft</span>
+                        </button>
+                        <button type="submit" form="rms-report-form" name="intent" value="preview" title="Save and preview" class="{{ $iconAction }} !w-full !rounded-l-none">
+                            <x-report-library-icon name="preview" class="!h-5 !w-5" /><span class="sr-only">Save and preview</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex w-full flex-wrap gap-2 sm:w-auto" role="group" aria-label="Report actions">
-                    <button type="submit" form="rms-report-form" name="intent" value="save" class="{{ $actionClass }} border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"><x-report-library-icon name="save" class="h-5 w-5" />Save draft</button>
-                    <button type="submit" form="rms-report-form" name="intent" value="preview" class="{{ $actionClass }} border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"><x-report-library-icon name="preview" class="h-5 w-5" />Save and preview</button>
-                    <button type="submit" form="rms-report-form" name="intent" value="download" @disabled(! $reportStatus['ready']) aria-describedby="rms-export-readiness" class="{{ $actionClass }} bg-brand text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"><x-report-library-icon name="export" class="h-5 w-5" />Save &amp; download Excel</button>
+                <dl class="mt-4 grid grid-cols-2 gap-3" aria-label="Workbook totals">
+                    @foreach (['Output records' => $rows->count(), 'Fields to complete' => $missingCount] as $label => $count)
+                        <div class="rms-workbook-total flex flex-col-reverse justify-end gap-1 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+                            <dt class="text-sm text-slate-600 dark:text-slate-300">{{ $label }}</dt>
+                            <dd class="text-xl font-bold tabular-nums leading-6 text-slate-950 dark:text-white">{{ $count }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </section>
+
+            <section data-rms-readiness="{{ $reportStatus['ready'] ? 'ready' : 'waiting' }}" aria-labelledby="rms-export-heading" class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div id="rms-export-readiness" class="flex min-w-0 items-center gap-3">
+                        <span @class([
+                            'rms-summary-icon rounded-lg',
+                            'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' => $reportStatus['ready'],
+                            'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300' => ! $reportStatus['ready'],
+                        ])>
+                            <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="{{ $reportStatus['ready'] ? 'm8 12 3 3 5-6' : 'M12 7v5l3 2' }}" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 id="rms-export-heading" class="font-semibold text-slate-950 dark:text-white">{{ $reportStatus['ready'] ? 'Excel download available' : 'Waiting for all colleges to submit' }}</h3>
+                            <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300">{{ $reportStatus['submitted_count'] }} of {{ $reportStatus['total_count'] }} college reports received</p>
+                        </div>
+                    </div>
+                    <button type="submit" form="rms-report-form" name="intent" value="download" @disabled(! $reportStatus['ready']) aria-describedby="rms-export-readiness"
+                        class="rms-export-action {{ $actionClass }} bg-brand text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50">
+                        <x-report-library-icon name="export" class="!h-5 !w-5" />Save &amp; download Excel
+                    </button>
                 </div>
-            </div>
-            <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-slate-100 pt-5 sm:grid-cols-4 dark:border-slate-800">
-                @foreach (['College reports included' => $reportStatus['submitted_count'], 'Output records' => $rows->count(), 'Fields to complete' => $missingCount, 'Colleges pending' => count($reportStatus['missing_colleges'])] as $label => $count)
-                    <div><dt class="text-sm text-slate-500 dark:text-slate-400">{{ $label }}</dt><dd class="mt-1 text-2xl font-semibold tabular-nums text-slate-950 dark:text-white">{{ $count }}</dd></div>
-                @endforeach
-            </dl>
-            <div class="mt-5 space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800" data-rms-readiness="{{ $reportStatus['ready'] ? 'ready' : 'waiting' }}">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="font-semibold text-slate-900 dark:text-white">{{ $reportStatus['submitted_count'] }} of {{ $reportStatus['total_count'] }} college reports received</p>
-                    @if ($reportStatus['outdated'])
-                        <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">Updated since last download</p>
-                    @endif
-                </div>
-                <p id="rms-export-readiness" class="text-sm font-medium {{ $reportStatus['ready'] ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300' }}">{{ $reportStatus['ready'] ? 'All college reports received. Excel download is available.' : 'Waiting for all colleges to submit. Returned reports must be resubmitted before downloading. You can still save a draft.' }}</p>
-                @if ($reportStatus['downloaded_at'])
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Last downloaded <time datetime="{{ $reportStatus['downloaded_at']->toISOString() }}">{{ $reportStatus['downloaded_at']->format('M j, Y · g:i A') }}</time></p>
+                @if ($reportStatus['ready'] && $missingCount > 0)
+                    <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">Unfilled fields will be blank in Excel.</p>
                 @endif
-                <ul class="grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3" aria-label="College submission status">
-                    @foreach ($reportStatus['colleges'] as $college => $collegeStatus)
-                        <li class="flex items-start justify-between gap-3 text-sm">
-                            <span class="text-slate-600 dark:text-slate-300">{{ $college }}</span>
-                            <span class="shrink-0 rounded-md px-2 py-1 text-xs font-medium {{ match ($collegeStatus) { 'submitted' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300', 'returned' => 'bg-gray-100 text-rose-800 dark:bg-slate-800 dark:text-rose-300', default => 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' } }}">{{ match ($collegeStatus) { 'submitted' => 'Received', 'returned' => 'Returned', default => 'Pending' } }}</span>
+                @if ($reportStatus['downloaded_at'])
+                    <div class="mt-3 flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+                        <p>Last downloaded <time datetime="{{ $reportStatus['downloaded_at']->toISOString() }}">{{ $reportStatus['downloaded_at']->format('M j, Y · g:i A') }}</time></p>
+                        @if ($reportStatus['outdated'])
+                            <p class="font-semibold text-amber-800 dark:text-amber-300">Updated since last download</p>
+                        @endif
+                    </div>
+                @endif
+            </section>
+
+            <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900" @if (! $reportStatus['ready']) open @endif>
+                <summary class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-slate-900 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand dark:text-white dark:hover:bg-slate-800 dark:focus-visible:outline-white">
+                    <span class="rms-summary-icon rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <x-report-library-icon name="college" class="!h-5 !w-5" />
+                    </span>
+                    <span class="flex flex-1 flex-wrap items-center justify-between gap-x-3">
+                        <span class="font-semibold">College reports</span>
+                        <span class="text-sm text-slate-600 dark:text-slate-300">{{ count($reportStatus['missing_colleges']) }} pending</span>
+                    </span>
+                    <x-report-library-icon name="open" class="!h-4 !w-4 rotate-90 group-open:-rotate-90" />
+                </summary>
+                @php
+                    $sources = collect($reportData['sources'])->keyBy('college');
+                    $collegeStatuses = $reportStatus['colleges'] + array_fill_keys($sources->keys()->all(), 'submitted');
+                @endphp
+                <ul class="divide-y divide-slate-100 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-700" aria-label="College submission status">
+                    @foreach ($collegeStatuses as $college => $collegeStatus)
+                        @php
+                            $source = $sources->get($college);
+                        @endphp
+                        <li class="rms-college-row grid items-center gap-x-3 gap-y-1 px-4 py-3 text-sm">
+                            <div class="min-w-0 text-slate-800 dark:text-slate-200">
+                                <p>{{ $college }}</p>
+                                @if ($source)
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Version {{ $source['version'] }}</p>
+                                @endif
+                            </div>
+                            <span @class(['font-medium', match ($collegeStatus) {
+                                'submitted' => 'text-emerald-700 dark:text-emerald-300',
+                                'returned' => 'text-amber-800 dark:text-amber-300',
+                                default => 'text-slate-600 dark:text-slate-300',
+                            }])>{{ match ($collegeStatus) { 'submitted' => 'Received', 'returned' => 'Returned', default => 'Pending' } }}</span>
+                            @if ($source && $source['submission_id'])
+                                <a href="{{ route('research_head.quarterly-reports.index', ['year' => $year, 'college' => $college, 'quarter' => $quarter]) }}" class="{{ $iconAction }}" aria-label="Open submitted report for {{ $college }}" title="Open submitted college report">
+                                    <x-report-library-icon name="open" class="!h-5 !w-5" />
+                                </a>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
-            </div>
-            <p class="mt-5 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">One workbook for Q{{ $quarter }} {{ $year }}, with separate sheets for paper presentations, publications, and IP assets. Receiving all reports unlocks Excel; review report fields separately. Missing details stay blank.</p>
-        </section>
-
-        <details class="dashboard-panel p-5" aria-labelledby="rms-source-heading">
-            <summary class="disclosure-summary secondary-action w-full justify-start text-left">
-                <span id="rms-source-heading" class="font-semibold text-slate-950 dark:text-white">Source college reports <span class="font-normal text-slate-500 dark:text-slate-400">({{ count($reportData['sources']) }} included · {{ count($reportData['missing_colleges']) }} pending)</span></span>
-            </summary>
-            <p class="mt-3 max-w-4xl text-base leading-7 text-slate-600 dark:text-slate-400">Records come from submitted coordinator reports. Attached activity proof carries into RMS. Review authors, funding and SDGs before using the report. Blank details stay blank in Excel; you can save an incomplete draft.</p>
-            @if ($reportData['sources'] !== [])
-                <details class="mt-4 border-t border-gray-200 pt-3 dark:border-slate-800">
-                    <summary class="disclosure-summary secondary-action w-full justify-start text-left">Included college reports ({{ count($reportData['sources']) }})</summary>
-                    <ul class="mt-3 divide-y divide-gray-100 dark:divide-slate-800">
-                        @foreach ($reportData['sources'] as $source)
-                            <li class="flex flex-wrap items-center justify-between gap-2 py-3 text-base">
-                                <span class="text-gray-700 dark:text-slate-300">{{ $source['college'] }} · Version {{ $source['version'] }}</span>
-                                @if ($source['submission_id'])<a href="{{ route('research_head.quarterly-reports.index', ['year' => $year, 'college' => $source['college'], 'quarter' => $quarter]) }}" class="{{ $iconAction }}" aria-label="Open submitted report for {{ $source['college'] }}" title="Open submitted college report"><x-report-library-icon name="open" /></a>@endif
-                            </li>
-                        @endforeach
-                    </ul>
-                </details>
-            @endif
-            @if ($reportData['missing_colleges'] !== [])
-                <details class="mt-4 border-t border-gray-200 pt-3 dark:border-slate-800" @if ($reportData['sources'] === []) open @endif>
-                    <summary class="disclosure-summary secondary-action w-full justify-start text-left">Awaiting college reports ({{ count($reportData['missing_colleges']) }})</summary>
-                    <p class="mt-2 text-base text-slate-600 dark:text-slate-400">Drafts and reports returned for correction are excluded until submitted.</p>
-                    <ul class="mt-2 list-inside list-disc space-y-1 text-base text-slate-600 dark:text-slate-400">@foreach ($reportData['missing_colleges'] as $college)<li>{{ $college }}</li>@endforeach</ul>
-                </details>
-            @endif
-        </details>
+                @if (in_array('returned', $reportStatus['colleges'], true))
+                    <p class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">Returned reports count as pending until the coordinator resubmits them.</p>
+                @endif
+            </details>
+        </div>
 
         {{-- Server validation reopens the section containing an invalid field. --}}
         <form data-report-preview-form method="POST" action="{{ route('research_head.rms-quarterly-reports.store') }}" novalidate class="space-y-5" id="rms-report-form" x-data="rmsQuarterlyReportForm" x-init="openSection(@js($errorSection ?? 'presentations'))" @formdata="serialize($event)"

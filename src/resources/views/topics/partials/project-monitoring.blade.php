@@ -21,6 +21,7 @@
         $attentionCount = $monitoringIssues->count() + count($overdueWorkPlanActivities ?? []);
         $schedule = app(\App\Services\MonitoringQuarterService::class);
         $window = $schedule->reportingWindow($topic);
+        $hasSchedule = $window['end'] !== null;
         $terminalDate = $schedule->terminalOpensAt($topic);
         $terminalOpen = $schedule->canSubmitTerminal($topic);
         $latestTerminalReport = $topic->narrativeReports->where('report_type', 'terminal')->sortByDesc('id')->first();
@@ -44,7 +45,7 @@
             || ! ($nextProgressRow['has_submitted_report'] ?? $nextProgressRow['report']?->isSubmitted()));
         $nextSubmission = match (true) {
             $topic->isCompletedProject() => 'Reporting closed',
-            $projectHealth && ! $projectHealth['has_schedule'] => 'Schedule not recorded',
+            ! $hasSchedule => 'Schedule not recorded',
             $nextPeriod && ! $nextPeriodHasMissingReport => $nextPeriod['label'].' · Corrections needed',
             $nextPeriod && $nextPeriod['end']->isPast() => $nextPeriod['label'].' · Overdue',
             $nextPeriod !== null => $nextPeriod['label'].' · '.($nextPeriod['reporting_date'] ? 'Open now' : 'Opens '.$nextPeriod['opens_at']->format('M j, Y')),
@@ -95,7 +96,7 @@
             @endif
             <p class="col-span-2 col-start-1 row-start-2 mt-1 flex flex-wrap items-center gap-x-3 text-sm text-rose-100 sm:col-span-1">
                 <span>
-                    @if ($projectHealth && ! $projectHealth['has_schedule'])
+                    @if (! $hasSchedule)
                         Project dates unavailable
                     @else
                         {{ $window['start']->format($window['start']->year === $window['end']->year ? 'M j' : 'M j, Y') }} – {{ $window['end']->format('M j, Y') }}
@@ -184,12 +185,12 @@
     @endif
         </div>
         <dl data-project-monitoring-details class="grid grid-cols-2 gap-x-5 gap-y-4 border-b border-slate-200 bg-gray-50 px-5 py-5 dark:border-slate-700 dark:bg-slate-800 sm:grid-cols-4 sm:px-6">
-            <div><dt class="text-base text-slate-600 dark:text-slate-400">Monitoring starts</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $window['start']->format('M j, Y') }}</dd></div>
-            <div><dt class="text-base text-slate-600 dark:text-slate-400">Project ends</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $projectHealth && ! $projectHealth['has_schedule'] ? 'Not recorded' : $window['end']->format('M j, Y') }}</dd></div>
+            <div><dt class="text-base text-slate-600 dark:text-slate-400">Monitoring starts</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $hasSchedule ? $window['start']->format('M j, Y') : 'Not recorded' }}</dd></div>
+            <div><dt class="text-base text-slate-600 dark:text-slate-400">Project ends</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $window['end']?->format('M j, Y') ?? 'Not recorded' }}</dd></div>
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Next submission</dt><dd class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $nextSubmission }}</dd></div>
             <div><dt class="text-base text-slate-600 dark:text-slate-400">Latest reported progress</dt><dd class="mt-1 text-base font-semibold tabular-nums text-slate-900 dark:text-white">{{ $latestProgressPercentage !== null ? $latestProgressPercentage.'%' : 'No report yet' }}</dd></div>
         </dl>
-        @if ($projectHealth && ! $projectHealth['has_schedule'])
+        @if (! $hasSchedule)
             <p class="px-5 py-4 text-base text-amber-800 dark:text-amber-300">No project schedule recorded. Project deadline checks are unavailable.</p>
         @endif
         @if ($attentionCount > 0)
@@ -223,16 +224,21 @@
         @else
         <header class="flex flex-wrap items-start justify-between gap-3 px-5 py-5 sm:px-6">
             <div class="max-w-2xl">
-                <h3 id="terminal-reports-heading" class="text-lg font-bold text-slate-950 dark:text-white">Terminal Report</h3>
+                <h3 id="terminal-reports-heading" class="text-lg font-bold text-brand dark:text-white">Terminal Report</h3>
                 @if ($isReportReviewer)
                     <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ $terminalWithOffice ? 'Awaiting Research Office Secretary review.' : 'No Terminal Report submitted.' }}</p>
+                @elseif (! $hasSchedule)
+                    <p class="mt-1 text-base leading-6 text-slate-700 dark:text-slate-200">Contact the Research Office Secretary to confirm the approved project dates.</p>
                 @else
-                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">The Research Office Secretary checks the Terminal Report before forwarding it to the Research Head for acceptance.</p>
-                <p class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">{{ $terminalOpen ? 'Submission is open after all quarterly reports are complete.' : 'Submission opens '.$terminalDate->format('M j, Y').'. You can draft now.' }}</p>
+                    <p class="mt-1 text-base leading-6 text-slate-700 dark:text-slate-200">The Research Office Secretary can request corrections or forward the report to the Research Head for acceptance.</p>
+                    <p class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">{{ $terminalOpen ? 'Submission is open after all quarterly reports are complete.' : 'Submission opens '.$terminalDate->format('M j, Y').'. You can draft now.' }}</p>
                 @endif
             </div>
-            @if ($canReport)
-                <a href="{{ route('project-narrative-reports.create', ['topic' => $topic, 'report_type' => 'terminal']) }}" aria-label="Open terminal report" class="monitoring-secondary-action">{{ $terminalOpen ? 'Start terminal report' : 'Draft terminal report' }}</a>
+            @if ($canReport && $hasSchedule)
+                <a href="{{ route('project-narrative-reports.create', ['topic' => $topic, 'report_type' => 'terminal']) }}" aria-label="Open terminal report" class="inline-flex min-h-11 items-center gap-2 rounded-md border border-brand bg-white px-4 py-2 text-base font-semibold text-brand transition-colors hover:bg-brand hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-red-300 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-800 dark:hover:text-white dark:focus-visible:outline-red-300">
+                    {{ $terminalOpen ? 'Start terminal report' : 'Draft terminal report' }}
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6 6 6-6 6"/></svg>
+                </a>
             @endif
         </header>
         @endif

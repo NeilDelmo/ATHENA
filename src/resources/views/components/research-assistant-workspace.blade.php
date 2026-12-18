@@ -1,6 +1,6 @@
 <section
     id="athena-assistant-workspace"
-    class="athena-readable flex h-full min-h-0 w-full overflow-hidden bg-stone-100 dark:bg-stone-950"
+    class="athena-readable flex h-full min-h-0 w-full overflow-hidden bg-white dark:bg-slate-900"
     x-data="{ historyVisible: true }"
     aria-labelledby="assistant-heading"
     role="dialog"
@@ -9,18 +9,16 @@
     @keydown.escape.prevent="$store.researchAssistant.closeWorkspace()"
     data-assistant-workspace
 >
-    <aside id="assistant-history-sidebar" x-show="historyVisible" class="hidden w-64 shrink-0 flex-col border-r border-stone-300 bg-stone-100 dark:border-stone-700 dark:bg-stone-900 lg:flex" data-assistant-history-sidebar>
+    <aside id="assistant-history-sidebar" x-show="historyVisible" class="hidden w-[17rem] shrink-0 flex-col border-r border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 lg:flex" data-assistant-history-sidebar>
         <div class="p-4">
             <div class="flex items-center gap-3 px-1 py-2">
-                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-red-900 text-white">
-                    <x-assistant-icon class="h-5 w-5" />
-                </div>
+                <span class="athena-chat-mark" aria-hidden="true">A</span>
                 <div>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white">Athena AI</p>
+                    <p class="text-sm font-semibold text-gray-900 dark:text-white">Athena</p>
                 </div>
             </div>
 
-            <button type="button" @click="$store.researchAssistant.newConversation()" class="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-red-900 px-3 py-3 text-sm font-medium text-white transition hover:bg-red-950 focus:outline-none focus:ring-2 focus:ring-red-500">
+            <button type="button" @click="$store.researchAssistant.newConversation()" class="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand enabled:!bg-brand enabled:hover:!bg-[#590013] px-3 py-3 text-sm font-medium text-white transition hover:bg-[#590013] focus:outline-none focus:ring-2 focus:ring-brand">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
                 New chat
             </button>
@@ -29,20 +27,20 @@
         <div class="min-h-0 flex-1 overflow-y-auto p-4">
             <div class="flex items-center justify-between gap-2 px-2">
                 <p class="text-xs font-medium text-gray-500">Chat history</p>
-                <span class="text-xs font-semibold text-gray-500" x-text="$store.researchAssistant.history.length ? `${$store.researchAssistant.history.length} chats` : ''"></span>
+                <span class="text-xs font-semibold text-gray-500" x-text="$store.researchAssistant.history.length ? `${$store.researchAssistant.history.length} ${$store.researchAssistant.history.length === 1 ? 'chat' : 'chats'}` : ''"></span>
             </div>
 
-            <button type="button" @click="$store.researchAssistant.openHistorySearch()" class="mt-3 flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-lg px-2 text-left text-xs font-medium text-stone-600 transition hover:bg-stone-200 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white">
+            <button type="button" @click="$store.researchAssistant.openHistorySearch()" class="mt-3 flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-lg px-2 text-left text-xs font-medium text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
                 <svg class="h-4 w-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" /></svg>
                 Search history
-                <kbd class="ml-auto shrink-0 whitespace-nowrap rounded border border-stone-300 px-1.5 py-0.5 text-xs font-medium text-stone-500 dark:border-stone-600 dark:text-stone-400">Ctrl K</kbd>
+                <kbd class="ml-auto shrink-0 whitespace-nowrap rounded border border-slate-300 px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:border-slate-600 dark:text-slate-400">Ctrl K</kbd>
             </button>
 
             <div class="mt-3 space-y-1">
                 <template x-for="conversation in $store.researchAssistant.history" :key="conversation.id">
-                    <button type="button" @click="$store.researchAssistant.openConversation(conversation.id)" :aria-current="Number($store.researchAssistant.currentConversationId) === Number(conversation.id) ? 'true' : null" :class="Number($store.researchAssistant.currentConversationId) === Number(conversation.id) ? 'bg-stone-200 text-stone-950 dark:bg-stone-800 dark:text-white' : 'text-stone-700 hover:bg-stone-200 dark:text-stone-200 dark:hover:bg-stone-800'" class="w-full rounded-lg px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+                    <button type="button" @click="$store.researchAssistant.openConversation(conversation.id)" :aria-current="Number($store.researchAssistant.currentConversationId) === Number(conversation.id) ? 'true' : null" :class="Number($store.researchAssistant.currentConversationId) === Number(conversation.id) ? 'bg-slate-200 text-slate-950 dark:bg-slate-800 dark:text-white' : 'text-slate-700 hover:bg-slate-200 dark:text-slate-200 dark:hover:bg-slate-800'" class="w-full rounded-lg px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
                         <span class="block truncate text-xs font-medium" x-text="conversation.title"></span>
-                        <span class="mt-1 block text-xs font-normal text-stone-600 dark:text-stone-400" x-text="$store.researchAssistant.formatHistoryDate(conversation.updated_at)"></span>
+                        <span class="mt-1 block text-xs font-normal text-slate-600 dark:text-slate-400" x-text="$store.researchAssistant.formatHistoryDate(conversation.updated_at)"></span>
                     </button>
                 </template>
                 <p x-show="$store.researchAssistant.historyLoading" role="status" class="px-2 py-6 text-center text-xs leading-5 text-gray-500 dark:text-slate-400">Loading saved chats…</p>
@@ -53,114 +51,64 @@
                 <p x-show="!$store.researchAssistant.historyLoading && !$store.researchAssistant.historyLoadError && !$store.researchAssistant.history.length" class="px-2 py-6 text-center text-xs leading-5 text-gray-500 dark:text-slate-400">Your saved chats will appear here.</p>
             </div>
 
-            <div x-show="$store.researchAssistant.hasPaperContext()" x-cloak class="mt-6 text-sm leading-6 text-stone-600 dark:text-stone-300">
+            <div x-show="$store.researchAssistant.hasPaperContext()" x-cloak class="mt-6 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 <p class="mt-1 font-semibold leading-4" x-text="$store.researchAssistant.paperContextLabel()"></p>
             </div>
 
         </div>
     </aside>
 
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col bg-stone-100 dark:bg-stone-950">
-        <header class="relative flex min-h-16 shrink-0 items-center justify-between border-b border-stone-300 bg-white px-4 sm:px-6 dark:border-stone-700 dark:bg-stone-900" data-assistant-header>
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col bg-white dark:bg-slate-900">
+        <header class="relative flex min-h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 dark:border-slate-700 dark:bg-slate-900" data-assistant-header>
             <div class="flex min-w-0 items-center gap-3">
-                <button type="button" @click="historyVisible = !historyVisible" :aria-expanded="historyVisible" aria-controls="assistant-history-sidebar" aria-label="Toggle chat history" title="Toggle chat history" class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800 lg:inline-flex" data-assistant-history-toggle>
+                <button type="button" @click="historyVisible = !historyVisible" :aria-expanded="historyVisible" aria-controls="assistant-history-sidebar" aria-label="Toggle chat history" title="Toggle chat history" class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800 lg:inline-flex" data-assistant-history-toggle>
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16" /></svg>
                 </button>
-                <div class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-900 text-white sm:flex lg:hidden">
-                    <x-assistant-icon class="h-4 w-4" />
-                </div>
+                <span class="athena-chat-mark lg:!hidden" aria-hidden="true">A</span>
                 <div class="min-w-0">
-                    <h3 id="assistant-heading" class="truncate text-sm font-semibold text-gray-900 dark:text-white">Athena</h3>
-                    <p class="hidden items-center gap-1.5 text-xs sm:flex text-gray-500 dark:text-slate-400" aria-live="polite">
-                        <span x-text="$store.researchAssistant.isLoading ? 'Thinking…' : 'Research assistant'"></span>
-                    </p>
+                    <h3 id="assistant-heading" class="truncate text-base font-semibold tracking-tight text-slate-900 dark:text-white"><span class="hidden sm:inline">Research assistant</span><span class="sm:hidden">Athena</span></h3>
                 </div>
             </div>
             <div class="flex items-center gap-1">
                 <x-research-assistant-menu id="workspace" />
 
-                <button type="button" @click="$store.researchAssistant.newConversation()" aria-label="Start a new chat" :class="historyVisible ? 'lg:hidden' : ''" class="inline-flex h-11 items-center gap-2 rounded-lg bg-red-900 px-3 text-xs font-medium text-white hover:bg-red-950">
+                <button type="button" @click="$store.researchAssistant.newConversation()" aria-label="Start a new chat" :class="historyVisible ? 'lg:hidden' : ''" class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand enabled:!bg-brand enabled:hover:!bg-[#590013] px-3 text-xs font-medium text-white hover:bg-[#590013]">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
                     <span class="hidden sm:inline">New chat</span>
                 </button>
-                <button type="button" @click="$store.researchAssistant.collapseWorkspace()" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Collapse to side panel" title="Collapse to side panel">
+                <button type="button" @click="$store.researchAssistant.collapseWorkspace()" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Collapse to side panel" title="Collapse to side panel">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" /></svg>
                 </button>
-                <button type="button" @click="$store.researchAssistant.closeWorkspace()" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Back to Research Support" title="Back to Research Support">
+                <button type="button" @click="$store.researchAssistant.closeWorkspace()" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Back to Research Support" title="Back to Research Support">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
             </div>
         </header>
 
-        <div
-            data-assistant-messages
-            class="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth motion-reduce:scroll-auto"
-            aria-live="polite"
-            :aria-busy="$store.researchAssistant.isLoading"
-        >
+        <x-research-assistant-thread>
             <x-research-assistant-proposal-help />
-            <div x-show="!$store.researchAssistant.proposalHelpOpen"><x-research-assistant-welcome /></div>
+            <x-research-assistant-welcome />
+        </x-research-assistant-thread>
 
-            <div x-show="$store.researchAssistant.hasConversation()" x-cloak class="mx-auto w-full max-w-4xl px-4 py-5 sm:px-6" data-assistant-thread>
-                <template x-for="message in $store.researchAssistant.messages" :key="message.id">
-                    <article :class="message.role === 'user' ? 'justify-end' : 'justify-start'" class="mb-6 flex">
-                        <div data-assistant-user-message x-show="message.role === 'user'" class="max-w-[85%] rounded-3xl bg-stone-100 px-5 py-3 text-sm leading-6 text-stone-900 dark:bg-stone-800 dark:text-stone-100 sm:max-w-[75%]">
-                            <p class="whitespace-pre-wrap" x-text="message.content"></p>
-                        </div>
-                        <div x-show="message.role === 'assistant'" class="flex w-full gap-3 sm:gap-4">
-                            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-900 text-white">
-                                <x-assistant-icon class="h-4 w-4" />
-                            </div>
-                            <div data-assistant-response x-data="researchAssistantCitations" @click="openCitation($event, message)" class="min-w-0 flex-1 text-base leading-relaxed text-stone-950 dark:text-stone-100">
-                                <p class="mb-1 text-xs font-semibold text-red-900 dark:text-red-200">Athena</p>
-                                <x-research-assistant-evidence />
-                                <x-research-assistant-document-reading />
-                                <div x-html="$store.researchAssistant.renderMessage(message)"></div>
-                                <x-research-assistant-reply-notice />
-                                <x-research-assistant-citation />
-                                <x-research-assistant-literature />
-                                <x-research-assistant-proposal-changes />
-                                <x-research-assistant-report-changes />
-                                <x-research-assistant-dissemination />
-                                <x-research-assistant-sources />
-                                <div x-show="message.literature?.kind !== 'draft'" class="mt-2"><x-research-assistant-copy /></div>
-                            </div>
-                        </div>
-                    </article>
-                </template>
-
-                <div x-show="$store.researchAssistant.isLoading" x-cloak class="flex gap-4" role="status" aria-label="Athena is preparing a response">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-900 text-white">
-                        <x-assistant-icon class="h-4 w-4" />
-                    </div>
-                    <div class="flex h-8 items-center gap-1.5">
-                        <span class="h-2 w-2 animate-bounce motion-reduce:animate-none rounded-full bg-gray-400 [animation-delay:-0.3s]"></span>
-                        <span class="h-2 w-2 animate-bounce motion-reduce:animate-none rounded-full bg-gray-400 [animation-delay:-0.15s]"></span>
-                        <span class="h-2 w-2 animate-bounce motion-reduce:animate-none rounded-full bg-gray-400"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <footer class="shrink-0 border-t border-stone-300 bg-stone-100 px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-stone-700 dark:bg-stone-900 sm:px-6 sm:pb-3">
-            <div class="mx-auto max-w-4xl">
+        <footer class="shrink-0 bg-white px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-2 dark:bg-slate-900 sm:px-6">
+            <div class="mx-auto max-w-3xl">
                 <div x-show="$store.researchAssistant.error" x-cloak role="alert" class="mb-3 flex items-start justify-between gap-3 rounded-lg border border-red-600 bg-gray-50 px-4 py-3 text-xs text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
                     <div><p class="font-semibold" x-text="$store.researchAssistant.errorTitle || 'Athena needs attention'"></p><p class="mt-1 leading-5" x-text="$store.researchAssistant.error"></p></div>
-                    <button type="button" @click="$store.researchAssistant.retry()" :disabled="$store.researchAssistant.isLoading || $store.researchAssistant.retryAfter > 0" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-red-700 bg-red-900 px-3 py-2 font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 dark:border-red-400" x-text="$store.researchAssistant.errorTitle === 'Chat is full' ? 'New chat' : ($store.researchAssistant.retryAfter > 0 ? `Retry in ${$store.researchAssistant.retryAfter}s` : 'Retry')"></button>
+                    <button type="button" @click="$store.researchAssistant.retry()" :disabled="$store.researchAssistant.isLoading || $store.researchAssistant.retryAfter > 0" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-red-700 bg-brand enabled:!bg-brand enabled:hover:!bg-[#590013] px-3 py-2 font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 dark:border-red-400" x-text="$store.researchAssistant.errorTitle === 'Chat is full' ? 'New chat' : ($store.researchAssistant.retryAfter > 0 ? `Retry in ${$store.researchAssistant.retryAfter}s` : 'Retry')"></button>
                 </div>
 
-                <div x-show="$store.researchAssistant.hasPaperContext()" x-cloak class="mb-2 px-1 text-sm leading-6 text-stone-600 dark:text-stone-300 lg:hidden">
+                <div x-show="$store.researchAssistant.hasPaperContext()" x-cloak class="mb-2 px-1 text-sm leading-6 text-slate-600 dark:text-slate-300 lg:hidden">
                     <span class="break-words" x-text="$store.researchAssistant.paperContextLabel()"></span>
                 </div>
 
                 <x-research-assistant-composer id="workspace" input-id="research-assistant-message" />
-                <p class="mt-2 text-center text-xs leading-4 text-gray-500">Athena can make mistakes. Check important answers. Shift+Enter for a new line.</p>
+                <p class="mt-2 text-center text-xs leading-4 text-slate-600 dark:text-slate-400">Check important answers against the original source.<span class="hidden sm:inline"> Shift+Enter adds a new line.</span></p>
             </div>
         </footer>
     </div>
 
-    <div x-cloak x-show="$store.researchAssistant.historySearchOpen" x-trap.inert.noreturn="$store.researchAssistant.historySearchOpen && $store.researchAssistant.workspaceOpen" @click.self="$store.researchAssistant.closeHistorySearch()" @keydown.escape.stop.prevent="$store.researchAssistant.closeHistorySearch()" class="fixed inset-0 z-[100] flex items-start justify-center bg-stone-200 px-4 py-[12vh] dark:bg-stone-950" role="presentation">
-        <div x-show="$store.researchAssistant.historySearchOpen" x-transition role="dialog" aria-modal="true" aria-labelledby="assistant-history-search-title" class="flex max-h-[min(70vh,38rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-stone-300 bg-white dark:border-stone-700 dark:bg-stone-900">
+    <div x-cloak x-show="$store.researchAssistant.historySearchOpen" x-trap.inert.noreturn="$store.researchAssistant.historySearchOpen && $store.researchAssistant.workspaceOpen" @click.self="$store.researchAssistant.closeHistorySearch()" @keydown.escape.stop.prevent="$store.researchAssistant.closeHistorySearch()" class="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/40 px-4 py-[12vh]" role="presentation">
+        <div x-show="$store.researchAssistant.historySearchOpen" x-transition role="dialog" aria-modal="true" aria-labelledby="assistant-history-search-title" class="flex max-h-[min(70vh,38rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
             <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3 dark:border-slate-800">
                 <svg class="h-5 w-5 shrink-0 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" /></svg>
                 <label id="assistant-history-search-title" for="assistant-history-search" class="sr-only">Search chat history</label>

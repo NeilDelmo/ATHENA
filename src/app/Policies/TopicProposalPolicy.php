@@ -95,6 +95,14 @@ class TopicProposalPolicy
             && $topicProposal->status === TopicProposal::STATUS_LREC_REVIEW;
     }
 
+    public function downloadSigningPapers(User $user, TopicProposal $topicProposal): bool
+    {
+        return $topicProposal->status === TopicProposal::STATUS_READY_FOR_SIGNATURE
+            && $topicProposal->notice_to_proceed_issued_at === null
+            && $user->isUsingWorkspace(User::WORKSPACE_FACULTY)
+            && $topicProposal->isAccessibleTo($user);
+    }
+
     public function viewSigningDocuments(User $user, TopicProposal $topicProposal): bool
     {
         return in_array($topicProposal->status, [TopicProposal::STATUS_READY_FOR_SIGNATURE, 'approved'], true)

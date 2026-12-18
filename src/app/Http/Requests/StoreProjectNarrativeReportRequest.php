@@ -111,7 +111,7 @@ class StoreProjectNarrativeReportRequest extends FormRequest
                 $rules[$field] = [$required, 'string', 'max:100000'];
             }
             if ($isPreview) {
-                $latestPreviewDate = app(MonitoringQuarterService::class)->reportingWindow($topic)['end']->max(CarbonImmutable::today());
+                $latestPreviewDate = app(MonitoringQuarterService::class)->reportingWindow($topic)['end']?->max(CarbonImmutable::today()) ?? CarbonImmutable::today();
                 $rules['implementation_end'][] = 'before_or_equal:'.$latestPreviewDate->toDateString();
             } else {
                 $rules['implementation_start'][] = 'before_or_equal:today';

@@ -40,7 +40,7 @@
 <x-budget-consistency-warning :comparison="$budgetConsistency" :proposal-draft="$proposalDraft" />
 
 <section aria-labelledby="review-papers-heading" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <div><h3 id="review-papers-heading" class="text-lg font-black text-gray-900">Proposal papers to review</h3><p class="mt-1 text-xs text-gray-500">Review the proposal PDFs, including the completed GAD Checklist.</p></div>
+    <div><h3 id="review-papers-heading" class="text-lg font-black text-gray-900">Proposal papers to review</h3><p class="mt-1 text-sm leading-6 text-gray-600 dark:text-slate-300">Review the PDFs, including the completed GAD Checklist. Submit the Detailed Proposal, Work Plan and Line-Item Budget unsigned. Collect signatures only after LREC clears the final version.</p></div>
 
     <div class="mt-5 divide-y divide-gray-100 rounded-xl border border-gray-200">
         @foreach ($reviewPapers as $item)

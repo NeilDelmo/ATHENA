@@ -278,8 +278,10 @@ test('composer and reply length notices work on mobile and desktop in light and 
     const notice = readFileSync(resolve('resources/views/components/research-assistant-reply-notice.blade.php'), 'utf8');
     for (const surface of ['drawer', 'workspace']) {
         const view = readFileSync(resolve(`resources/views/components/research-assistant-${surface}.blade.php`), 'utf8');
-        assert.ok(view.includes('<x-research-assistant-reply-notice />'));
+        assert.ok(view.includes('<x-research-assistant-thread'));
     }
+    const thread = readFileSync(resolve('resources/views/components/research-assistant-thread.blade.php'), 'utf8');
+    assert.ok(thread.includes('<x-research-assistant-reply-notice />'));
 
     const styles = await postcss([tailwindcss(loadConfig(resolve('tailwind.config.js')))])
         .process(readFileSync(resolve('resources/css/app.css'), 'utf8'), { from: undefined });

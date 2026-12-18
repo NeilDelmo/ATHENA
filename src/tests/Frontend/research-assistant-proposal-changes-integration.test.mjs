@@ -529,8 +529,10 @@ test('both assistant surfaces render the shared read-only candidate and explicit
     assert.match(component, /Keep current/);
     assert.match(component, /Find additional studies/);
     for (const surface of ['workspace', 'drawer']) {
-        assert.match(readFileSync(new URL(`../../resources/views/components/research-assistant-${surface}.blade.php`, import.meta.url), 'utf8'), /<x-research-assistant-proposal-changes\s*\/>/);
+        assert.ok(readFileSync(new URL(`../../resources/views/components/research-assistant-${surface}.blade.php`, import.meta.url), 'utf8').includes('<x-research-assistant-thread'));
     }
+    const thread = readFileSync(new URL('../../resources/views/components/research-assistant-thread.blade.php', import.meta.url), 'utf8');
+    assert.ok(thread.includes('<x-research-assistant-proposal-changes />'));
 });
 
 test('the compiled preview applies, saves, reports save failure and refreshes stale suggestions in both themes', async () => {

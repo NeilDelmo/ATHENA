@@ -8,6 +8,176 @@ import postcss from 'postcss';
 import tailwindcss from 'tailwindcss';
 import loadConfig from 'tailwindcss/loadConfig.js';
 
+test('final deliverables keep document rows compact and use a full-width form for the active file', async () => {
+    if (process.env.ATHENA_FILES_FIXTURE_READY !== '1') {
+        execFileSync('php', ['artisan', 'test', '--compact', 'tests/Feature/FinalProjectDeliverablesTest.php', '--filter=the project explorer lists'], {
+            encoding: 'utf8', maxBuffer: 3 * 1024 * 1024,
+            env: { ...process.env, ATHENA_TEST_PRESERVE_DATABASE: '1', ATHENA_EXPORT_PROJECT_FILES: '1' },
+        });
+    }
+    const styles = await postcss([tailwindcss(loadConfig(resolve('tailwind.config.js')))])
+        .process(['app', 'project-workspace', 'proposal-paper-workspace'].map(name => readFileSync(resolve('resources/css/' + name + '.css'), 'utf8')).join('\n'), { from: undefined });
+    const workspace = readFileSync(resolve('resources/js/pdf-annotation-workspace.js'), 'utf8')
+        .replaceAll('export default ', '').replaceAll('export ', '')
+        .replace("import('pdfjs-dist')", "import('/pdf.mjs')")
+        .replace("import('pdfjs-dist/build/pdf.worker.mjs?url')", "Promise.resolve({ default: '/pdf.worker.mjs' })");
+    const controls = readFileSync(resolve('resources/js/final-deliverables.js'), 'utf8')
+        .replace(/^import .*;\r?\n/gm, '').replaceAll('export ', '');
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+        const sheet = await browser.newPage();
+        await sheet.setContent('<main style="margin:60px;font:20px sans-serif"><h1>Integrity Overview</h1><hr><h2>0% Overall Similarity</h2><p>0% Internet Sources</p></main>');
+        const pdf = await sheet.pdf();
+        await sheet.close();
+        for (const role of ['leader', 'office', 'head']) {
+            const html = readFileSync(resolve('storage/framework/testing/final-' + role + '.html'), 'utf8');
+            for (const width of [1120, 720, 360]) {
+                const page = await browser.newPage({ viewport: { width, height: 1000 } });
+                const errors = [];
+                page.on('pageerror', error => errors.push(error.message));
+                const block = await page.evaluate(source => new DOMParser().parseFromString(source, 'text/html')
+                    .querySelector('[data-final-deliverables]').outerHTML, html);
+                await page.route('**/*', route => {
+                    const path = new URL(route.request().url()).pathname;
+                    if (path === '/pdf.mjs' || path === '/pdf.worker.mjs') {
+                        return route.fulfill({ contentType: 'text/javascript', body: readFileSync(resolve('node_modules/pdfjs-dist/build', path.slice(1))) });
+                    }
+                    if (path === '/workspace') {
+                        return route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><html class="' + (width < 640 ? 'dark' : '') + '"><head><meta charset="utf-8"><style>' + styles.css
+                            + '\n[x-cloak]{display:none!important}</style></head><body data-app-shell><main class="p-4">' + block + '</main></body></html>' });
+                    }
+                    return route.fulfill({ contentType: 'application/pdf', body: pdf });
+                });
+                await page.goto('http://localhost/workspace');
+                await page.addScriptTag({ content: workspace + '\n' + controls + '\n'
+                    + 'document.addEventListener("alpine:init", () => { registerPdfAnnotationWorkspace(Alpine);'
+                    + 'for (const factory of [finalDeliverables, deliverableUpload, deliverableThumbnail]) Alpine.data(factory.name, factory); });' });
+                await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
+                const capture = async state => {
+                    const folder = process.env.PROJECT_FILES_SCREENSHOT_DIRECTORY;
+                    if (!folder) return;
+                    mkdirSync(folder, { recursive: true });
+                    const target = page.locator(state === 'preview' ? '[role="dialog"]' : '[data-final-deliverables]');
+                    await target.screenshot({ path: resolve(folder, 'final-' + role + '-' + width + '-' + state + '.png'), animations: 'disabled' });
+                };
+                const openPdf = async name => {
+                    const trigger = page.getByRole('button', { name, exact: true });
+                    await trigger.click();
+                    const dialog = page.getByRole('dialog');
+                    await expect(dialog.locator('.pdf-annotation-page canvas').first()).toBeVisible();
+                    await expect(dialog.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('download', await dialog.getByRole('heading').innerText());
+                    assert.equal(await dialog.locator('header').evaluate(el => el.scrollWidth <= el.clientWidth), true);
+                    if (name === 'Preview similarity.pdf') await capture('preview');
+                    await dialog.getByRole('button', { name: 'Close PDF preview' }).click();
+                    await expect(dialog).toBeHidden();
+                    await expect(trigger).toBeFocused();
+                };
+                await expect(page.locator('[data-final-filename]')).toHaveCount(role === 'leader' ? 1 : role === 'head' ? 2 : 3);
+                await expect(page.locator('[data-final-deliverable] a[data-final-filename], [data-final-deliverable] a [data-final-filename]')).toHaveCount(0);
+                await expect(page.locator('[data-final-deliverable] canvas:visible')).toHaveCount(role === 'leader' ? 1 : role === 'head' ? 2 : 3);
+                const layout = await page.locator('[data-deliverable-card]').evaluateAll(cards => cards.map(card => {
+                    const bounds = card.getBoundingClientRect();
+                    const rect = selector => card.querySelector(selector)?.getBoundingClientRect();
+                    const status = rect('[data-deliverable-status]');
+                    const preview = rect('[data-deliverable-actions] [aria-haspopup]');
+                    const actions = rect('[data-deliverable-actions]');
+                    return {
+                        top: bounds.top, bottom: bounds.bottom, left: bounds.left, right: bounds.right,
+                        border: getComputedStyle(card).borderLeftWidth,
+                        name: rect('th > div > span:last-child').left, status: status.left,
+                        preview: preview?.left, actions: actions.right,
+                        centerOffset: status.top + status.height / 2 - actions.top - actions.height / 2,
+                    };
+                }));
+                assert.equal(layout.length, 3);
+                for (const [index, card] of layout.entries()) {
+                    assert.equal(card.border, '1px');
+                    if (index) assert.ok(card.top - layout[index - 1].bottom >= 10, 'Each document needs a visible gap');
+                    for (const key of ['left', 'right', 'name', 'status', 'actions']) {
+                        assert.ok(Math.abs(card[key] - layout[0][key]) < 1, key + ' should align across documents');
+                    }
+                    if (card.preview) assert.ok(Math.abs(card.preview - layout[0].preview) < 1, 'Preview controls should line up');
+                    if (width === 1120) assert.ok(Math.abs(card.centerOffset) < 1, 'Score must not shift the status');
+                }
+                await capture('files');
+                await openPdf('Preview signed-terminal.pdf');
+                if (role !== 'leader') await openPdf('Preview similarity.pdf');
+                if (role === 'office') await openPdf('Preview manuscript.pdf');
+                const toggle = page.locator('#final-toggle-turnitin');
+                const row = page.locator('[data-final-deliverable="turnitin"]');
+                const panel = page.locator('#final-form-turnitin');
+                await expect(panel).toBeHidden();
+                const rowHeight = (await row.boundingBox()).height;
+                await toggle.press('Enter');
+                await expect(panel).toBeVisible();
+                assert.equal(await panel.evaluate(el => el.closest('[data-deliverable-card]').dataset.deliverableCard), 'turnitin');
+                await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+                assert.ok(Math.abs((await row.boundingBox()).height - rowHeight) <= 1, 'Opening the panel must not stretch the document row');
+                assert.ok((await panel.boundingBox()).width >= (await row.boundingBox()).width - 1);
+                if (role === 'leader') {
+                    const upload = panel.locator('input[type="file"]');
+                    await expect(panel.locator('input[name="similarity_percentage"]')).toHaveCount(0);
+                    const send = panel.getByRole('button', { name: 'Send to secretary' });
+                    await expect(send).toBeDisabled();
+                    const chooser = page.waitForEvent('filechooser');
+                    await panel.getByText('Choose PDF', { exact: true }).click();
+                    await (await chooser).setFiles({ name: 'similarity.pdf', mimeType: 'application/pdf', buffer: pdf });
+                    await expect(panel.getByText('similarity.pdf', { exact: true })).toBeVisible();
+                    await expect(send).toBeEnabled();
+                    await expect(panel.locator('canvas')).toBeVisible();
+                    if (width >= 720) {
+                        const selected = await panel.locator('canvas').boundingBox();
+                        const button = await send.boundingBox();
+                        assert.ok(Math.abs(selected.y + selected.height / 2 - button.y - button.height / 2) < 1,
+                            'Upload hint must not shift the Send button');
+                    }
+                    await capture('selected');
+                    await openPdf('Preview selected PDF');
+                    assert.equal(await panel.locator('form').evaluate(el => el.checkValidity()), true);
+                    await page.locator('#final-toggle-manuscript').click();
+                    await expect(panel).toBeHidden();
+                    await expect(page.locator('#final-form-manuscript')).toBeVisible();
+                    await expect(page.locator('#final-form-manuscript input[type="number"]')).toHaveCount(0);
+                    await toggle.click();
+                    assert.equal(await upload.evaluate(el => el.files[0].name), 'similarity.pdf');
+                    await panel.getByRole('button', { name: 'Remove selected PDF' }).click();
+                    await expect(send).toBeDisabled();
+                    await expect(upload).toBeFocused();
+                    await upload.setInputFiles({ name: 'Full-report-'.repeat(13) + '.pdf', mimeType: 'application/pdf', buffer: pdf });
+                    await openPdf('Preview selected PDF');
+                } else {
+                    await expect(panel.locator('input[type="file"]')).toHaveCount(0);
+                    const remarks = panel.locator('textarea[name="review_remarks"]');
+                    const accept = panel.getByRole('button', { name: role === 'office' ? 'Forward to Research Head' : 'Accept', exact: true });
+                    const corrections = panel.getByRole('button', { name: 'Request corrections' });
+                    await expect(remarks).toBeHidden();
+                    await expect(remarks).toBeDisabled();
+                    await expect(accept).toBeVisible();
+                    await capture('review');
+                    await corrections.click();
+                    await expect(remarks).toBeFocused();
+                    await capture('corrections');
+                    await expect(accept).toBeHidden();
+                    assert.equal(await remarks.evaluate(el => el.validity.valueMissing), true);
+                    await remarks.fill('Include the appendix.');
+                    await panel.getByRole('button', { name: 'Back' }).click();
+                    await expect(corrections).toBeFocused();
+                    await expect(remarks).toBeHidden();
+                    assert.equal(await panel.locator('form').evaluate(el => new FormData(el).has('review_remarks')), false);
+                }
+                assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+                await page.keyboard.press('Escape');
+                await expect(panel).toBeHidden();
+                await expect(toggle).toBeFocused();
+                assert.deepEqual(errors, []);
+                await page.close();
+            }
+        }
+    } finally {
+        await browser.close();
+    }
+});
+
 test('project folders preserve the folder grid, mouse scrolling, previews and read-only browsing', async () => {
     if (process.env.ATHENA_FILES_FIXTURE_READY !== '1') {
         execFileSync('php', ['vendor/pestphp/pest/bin/pest', '--compact', 'tests/Feature/ProjectDocumentLibraryTest.php', '--filter=faculty researcher files use an inline'], {

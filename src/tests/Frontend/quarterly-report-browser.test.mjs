@@ -36,6 +36,31 @@ test('the rendered coordinator form submits native rows and files without losing
                 await page.setContent(`<html class="${dark ? 'dark' : ''}"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles.css}\n${readFileSync(resolve('resources/css/proposal-paper-workspace.css'), 'utf8')}\n[x-cloak]{display:none!important}</style></head><body><main class="p-4">${fragment}</main></body></html>`);
                 await page.addScriptTag({ content: `${modules}\ndocument.addEventListener('alpine:init', () => { Alpine.data('quarterlyReportForm', quarterlyReportForm); Alpine.data('reportPaperPreview', reportPaperPreview); });` });
                 await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
+                const picker = page.getByRole('region', { name: 'Reporting quarters' });
+                const selected = picker.locator('a[aria-current="page"]');
+                await expect(selected).toContainText('Q3');
+                await expect(picker.getByRole('link', { name: /Open previous quarter/ })).toHaveAttribute('href', /year=2026&quarter=2$/);
+                await expect(picker.getByRole('link', { name: /Open next quarter/ })).toHaveAttribute('href', /year=2026&quarter=4$/);
+                const year = picker.getByLabel('Reporting year');
+                await expect(year).toHaveValue('2026');
+                await picker.locator('form').evaluate(form => form.addEventListener('submit', event => {
+                    event.preventDefault();
+                    window.requestedPeriod = Object.fromEntries(new FormData(form));
+                }));
+                await year.selectOption('2025');
+                assert.deepEqual(await page.evaluate(() => window.requestedPeriod), { year: '2025', quarter: '3' });
+                const boxes = await picker.locator('a[data-quarter]').evaluateAll(links => links.map(link => link.getBoundingClientRect()));
+                assert.equal(boxes.length, 4);
+                assert.equal(new Set(boxes.map(box => box.y)).size, width === 390 ? 2 : 1);
+                for (const [pickerWidth, rows] of [[272, 4], [360, 2], [760, 1]]) {
+                    await picker.evaluate((el, size) => { el.style.width = size + 'px'; }, pickerWidth);
+                    const layout = await picker.locator('a[data-quarter]').evaluateAll(links => ({
+                        rows: new Set(links.map(link => link.offsetTop)).size,
+                        fits: links.every(link => link.scrollWidth <= link.clientWidth),
+                    }));
+                    assert.deepEqual(layout, { rows, fits: true });
+                }
+                await picker.evaluate(el => el.style.removeProperty('width'));
                 for (const name of ['Add presentation', 'Add publication', 'Add seminar or training', 'Add research project', 'Add IP asset']) {
                     await page.getByRole('button', { name, exact: true }).click();
                 }

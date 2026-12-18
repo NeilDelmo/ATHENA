@@ -175,6 +175,9 @@ test('manual reader reuses the shared thumbnail and modal with complete search, 
             await expect(preview.locator('[data-manual-page]')).toBeEnabled();
             assert.ok(await preview.locator('[x-ref="viewer"]').evaluate(element => element.clientHeight) > 80, 'The shared paper needs a usable viewport.');
             assert.equal(await page.evaluate(() => document.body.classList.contains('overflow-y-hidden')), true);
+            for (const selector of ['.proposal-preview-dock-heading', '.proposal-preview-dock-actions']) {
+                await expect(preview.locator(selector)).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
+            }
             const find = preview.locator('[data-manual-find]');
             await expect(preview.getByRole('searchbox', { name: 'Search manual', exact: true })).toHaveAttribute('placeholder', 'Search manual');
             const download = preview.locator('.proposal-preview-dock-actions .proposal-preview-download');

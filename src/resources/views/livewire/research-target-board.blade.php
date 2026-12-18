@@ -1,18 +1,37 @@
-<section id="research-targets" class="dashboard-panel min-w-0 scroll-mt-40 overflow-hidden {{ $compact ? '' : 'research-target-board' }}" aria-labelledby="research-targets-heading" data-research-target-board @if ($compact) data-dashboard-target-summary @endif>
-    <div class="dashboard-panel-heading {{ $compact ? '' : '!gap-3 !p-4 lg:!flex-nowrap' }}">
-        <div class="flex min-w-0 items-center gap-3">
-            <span class="flex {{ $compact ? 'h-11 w-11' : 'h-10 w-10' }} shrink-0 items-center justify-center rounded-lg bg-gray-100 text-brand dark:bg-slate-800 dark:text-rose-300" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg></span>
-            <div class="min-w-0">
-                <h2 id="research-targets-heading" class="text-lg font-bold text-slate-950 dark:text-white">Research targets</h2>
-                @if (! $compact && ! $canManage)
-                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ $collegeName ?: 'Targets allocated to your college.' }}</p>
-                @endif
+@php
+    $showTable = ! $compact && ! $editingTargets && $hasTarget && $rows !== [] && ($canManage || $collegeCode);
+    $collegeColumns = [];
+    if ($canManage && ! $compact && ! $editingTargets) {
+        $configuredGoals = collect($rows)->whereNotNull('total')->count();
+        $collegeColumns = collect($rows)
+            ->flatMap(fn (array $row): array => array_keys(array_filter($row['allocations'], fn ($value): bool => $value !== null)))
+            ->unique()->sort()->values()->all();
+    }
+@endphp
+
+<section id="research-targets" class="min-w-0 scroll-mt-40 {{ $showTable ? 'space-y-3' : 'dashboard-panel' }} {{ $compact ? '' : 'research-target-board' }}" aria-labelledby="research-targets-heading" data-research-target-board @if ($compact) data-dashboard-target-summary @endif>
+    <div data-target-header class="bg-white dark:bg-slate-900 {{ $showTable ? 'rounded-xl border border-slate-200 dark:border-slate-700' : '' }}">
+        <div class="{{ $compact ? 'dashboard-panel-heading' : 'flex flex-wrap items-center justify-between gap-3 p-4' }}">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand text-white" aria-hidden="true">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>
+                </span>
+                <div class="min-w-0">
+                    <h2 id="research-targets-heading" class="text-lg font-bold leading-6 text-slate-950 dark:text-white">Research targets</h2>
+                    @if (! $compact && ! $canManage)
+                        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ $collegeName ?: 'Targets allocated to your college.' }}</p>
+                    @endif
+                    @if ($showTable && $period)
+                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+                            <time datetime="{{ $period['starts_on'] }}">{{ \Illuminate\Support\Carbon::parse($period['starts_on'])->format('M j, Y') }}</time>
+                            – <time datetime="{{ $period['ends_on'] }}">{{ \Illuminate\Support\Carbon::parse($period['ends_on'])->format('M j, Y') }}</time>
+                        </p>
+                    @endif
+                </div>
             </div>
-        </div>
-        <div class="flex flex-wrap items-end {{ $compact ? 'gap-3' : 'w-full gap-2 lg:w-auto lg:shrink-0 lg:flex-nowrap' }}">
-            <div class="{{ $compact ? '' : 'min-w-0 basis-full lg:flex-none' }}">
+            <div class="flex min-w-0 flex-wrap items-center gap-2 {{ $compact ? '' : 'target-year-controls' }}">
                 <x-input-label for="research-target-year" :value="$compact ? 'Target year' : 'Year / academic year'" class="sr-only" />
-                <select id="research-target-year" wire:model.live="year" @disabled($editingTargets) class="{{ $compact ? '' : 'w-full lg:max-w-[15rem]' }} min-h-11 rounded-lg border-slate-300 bg-white text-sm text-slate-900 focus:border-brand focus:ring-brand disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+                <select id="research-target-year" wire:model.live="year" @disabled($editingTargets) class="workspace-input h-[46px] min-w-0 max-w-full cursor-pointer text-sm font-semibold tabular-nums disabled:cursor-default disabled:opacity-60">
                     @if (! $years->contains($year))
                         <option value="{{ $year }}">{{ $year }}</option>
                     @endif
@@ -20,42 +39,38 @@
                         <option value="{{ $availableYear }}">{{ $availableYear }}</option>
                     @endforeach
                 </select>
+                @if ($canManage && $compact)
+                    <a wire:navigate href="{{ route('research_head.targets.index') }}" aria-label="Manage research targets" title="Manage research targets" class="workspace-icon bg-slate-100 text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:bg-slate-800 dark:text-rose-300">
+                        <x-report-library-icon name="rename" class="!h-5 !w-5" />
+                    </a>
+                @elseif ($canManage && ! $editingTargets)
+                    <div role="group" aria-label="Target actions" class="flex shrink-0 items-center gap-2">
+                        <button type="button" wire:click="editTargets" wire:loading.attr="disabled" title="{{ $hasTarget ? 'Edit targets' : 'Set targets' }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand text-white transition-colors enabled:!bg-brand enabled:hover:!bg-[#590013] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:!outline-brand dark:focus-visible:!outline-white">
+                            <x-report-library-icon name="rename" class="!h-5 !w-5" />
+                            <span class="sr-only">{{ $hasTarget ? 'Edit targets' : 'Set targets' }}</span>
+                        </button>
+                        <button type="button" wire:click="editTargets(true)" wire:loading.attr="disabled" title="Add year" class="workspace-icon border border-slate-300 !text-brand hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-600 dark:!text-white dark:hover:border-slate-400 dark:focus-visible:outline-white">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>
+                            <span class="sr-only">Add year</span>
+                        </button>
+                    </div>
+                @endif
             </div>
-            @if ($canManage && $compact)
-                <a wire:navigate href="{{ route('research_head.targets.index') }}" aria-label="Manage research targets" title="Manage research targets" class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-brand transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-slate-700">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M15 5.5 18.5 9M4 20l4.5-1L20 7.5a2.5 2.5 0 0 0-3.5-3.5L5 15.5 4 20Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                </a>
-            @elseif ($canManage && ! $editingTargets)
-                <button type="button" wire:click="editTargets" wire:loading.attr="disabled" class="dashboard-action !px-3 disabled:opacity-60"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15l-1 5Z" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ $hasTarget ? 'Edit targets' : 'Set targets' }}</button>
-                <x-secondary-button wire:click="editTargets(true)" wire:loading.attr="disabled" class="min-h-11 !gap-2 !rounded-lg !px-3 !text-sm !normal-case !tracking-normal"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>Add year</x-secondary-button>
-            @endif
         </div>
+        @if ($canManage && ! $compact && ! $editingTargets)
+            <dl data-target-plan-overview class="mx-4 grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 py-3 dark:divide-slate-700 dark:border-slate-700">
+                @foreach (['indicators' => ['Indicators', count($indicators)], 'configured' => ['Goals set', $configuredGoals], 'colleges' => ['Colleges', count($collegeColumns)]] as $stat => [$label, $value])
+                    <div data-target-plan-stat="{{ $stat }}" class="flex min-w-0 items-center">
+                        <dt class="text-slate-600 dark:text-slate-300">{{ $label }}@if ($stat === 'colleges')<span class="sr-only"> with allocations</span>@endif</dt>
+                        <dd class="text-xl font-bold leading-6 tabular-nums text-brand dark:text-white">{{ $value }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        @endif
+        @if (session('research_targets_saved'))
+            <p role="status" class="px-4 pb-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{{ session('research_targets_saved') }}</p>
+        @endif
     </div>
-
-    @if (session('research_targets_saved'))
-        <p role="status" class="border-b border-slate-100 px-4 py-2 text-sm font-semibold text-emerald-700 dark:border-slate-800 dark:text-emerald-300">{{ session('research_targets_saved') }}</p>
-    @endif
-
-    @if ($canManage && ! $compact && ! $editingTargets)
-        @php
-            $configuredGoals = collect($rows)->filter(fn (array $row): bool => $row['total'] !== null)->count();
-            $allocatedColleges = collect($rows)->flatMap(fn (array $row): array => array_keys(array_filter($row['allocations'], fn ($value): bool => $value !== null)))->unique()->count();
-        @endphp
-        <dl data-target-plan-overview class="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-slate-200/70 bg-slate-50/70 px-4 py-2 dark:border-slate-800 dark:bg-slate-950/40">
-            <div data-target-plan-stat="indicators" class="flex items-baseline gap-1.5">
-                <dt class="order-2 text-xs text-slate-600 dark:text-slate-400">Indicators</dt>
-                <dd class="text-sm font-semibold tabular-nums text-slate-950 dark:text-white">{{ count($indicators) }}</dd>
-            </div>
-            <div data-target-plan-stat="configured" class="flex items-baseline gap-1.5">
-                <dt class="order-2 text-xs text-slate-600 dark:text-slate-400">Goals set</dt>
-                <dd class="text-sm font-semibold tabular-nums text-brand dark:text-rose-300">{{ $configuredGoals }}</dd>
-            </div>
-            <div data-target-plan-stat="colleges" class="flex items-baseline gap-1.5">
-                <dt class="order-2 text-xs text-slate-600 dark:text-slate-400">Colleges<span class="sr-only"> with allocations</span></dt>
-                <dd class="text-sm font-semibold tabular-nums text-slate-950 dark:text-white">{{ $allocatedColleges }}</dd>
-            </div>
-        </dl>
-    @endif
 
     @if ($compact && $canManage && $hasTarget)
         <dl class="grid gap-px border-t border-slate-100 bg-slate-100 sm:grid-cols-2 xl:grid-cols-3 dark:border-slate-800 dark:bg-slate-800">
@@ -149,50 +164,55 @@
         </div>
         @endif
     @else
-        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-            <h3 class="text-sm font-bold text-slate-950 dark:text-white">{{ $canManage ? 'Indicators & allocations' : 'Your college allocations' }}</h3>
-            @if ($period)
-                <p class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M8 3v4m8-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ \Illuminate\Support\Carbon::parse($period['starts_on'])->format('M j, Y') }} – {{ \Illuminate\Support\Carbon::parse($period['ends_on'])->format('M j, Y') }}</p>
-            @endif
-        </div>
-        <div role="region" aria-label="Research targets for {{ $year }}" tabindex="0" class="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand">
+        <div data-target-allocations role="region" aria-label="Research targets for {{ $year }}" tabindex="0" class="overflow-hidden rounded-xl border border-slate-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-slate-900">
             <table class="research-target-table w-full text-left text-sm" @if ($canManage) data-target-manager-table @endif>
                 <caption class="sr-only">Research targets for {{ $year }}{{ ! $canManage && $collegeName ? ' — '.$collegeName : '' }}</caption>
-                <thead class="border-y border-slate-200/70 bg-slate-50 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
+                <thead class="bg-brand text-sm text-white">
                     <tr>
-                        <th scope="col" class="px-4 py-2 font-semibold">Indicator</th>
+                        <th scope="col" class="px-4 py-3 font-semibold">Indicator</th>
                         @if ($canManage)
-                            <th scope="col" class="whitespace-nowrap px-3 py-2 font-semibold">Overall target</th>
-                            <th scope="col" class="px-4 py-2 font-semibold">College allocations</th>
+                            <th scope="col" class="target-campus px-2 py-3 text-center font-semibold">Campus target</th>
+                            @foreach ($collegeColumns as $code)
+                                <th scope="col" data-target-college="{{ $code }}" title="{{ $colleges[$code] }}" class="px-2 py-3 text-center font-semibold">
+                                    {{ $code === 'LAB_SCHOOL' ? 'Lab School' : $code }}
+                                </th>
+                            @endforeach
                         @else
-                            <th scope="col" class="px-4 py-2 text-right font-semibold">Your college target</th>
+                            <th scope="col" class="px-4 py-3 text-right font-semibold">Your college target</th>
                         @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     @foreach ($rows as $key => $row)
                         <tr wire:key="target-row-{{ $year }}-{{ $key }}" data-target-indicator="{{ $key }}" class="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                            <th scope="row" class="target-indicator-label px-4 py-2 font-medium leading-5 text-slate-950 dark:text-white">{{ $row['label'] }}<span class="sr-only"> — {{ $row['unit'] === 'percent' ? 'Percentage target' : 'Count target' }}</span></th>
+                            <th scope="row" class="target-indicator-label px-4 py-3 font-medium leading-5 text-slate-950 dark:text-white">{{ $row['label'] }}<span class="sr-only"> — {{ $row['unit'] === 'percent' ? 'Percentage target' : 'Count target' }}</span></th>
                             @if ($canManage)
-                                <td class="target-overall-value px-3 py-2 tabular-nums"><span class="target-mobile-label">Overall target</span><span data-target-overall class="{{ $row['total'] !== null ? 'text-base font-semibold text-brand dark:text-rose-300' : 'text-sm text-slate-500 dark:text-slate-400' }}">{{ $row['total'] !== null ? ($row['unit'] === 'percent' ? $row['total'].'%' : number_format($row['total'])) : 'Not set' }}</span></td>
-                                <td class="target-college-values px-4 py-2">
-                                    <span class="target-mobile-label">College allocations</span>
-                                    <div class="flex flex-wrap gap-1.5">
-                                        @forelse (array_filter($row['allocations'], fn ($allocation) => $allocation !== null) as $code => $allocation)
-                                            <span title="{{ $colleges[$code] }}" class="inline-flex items-center overflow-hidden rounded-md border border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-800/60"><span class="px-2 py-1 font-medium text-slate-600 dark:text-slate-300">{{ $code === 'LAB_SCHOOL' ? 'Lab School' : $code }}</span><span class="border-l border-slate-200 bg-slate-50 px-2 py-1 font-semibold tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{{ $row['unit'] === 'percent' ? $allocation.'%' : number_format($allocation) }}</span></span>
-                                        @empty
-                                            <span class="text-slate-500 dark:text-slate-400">Not assigned</span>
-                                        @endforelse
-                                    </div>
+                                <td class="target-campus px-2 py-3 text-center tabular-nums">
+                                    <span class="target-mobile-label">Campus target</span>
+                                    <span data-target-overall class="{{ $row['total'] !== null ? 'font-bold text-brand dark:text-white' : 'text-slate-500 dark:text-slate-400' }}">{{ $row['total'] !== null ? ($row['unit'] === 'percent' ? $row['total'].'%' : number_format($row['total'])) : 'Not set' }}</span>
                                 </td>
+                                @foreach ($collegeColumns as $code)
+                                    @php($allocation = $row['allocations'][$code] ?? null)
+                                    <td data-target-college="{{ $code }}" @if ($allocation === null) data-unassigned @endif class="px-2 py-3 text-center font-medium tabular-nums text-slate-700 dark:text-slate-200">
+                                        @if ($allocation !== null)
+                                            <span class="target-allocation" title="{{ $colleges[$code] }}">
+                                                <span class="target-mobile-label">{{ $code === 'LAB_SCHOOL' ? 'Lab School' : $code }}</span>
+                                                <span data-allocation-value>{{ $row['unit'] === 'percent' ? $allocation.'%' : number_format($allocation) }}</span>
+                                            </span>
+                                        @else
+                                            <span class="text-slate-400 dark:text-slate-500" aria-hidden="true">—</span><span class="sr-only">Not assigned</span>
+                                        @endif
+                                    </td>
+                                @endforeach
                             @else
-                                <td class="px-4 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ $row['value'] !== null ? ($row['unit'] === 'percent' ? $row['value'].'%' : number_format($row['value'])) : 'Not assigned' }}</td>
+                                <td class="px-4 py-3 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ $row['value'] !== null ? ($row['unit'] === 'percent' ? $row['value'].'%' : number_format($row['value'])) : 'Not assigned' }}</td>
                             @endif
                         </tr>
                     @endforeach
                 </tbody>
             </table>
-        </div>
-        <p class="border-t border-slate-200/70 bg-slate-50/70 px-4 py-2 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">Not assigned means a target is unset. A displayed 0 is an intentional zero target.{{ $canManage ? ' Percentage targets apply separately to each college.' : '' }}</p>
-    @endif
+            <p class="border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                {{ $canManage ? 'A dash means no allocation. A zero is an explicit target. Percentage targets apply separately to each college.' : 'Not assigned means no allocation. Zero is a target.' }}
+            </p>
+        </div>    @endif
 </section>

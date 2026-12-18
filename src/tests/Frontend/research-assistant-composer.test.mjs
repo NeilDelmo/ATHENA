@@ -134,8 +134,10 @@ test('the shared composer sends on Enter and preserves multiline and IME input',
 test('source counts safely handle a newly sent user message without source metadata', () => {
     for (const surface of ['workspace', 'drawer']) {
         const view = readFileSync(new URL(`../../resources/views/components/research-assistant-${surface}.blade.php`, import.meta.url), 'utf8');
-        assert.match(view, /<x-research-assistant-sources\s*\/>/);
+        assert.ok(view.includes('<x-research-assistant-thread'));
     }
+    const thread = readFileSync(new URL('../../resources/views/components/research-assistant-thread.blade.php', import.meta.url), 'utf8');
+    assert.ok(thread.includes('<x-research-assistant-sources />'));
     const shared = readFileSync(new URL('../../resources/views/components/research-assistant-sources.blade.php', import.meta.url), 'utf8');
     const expression = shared.match(/x-text="([^"]*message\.sources[^\"]+)"/)[1];
     const count = new Function('message', `return ${expression}`);

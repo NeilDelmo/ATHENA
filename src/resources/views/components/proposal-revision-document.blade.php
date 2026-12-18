@@ -30,18 +30,24 @@
             $annotations->prepend(null);
         }
         foreach ($annotations as $annotation) {
+            $response = $responsesByKey->get($annotation ? 'annotation_'.$annotation->id : 'file_'.$fileRevision->id);
+            $reviewer = match (true) {
+                ($response['stage'] ?? null) === 'lrec' || filled($annotation?->lrec_reviewer_name) => 'LREC',
+                ($response['form_source'] ?? null) === 'co_evaluator' || $annotation?->feedback_source === \App\Models\ProposalFileAnnotation::SOURCE_CO_EVALUATOR => 'Co-evaluator',
+                $annotation !== null || ($response['form_source'] ?? null) === 'research_head' => 'Research Head',
+                default => 'Reviewer',
+            };
+            $location = $annotation
+                ? 'Page '.$annotation->page_number.' · '.($revisionTargetCatalog->labelFor($revisionFile, $annotation->editor_target) ?? 'Paper feedback')
+                : $fileRevision->original_filename;
             $feedbackItems->push([
                 'id' => $annotation?->id ?? 'file-'.$fileRevision->id,
                 'annotation_id' => $annotation?->id,
-                'reviewer' => $annotation?->feedbackLabel() ?? 'Reviewer',
-                'location' => $annotation
-                    ? 'Page '.$annotation->page_number.' · '.($revisionTargetCatalog->labelFor($revisionFile, $annotation->editor_target) ?? 'Paper feedback')
-                    : $fileRevision->original_filename,
-                'response' => $responsesByKey->get($annotation ? 'annotation_'.$annotation->id : 'file_'.$fileRevision->id),
+                'reviewer' => $reviewer,
+                'location' => $location,
+                'response' => $response,
                 'pdf_url' => $pdfUrl,
-                'label' => $annotation
-                    ? $annotation->feedbackLabel().' · Page '.$annotation->page_number.' · '.($revisionTargetCatalog->labelFor($revisionFile, $annotation->editor_target) ?? 'Paper feedback')
-                    : $fileRevision->original_filename,
+                'label' => $reviewer.' · '.($annotation ? 'Page '.$annotation->page_number : $location),
                 'note' => $annotation ? null : $fileRevision->revision_note,
                 'quote' => $annotation?->selected_text,
                 'comment' => $annotation?->comment,
@@ -99,7 +105,7 @@
                 <div class="flex shrink-0 items-center gap-2">
                     <button type="button" data-revision-previous aria-label="Previous document" class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-slate-700"><span class="hidden sm:inline">Previous</span><svg class="h-4 w-4 sm:hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" /></svg></button>
                     <button type="button" data-revision-next aria-label="Next document" class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-slate-700"><span class="hidden sm:inline">Next</span><svg class="h-4 w-4 sm:hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg></button>
-                    <button type="button" data-revision-close class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">Done</button>
+                    <button type="button" data-revision-close class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-red-800 dark:hover:bg-red-700 dark:focus-visible:outline-white">Done</button>
                 </div>
             </header>
             <div data-revision-dialog-submit-error hidden role="alert" class="border-b border-red-600 bg-gray-50 px-4 py-3 text-sm text-red-800 dark:border-red-500 dark:bg-slate-800 dark:text-red-200">
@@ -179,22 +185,25 @@
                         <div class="revision-comment-strip" data-revision-feedback>
                             @if ($feedbackItems->isNotEmpty())
                                 <label for="revision-comment-{{ $documentType }}" class="sr-only">Reviewer comment</label>
-                                <select id="revision-comment-{{ $documentType }}" data-revision-comment @if ($feedbackItems->count() === 1) hidden @endif class="w-full rounded-lg border-slate-300 text-xs dark:border-slate-700 dark:bg-slate-950">
+                                <select id="revision-comment-{{ $documentType }}" data-revision-comment @if ($feedbackItems->count() === 1) hidden @endif class="w-full rounded-lg border-slate-300 text-sm focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950">
                                     @foreach ($feedbackItems as $feedback)
-                                        <option value="{{ $feedback['id'] }}" data-annotation-id="{{ $feedback['annotation_id'] }}" data-pdf-url="{{ $feedback['pdf_url'] }}">{{ $loop->iteration }} of {{ $feedbackItems->count() }} · {{ $feedback['label'] }}</option>
+                                        <option value="{{ $feedback['id'] }}" data-annotation-id="{{ $feedback['annotation_id'] }}" data-pdf-url="{{ $feedback['pdf_url'] }}">@if ($loop->count > 1){{ $loop->iteration }} of {{ $loop->count }} · @endif{{ $feedback['label'] }}</option>
                                     @endforeach
                                 </select>
                                 @foreach ($feedbackItems as $feedback)
                                     <div data-revision-comment-body="{{ $feedback['id'] }}" @if (! $loop->first) hidden @endif class="revision-comment-body">
-                                        <div class="revision-comment-context">
-                                            <p>{{ $feedback['reviewer'] }} <span>· Comment {{ $loop->iteration }} of {{ $feedbackItems->count() }}</span></p>
-                                            <p>{{ $feedback['location'] }}</p>
-                                        </div>
                                         <span hidden data-revision-modification-status="{{ $feedback['id'] }}" data-annotation-id="{{ $feedback['annotation_id'] }}" data-modified="false" data-reviewed="false"></span>
-                                        <blockquote class="revision-reviewer-comment whitespace-pre-line">{{ $feedback['comment'] ?: $feedback['note'] }}</blockquote>
-                                        @if ($feedback['quote'])
-                                            <p class="text-xs leading-5 text-slate-500 dark:text-slate-400"><span class="font-semibold">In the submitted paper:</span> “{{ $feedback['quote'] }}”</p>
-                                        @endif
+                                        <section class="revision-comment-context" aria-labelledby="reviewer-{{ $documentType }}-{{ $feedback['id'] }}">
+                                            <h5 id="reviewer-{{ $documentType }}-{{ $feedback['id'] }}" class="flex items-center gap-2 text-base font-bold text-brand dark:text-white">
+                                                <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10l-5 3v-3a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8m-8 4h5"/></svg>
+                                                {{ $feedback['reviewer'] }} comment
+                                            </h5>
+                                            <blockquote class="revision-reviewer-comment whitespace-pre-line text-lg leading-7 text-slate-900 dark:text-slate-100">{{ $feedback['comment'] ?: $feedback['note'] }}</blockquote>
+                                            <p class="text-sm text-slate-600 dark:text-slate-300">{{ $feedback['location'] }}</p>
+                                            @if ($feedback['quote'])
+                                                <p class="text-sm leading-5 text-slate-600 dark:text-slate-300"><span class="font-semibold">In the submitted paper</span> “{{ $feedback['quote'] }}”</p>
+                                            @endif
+                                        </section>
                                         @if ($feedback['response'])
                                             <x-proposal-revision-response :item="$feedback['response']" :document-type="$documentType" :document-types="$documentTypes" />
                                         @endif

@@ -6,6 +6,7 @@ use App\Models\ProjectNarrativeReport;
 use App\Models\ProjectProgressReport;
 use App\Models\TopicProposal;
 use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
 
@@ -127,10 +128,20 @@ class MonitoringQuarterService
         $approvedStart = data_get($topic->notice_to_proceed_data, 'approved_start_date');
         $approvedEnd = data_get($topic->notice_to_proceed_data, 'approved_end_date');
 
-        $start = $approvedStart ? CarbonImmutable::parse($approvedStart)->startOfDay() : $issued;
-        $months = max(1, (int) (data_get($topic->notice_to_proceed_data, 'approved_duration_months') ?: $topic->estimated_duration_months ?: 12));
+        $months = (int) (data_get($topic->notice_to_proceed_data, 'approved_duration_months') ?: $topic->estimated_duration_months);
 
-        return ['start' => $start, 'end' => $approvedEnd ? CarbonImmutable::parse($approvedEnd)->endOfDay() : $start->addMonthsNoOverflow($months)->subDay()->endOfDay()];
+        try {
+            $start = filled($approvedStart) ? CarbonImmutable::parse($approvedStart)->startOfDay() : $issued;
+            $end = match (true) {
+                filled($approvedEnd) => CarbonImmutable::parse($approvedEnd)->endOfDay(),
+                $months > 0 => $start->addMonthsNoOverflow($months)->subDay()->endOfDay(),
+                default => null,
+            };
+        } catch (InvalidFormatException) {
+            return ['start' => $issued, 'end' => null];
+        }
+
+        return ['start' => $start, 'end' => $end?->gte($start) ? $end : null];
     }
 
     /** @return Collection<int, array<string, mixed>> */
@@ -138,6 +149,10 @@ class MonitoringQuarterService
     {
         $window = $this->reportingWindow($topic);
         $periods = collect();
+        if ($window['end'] === null) {
+            return $periods;
+        }
+
         for ($index = 0; ; $index++) {
             $start = $window['start']->addMonthsNoOverflow($index * 3);
             if ($start->greaterThan($window['end'])) {
@@ -169,9 +184,9 @@ class MonitoringQuarterService
         return $this->projectPeriods($topic)->contains(fn (array $period): bool => $date->betweenIncluded($period['start'], $period['end']));
     }
 
-    public function terminalOpensAt(TopicProposal $topic): CarbonImmutable
+    public function terminalOpensAt(TopicProposal $topic): ?CarbonImmutable
     {
-        return $this->reportingWindow($topic)['end']->addDay()->startOfDay();
+        return $this->reportingWindow($topic)['end']?->addDay()->startOfDay();
     }
 
     /** @return Collection<int, array<string, mixed>> */
@@ -216,7 +231,9 @@ class MonitoringQuarterService
 
     public function canSubmitTerminal(TopicProposal $topic): bool
     {
-        return $topic->hasIssuedNoticeToProceed() && CarbonImmutable::now()->greaterThanOrEqualTo($this->terminalOpensAt($topic));
+        $opensAt = $this->terminalOpensAt($topic);
+
+        return $topic->hasIssuedNoticeToProceed() && $opensAt !== null && CarbonImmutable::now()->greaterThanOrEqualTo($opensAt);
     }
 
     /** @param array{start: CarbonImmutable, end: CarbonImmutable} $period */

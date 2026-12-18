@@ -188,7 +188,8 @@ test('the signed Notice to Proceed promotes the faculty member and opens monitor
         ->assertOk()
         ->assertSee('Final signing')
         ->assertDontSee('Manage signatory names')
-        ->assertSee('Reviews are complete. The Research Office Secretary is collecting signed papers and the signed Notice to Proceed. They will be released together.')
+        ->assertSee('The Research Office Secretary has uploaded all three signed papers.')
+        ->assertDontSee('/signing-copy', false)
         ->assertDontSee('Project monitoring');
 
     $this->withSession([

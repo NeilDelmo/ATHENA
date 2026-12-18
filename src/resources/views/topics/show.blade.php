@@ -251,6 +251,37 @@
         @endif
 
         <div class="space-y-3">
+            @if ($canDownloadSigningPapers)
+                <section id="papers-for-signing" aria-labelledby="signing-heading" class="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5 sm:px-6 dark:border-slate-700 dark:bg-slate-900">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h2 id="signing-heading" class="text-xl font-bold tracking-tight text-slate-950 dark:text-white">Papers for signing</h2>
+                        <span class="text-sm font-semibold text-brand dark:text-red-300">LREC cleared version {{ $latestVersion->version_number }}</span>
+                    </div>
+                    @if ($papersOnFile)
+                        <p class="mt-2 text-base text-slate-700 dark:text-slate-200">The Research Office Secretary has uploaded all three signed papers. Wait for the Notice to Proceed before starting the project.</p>
+                    @elseif ($signingPapers->isEmpty() || $signingPapers->pluck('id')->diff($viewableSubmittedFileIds)->isNotEmpty())
+                        <p role="status" class="mt-2 text-base text-slate-700 dark:text-slate-200">The cleared set is unavailable. Contact the Research Office before collecting signatures. Do not use earlier copies.</p>
+                    @else
+                        <p class="mt-2 text-base leading-6 text-slate-700 dark:text-slate-200">Print these PDFs, obtain all required signatures and give the signed originals to the Research Office Secretary.</p>
+                        <ul class="mt-4 grid gap-3 lg:grid-cols-3">
+                            @foreach ($signingPapers as $paper)
+                                <li class="flex min-w-0">
+                                    @if ($signedPaperIds->contains($paper->id))
+                                        <span class="flex w-full items-center justify-center rounded-md bg-slate-100 px-3 py-2 text-center text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ $paper->label() }} · Signed copy on file</span>
+                                    @else
+                                        <a href="{{ route('topics.versions.files.signing-copy', [$topic, $latestVersion, $paper]) }}"
+                                            class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-brand px-3 py-2 text-center text-sm font-semibold text-white hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                            <span><span class="sr-only">Download </span>{{ $paper->label() }}<span class="sr-only"> PDF</span></span>
+                                        </a>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            @endif
+
             @if ($canViewMonitoring)
                 @php
                     $projectRecordSections = collect([
@@ -584,7 +615,7 @@
                         @elseif ($topic->status === 'approved')
                             Your Notice to Proceed has been issued. The proposal is now an active research project and monitoring is open.
                         @elseif ($topic->status === \App\Models\TopicProposal::STATUS_READY_FOR_SIGNATURE)
-                            Reviews are complete. The Research Office Secretary is collecting signed papers and the signed Notice to Proceed. They will be released together.
+                            The Research Office Secretary will release the verified papers and the signed Notice to Proceed together.
                         @elseif ($topic->status === 'lrec_queued')
                             Initial review is complete. Await the LREC presentation schedule from the research office.
                         @elseif ($topic->status === 'lrec_review')
@@ -748,7 +779,7 @@
                                     <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                                         <p class="text-sm font-semibold text-gray-900 dark:text-white">Required signed proposal papers</p>
                                         <ul class="mt-2 space-y-1 text-sm text-gray-700 dark:text-slate-200">
-                                            @foreach ($submittedFiles->whereIn('document_type', \App\Services\ProposalSignatureWorkflow::REQUIRED_DOCUMENT_TYPES)->reject(fn (\App\Models\ProposalVersionFile $file): bool => $file->isGeneratedAssessmentForm()) as $signatureFile)
+                                            @foreach ($submittedFiles->whereIn('document_type', \App\Services\ProposalSignatureWorkflow::FACULTY_DOCUMENT_TYPES) as $signatureFile)
                                                 <li>{{ $signatureFile->label() }}</li>
                                             @endforeach
                                         </ul>
@@ -756,13 +787,13 @@
                                     <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                                         <p class="text-sm font-semibold text-gray-900 dark:text-white">Required signed assessment forms</p>
                                         <ul class="mt-2 space-y-1 text-sm text-gray-700 dark:text-slate-200">
-                                            @foreach ($submittedFiles->whereIn('document_type', \App\Services\ProposalSignatureWorkflow::REQUIRED_DOCUMENT_TYPES)->filter(fn (\App\Models\ProposalVersionFile $file): bool => $file->isGeneratedAssessmentForm()) as $signatureFile)
+                                            @foreach ($submittedFiles->whereIn('document_type', \App\Models\ProposalVersionFile::GENERATED_ASSESSMENT_FORM_TYPES) as $signatureFile)
                                                 <li>{{ $signatureFile->label() }}</li>
                                             @endforeach
                                         </ul>
                                     </div>
                                 </div>
-                                <p class="text-sm leading-6 text-gray-500 dark:text-gray-400">Attachment C and Estimated Expense Breakdown do not require signatures. All five listed documents require signed PDFs before final release.</p>
+                                <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">Clearance lets faculty download the three proposal papers for signing. The Secretary verifies and uploads the signed originals. The two completed assessment forms stay on file. Attachment C and Estimated Expense Breakdown do not require signatures.</p>
                             </section>
                             @if ($topic->review_stage === 'lrec')
                                 @include('topics.partials.lrec-comments')
@@ -830,9 +861,9 @@
                             @elseif (! $hasApprovedAssessments)
                                 Release is paused until the assessments for the latest version are complete.
                             @elseif ($canManageNoticeToProceed)
-                                Upload the signed proposal papers, then prepare and upload the signed Notice to Proceed below to release the project.
+                                Verify the signed originals returned by the faculty member against the cleared version. Upload each signed paper, then prepare and release the signed Notice to Proceed.
                             @else
-                                Review is complete. The Research Office Secretary will prepare the Notice to Proceed and upload the signed documents for release.
+                                Faculty collect signatures on the cleared papers. The Research Office Secretary verifies the signed originals and releases the scans with the Notice to Proceed.
                             @endif
                         </p>
                     </div>

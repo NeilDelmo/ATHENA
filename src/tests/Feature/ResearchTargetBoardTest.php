@@ -123,6 +123,14 @@ test('the target plan overview counts configured indicators and unique assigned 
     $xpath = new DOMXPath($document);
 
     expect($xpath->query('//dl[@data-target-plan-overview]')->length)->toBe(1);
+    $table = '//table[@data-target-manager-table]';
+    $headers = $xpath->query($table.'//th[@data-target-college]');
+    expect(array_map(fn (DOMElement $heading): string => $heading->getAttribute('data-target-college'), iterator_to_array($headers)))
+        ->toBe(['CAS', 'CHS']);
+    $publication = $table.'//tr[@data-target-indicator="publications"]';
+    expect($xpath->query($publication.'//td[@data-target-college="CAS"]//*[@data-allocation-value]')->item(0)->textContent)->toBe('0')
+        ->and($xpath->query($publication.'//td[@data-target-college="CHS" and @data-unassigned]')->length)->toBe(1)
+        ->and($xpath->query($table.'//td[@data-target-college="CICS"]')->length)->toBe(0);
     foreach (['indicators' => '11', 'configured' => '2', 'colleges' => '2'] as $stat => $value) {
         expect(trim($xpath->query('//*[@data-target-plan-stat="'.$stat.'"]/dd')->item(0)?->textContent ?? ''))->toBe($value);
     }
@@ -131,6 +139,41 @@ test('the target plan overview counts configured indicators and unique assigned 
         ->and(trim($xpath->query('//tr[@data-target-indicator="publications"]//*[@data-target-overall]')->item(0)?->textContent ?? ''))->toBe('0')
         ->and(trim($xpath->query('//tr[@data-target-indicator="students_ylp"]//*[@data-target-overall]')->item(0)?->textContent ?? ''))->toBe('Not set')
         ->and(trim($xpath->query('//tr[@data-target-indicator="faculty_engaged"]//*[@data-target-overall]')->item(0)?->textContent ?? ''))->toBe('75.5%');
+});
+
+test('the targets table preserves the college order for counts, rates and the lab school', function () {
+    ($this->editor)();
+    $codes = [...array_keys(User::COLLEGES), 'LAB_SCHOOL'];
+    $allocations = array_fill_keys($codes, 100000);
+    ResearchAnnualTarget::factory()->create([
+        'academic_year' => '2026-2027', 'starts_on' => '2026-08-01', 'ends_on' => '2027-07-31',
+        'publications_target' => 1000000,
+        'indicators' => [
+            'publications' => ['allocations' => $allocations],
+            'faculty_engaged' => ['total' => 75.5, 'allocations' => ['LAB_SCHOOL' => 25.5, 'CAS' => 0]],
+        ],
+    ]);
+
+    $component = Livewire::test(ResearchTargetBoard::class);
+    $document = new DOMDocument;
+    @$document->loadHTML($component->html());
+    $xpath = new DOMXPath($document);
+    $table = '//table[@data-target-manager-table]';
+    $headings = $xpath->query($table.'//th[@data-target-college]');
+    $columns = array_map(fn (DOMElement $heading): string => $heading->getAttribute('data-target-college'), iterator_to_array($headings));
+    expect($columns)->toEqualCanonicalizing($codes);
+    foreach ($xpath->query($table.'//tbody/tr') as $row) {
+        $cells = $xpath->query('./td[@data-target-college]', $row);
+        expect(array_map(fn (DOMElement $cell): string => $cell->getAttribute('data-target-college'), iterator_to_array($cells)))->toBe($columns);
+    }
+    $rates = $table.'//tr[@data-target-indicator="faculty_engaged"]';
+    expect($xpath->query($rates.'//td[@data-target-college="LAB_SCHOOL"]//*[@data-allocation-value]')->item(0)->textContent)->toBe('25.5%')
+        ->and($xpath->query($rates.'//td[@data-target-college="CAS"]//*[@data-allocation-value]')->item(0)->textContent)->toBe('0%');
+
+    if (getenv('ATHENA_CAPTURE_TARGETS') === '1') {
+        File::ensureDirectoryExists(storage_path('framework/testing'));
+        File::put(storage_path('framework/testing/target-board-all.html'), $component->html());
+    }
 });
 
 test('existing targets use the legacy publication total and leave unrelated legacy targets unchanged', function () {

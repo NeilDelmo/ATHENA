@@ -276,7 +276,34 @@ test('the report uses the four calendar quarters and shows their month ranges', 
         $this->get(route('research_coordinator.reports.index', ['year' => 2026, 'quarter' => $quarter]))
             ->assertOk()
             ->assertViewHas('period', fn (array $period): bool => $period['start']->toDateString() === $start && $period['end']->toDateString() === $end)
-            ->assertSeeText($firstMonth.' – '.$lastMonth.' 2026');
+            ->assertSeeText($firstMonth.' – '.$lastMonth)
+            ->assertSee('aria-current="page"', false);
+    }
+});
+
+test('the quarter picker distinguishes the selected period from the submission status', function () {
+    $this->travelTo(now()->setDate(2026, 5, 15));
+    CollegeQuarterlyReport::factory()->create([
+        'college' => $this->coordinator->college, 'reporting_year' => 2026, 'reporting_quarter' => 1,
+        'submitted_at' => now()->subMonth(),
+    ]);
+
+    $response = $this->get(route('research_coordinator.reports.index', ['year' => 2026, 'quarter' => 2]))
+        ->assertOk()->assertSeeTextInOrder(['Q1', 'Submitted', 'Q2', 'Not submitted', 'Q3', 'Upcoming', 'Q4', 'Upcoming']);
+
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+    $xpath = new DOMXPath($document);
+    $picker = '//section[@aria-label="Reporting quarters"]';
+    $selected = $xpath->query($picker.'//a[@aria-current="page"]');
+    expect($xpath->query($picker.'//select[@name="year"]/option[@selected and @value="2026"]')->length)->toBe(1)
+        ->and($xpath->query($picker.'//input[@name="quarter" and @value="2"]')->length)->toBe(1)
+        ->and($selected->length)->toBe(1)
+        ->and($selected->item(0)->getAttribute('href'))->toBe(route('research_coordinator.reports.index', ['year' => 2026, 'quarter' => 2]));
+
+    if (getenv('ATHENA_EXPORT_QUARTERLY_REPORT') === '1') {
+        File::ensureDirectoryExists(storage_path('framework/testing'));
+        File::put(storage_path('framework/testing/college-quarter-picker.html'), $response->getContent());
     }
 });
 
@@ -298,7 +325,11 @@ test('a coordinator can open and save the next quarter without finishing the cur
     $this->get($nextUrl)->assertOk()->assertSee('Next quarter draft');
 })->with(['January to April' => [1, 2026, 2], 'October to next January' => [4, 2027, 1]]);
 
-test('next quarter navigation stays within the supported reporting years', function () {
+test('quarter navigation crosses January in both directions and respects the supported years', function () {
+    $this->get(route('research_coordinator.reports.index', ['year' => 2026, 'quarter' => 1]))
+        ->assertOk()->assertSeeText('Open previous quarter')->assertSee(route('research_coordinator.reports.index', ['year' => 2025, 'quarter' => 4]));
+    $this->get(route('research_coordinator.reports.index', ['year' => 2000, 'quarter' => 1]))
+        ->assertOk()->assertDontSeeText('Open previous quarter');
     $this->get(route('research_coordinator.reports.index', ['year' => 2100, 'quarter' => 4]))
         ->assertOk()->assertDontSeeText('Open next quarter');
 });

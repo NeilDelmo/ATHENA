@@ -125,6 +125,17 @@ function renderList(lines, startIndex, sources) {
     return { html: `<${first.type}${start}>${items.join('')}</${first.type}>`, index };
 }
 
+function tableCells(line) {
+    return line.trim().replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/).map(cell => cell.trim().replaceAll('\\|', '|'));
+}
+
+function startsTable(lines, index) {
+    if (!lines[index].includes('|') || !lines[index + 1]?.includes('|')) return false;
+    const divider = tableCells(lines[index + 1]);
+    return divider.length > 1 && divider.every(cell => /^:?-{3,}:?$/.test(cell))
+        && tableCells(lines[index]).length === divider.length;
+}
+
 function renderAssistantBlocks(lines, sources) {
     const blocks = [];
     let index = 0;
@@ -155,6 +166,20 @@ function renderAssistantBlocks(lines, sources) {
             index++;
             continue;
         }
+        if (startsTable(lines, index)) {
+            const headings = tableCells(line);
+            const header = headings.map(cell => `<th scope="col">${formatAssistantInlineMarkdown(cell, sources)}</th>`).join('');
+            const rows = [];
+            index += 2;
+            while (lines[index]?.includes('|')) {
+                const cells = tableCells(lines[index]);
+                if (cells.length !== headings.length) break;
+                rows.push(`<tr>${cells.map(cell => `<td>${formatAssistantInlineMarkdown(cell, sources)}</td>`).join('')}</tr>`);
+                index++;
+            }
+            blocks.push(`<div class="assistant-table" role="region" aria-label="Response table" tabindex="0"><table><thead><tr>${header}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
+            continue;
+        }
         if (listMarker(line)) {
             const list = renderList(lines, index, sources);
             blocks.push(list.html);
@@ -169,7 +194,7 @@ function renderAssistantBlocks(lines, sources) {
         }
         const paragraph = [line.trim()];
         index++;
-        while (index < lines.length && lines[index].trim() && !startsBlock(lines[index])) paragraph.push(lines[index++].trim());
+        while (index < lines.length && lines[index].trim() && !startsBlock(lines[index]) && !startsTable(lines, index)) paragraph.push(lines[index++].trim());
         blocks.push(`<p>${formatAssistantInlineMarkdown(paragraph.join(' '), sources)}</p>`);
     }
 

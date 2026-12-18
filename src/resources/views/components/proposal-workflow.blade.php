@@ -6,7 +6,7 @@
         2 => ['label' => 'GAD Office review', 'owner' => 'GAD Office', 'detail' => 'Passing assessment required to advance'],
         3 => ['label' => 'Co-evaluator review', 'owner' => 'Co-evaluator', 'detail' => 'Narrative Evaluation recorded'],
         4 => ['label' => 'LREC review', 'owner' => 'LREC', 'detail' => 'Presentation, comments, and clearance'],
-        5 => ['label' => 'Signing and release', 'owner' => 'Research Office', 'detail' => 'Signed papers and Notice to Proceed'],
+        5 => ['label' => 'Signing and release', 'owner' => 'Faculty and Research Office', 'detail' => 'Signed papers and Notice to Proceed'],
     ];
 
     $stageRecords = array_fill(1, 5, []);
@@ -68,7 +68,7 @@
             $researchHeadCleared && $gadNeedsRevision => 'Request a faculty revision to address the GAD result.',
             $topic->status === \App\Models\TopicProposal::STATUS_LREC_QUEUED => 'Research office: schedule the proposal for its LREC presentation.',
             $topic->status === \App\Models\TopicProposal::STATUS_LREC_REVIEW => 'Research office: record the LREC outcome, comments, or clearance for signing.',
-            $signingReached => 'Research office: collect the signed papers and release them with the signed Notice to Proceed.',
+            $signingReached => 'Faculty obtain the signatures. The Research Office Secretary verifies the signed papers, uploads them and releases them with the Notice to Proceed.',
             $researchHeadCleared && $gadPassed && $coEvaluatorReview => in_array($coEvaluatorReview->source_data['recommended_action'] ?? null, [\App\Support\InitialScreeningSubmissionOrder::MINOR_REVISION, \App\Support\InitialScreeningSubmissionOrder::MAJOR_REVISION], true)
                 ? 'Request a faculty revision to address the co-evaluator’s feedback.'
                 : 'Review the co-evaluator’s outcome and clear this proposal for LREC.',
@@ -292,7 +292,7 @@
                 'GAD assessment / Co-evaluator review' => 'The proposal is with the named reviewer. GAD must pass before co-evaluator review.',
                 'Awaiting LREC presentation / LREC review' => 'The faculty is awaiting a presentation schedule or committee feedback and clearance.',
                 'Revision requested' => 'The named reviewer requested corrections. The faculty must revise and resubmit to that same stage.',
-                'Final signing' => 'The Research Office is collecting signed papers and the signed Notice to Proceed before project monitoring opens.',
+                'Final signing' => 'Faculty return the signed originals to the Research Office Secretary for verification and upload. Monitoring opens when the Secretary releases the Notice to Proceed.',
             ] as $label => $meaning)
                 <div><dt class="font-bold text-slate-900 dark:text-white">{{ $label }}</dt><dd class="mt-1 text-slate-500 dark:text-slate-400">{{ $meaning }}</dd></div>
             @endforeach

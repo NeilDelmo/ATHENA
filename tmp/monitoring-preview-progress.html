@@ -1,25 +1,25 @@
-<section class="rounded-2xl border border-red-200 bg-red-50/50 dark:border-red-950 dark:bg-slate-950" data-proposal-paper-workspace data-monitoring-paper-workspace data-narrative-progress-autosave="true" x-data="narrativeProgressReportForm({
+<section class="rounded-2xl border border-slate-300 bg-gray-50 dark:border-slate-600 dark:bg-slate-950" data-proposal-paper-workspace data-monitoring-paper-workspace data-narrative-progress-autosave="true" x-data="narrativeProgressReportForm({
         initialAccomplishments: JSON.parse('[{\u0022objective\u0022:\u0022\u0022,\u0022target\u0022:\u0022\u0022,\u0022actual\u0022:\u0022\u0022,\u0022activities\u0022:\u0022\u0022}]'),
-        evidenceUrlTemplate: 'http:\/\/localhost\/research\/2\/progress-report-evidence\/__EVIDENCE__',
+        evidenceUrlTemplate: 'http:\/\/localhost\/research\/3746\/progress-report-evidence\/__EVIDENCE__',
         initialFigures: [],
-        previewUrl: 'http:\/\/localhost\/research\/2\/narrative-progress-reports\/preview',
+        previewUrl: 'http:\/\/localhost\/research\/3746\/narrative-progress-reports\/preview',
         previewTitle: 'Progress Report preview',
-        draftSaveUrl: 'http:\/\/localhost\/research\/2\/narrative-progress-reports\/draft',
+        draftSaveUrl: 'http:\/\/localhost\/research\/3746\/narrative-progress-reports\/draft',
         initialDraftVersion: 0,
         initialReportingDate: '2026-03-31',
-        csrfToken: '0wy0AZ4KoHLds5qgfAdZFuSvUyJUWipEnVCb7ghW',
+        csrfToken: 'Pi7smc2B4HKC1TujGQnO4K5CrtHXOV79snSArJRY',
         submissionOpen: true,
         submissionOpensAt: 'Mar 25, 2026',
     })">
     
-    <section data-report-version-monitor data-loaded-version="0" data-state-url="http://localhost/research/2/report-drafts/progress/2026-03-31/0/edit-state" data-state-scope="1ea195764818a1a9c0d507a75906bc5efc2589cd3029347287aac1db344c5293" data-document-label="Progress Report" class="contents" aria-label="Saved version">
+    <section data-report-version-monitor data-loaded-version="0" data-state-url="http://localhost/research/3746/report-drafts/progress/2026-03-31/0/edit-state" data-state-scope="1ea195764818a1a9c0d507a75906bc5efc2589cd3029347287aac1db344c5293" data-document-label="Progress Report" class="contents" aria-label="Saved version">
     
-    <div data-proposal-stale-warning hidden role="alert" class="border-l-4 border-red-600 bg-red-50 p-4 text-sm text-red-950 dark:bg-red-950/40 dark:text-red-100 sm:p-5">
+    <div data-proposal-stale-warning hidden role="alert" class="border-l-4 border-red-600 bg-gray-50 p-4 text-sm text-red-950 dark:bg-slate-800 dark:text-red-100 sm:p-5">
         <p class="font-black">The saved version has changed</p>
         <p data-proposal-stale-message class="mt-1 leading-6">This Progress Report changed after you opened it.</p>
         <p class="mt-1 text-xs leading-5">Copy any unsaved text you want to keep before loading the latest saved work. Image and attachment files must be selected again.</p>
         <div class="mt-3 flex flex-wrap gap-2">
-            <a data-proposal-load-latest href="http://localhost/research/2/progress-report?reporting_date=2026-03-31" class="inline-flex rounded-lg bg-gray-950 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-white dark:text-gray-950">Load latest saved work</a>
+            <a data-proposal-load-latest href="http://localhost/research/3746/progress-report?reporting_date=2026-03-31" class="inline-flex rounded-lg bg-gray-950 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-white dark:text-gray-950">Load latest saved work</a>
         </div>
     </div>
 </section>
@@ -28,42 +28,54 @@
         <div>
                 <div class="proposal-writing-toolbar-heading">
             <div x-show="writingToolbarOpen" class="proposal-writing-toolbar-context"><div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p class="proposal-writing-target">Editing: <span>Progress Report</span></p>
             <p data-proposal-autosave-status role="status" aria-live="polite" class="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-slate-400">
     <span data-proposal-autosave-indicator aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"></span>
     <span data-proposal-autosave-message>Changes save automatically.</span>
 </p>
         </div></div>
-            <button type="button" data-writing-toolbar-close x-show="writingToolbarOpen" x-on:click="closeWritingToolbar()" aria-label="Hide tools" aria-controls="progress-form-2-tools-controls" :aria-expanded="writingToolbarOpen">
+            <button type="button" data-writing-toolbar-close x-show="writingToolbarOpen" x-on:click="closeWritingToolbar()" aria-label="Hide tools" aria-controls="progress-form-3746-tools-controls" :aria-expanded="writingToolbarOpen">
                 <svg aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"></path></svg>
             </button>
-                            <button type="button" data-writing-toolbar-open x-show="!writingToolbarOpen" x-cloak x-on:click="showWritingToolbar()" aria-controls="progress-form-2-tools-controls" :aria-expanded="writingToolbarOpen">Show tools</button>
+                            <button type="button" data-writing-toolbar-open x-show="!writingToolbarOpen" x-cloak x-on:click="showWritingToolbar()" aria-controls="progress-form-3746-tools-controls" :aria-expanded="writingToolbarOpen">Show tools</button>
                     </div>
-                    <div id="progress-form-2-tools-controls" data-writing-toolbar-controls x-show="writingToolbarOpen"><div class="proposal-writing-toolbar-row" role="toolbar" aria-label="Progress Report editing and preview">
+                    <div id="progress-form-3746-tools-controls" data-writing-toolbar-controls x-show="writingToolbarOpen"><div class="proposal-writing-toolbar-row" role="toolbar" aria-label="Progress Report editing and preview">
         <div class="proposal-writing-buttons">
             <button type="button" x-on:click="saveNarrativeDraft()" :disabled="autoSaveInFlight || autoSaveBlocked || submitting">Save draft</button>
-            <button type="button" data-proposal-preview-toggle x-on:click="previewPaneOpen ? closeProposalPreview() : showProposalPreview()" :disabled="previewLoading || submitting" :aria-expanded="previewPaneOpen" aria-controls="progress-preview-2" x-text="previewPaneOpen ? 'Hide preview' : 'Preview paper'"></button>
-            <button type="submit" form="progress-form-2" :disabled="!submissionOpen || submitting || previewLoading" :title="!submissionOpen ? 'Official PDF preparation opens ' + submissionOpensAt : ''" class="!border-red-700 !bg-red-700 !text-white hover:!bg-red-800">
+            <button type="button" data-proposal-preview-toggle x-on:click="previewPaneOpen ? closeProposalPreview() : showProposalPreview()" :disabled="previewLoading || submitting" :aria-expanded="previewPaneOpen" aria-controls="progress-preview-3746" x-text="previewPaneOpen ? 'Hide preview' : 'Preview paper'"></button>
+            <button type="submit" form="progress-form-3746" :disabled="!submissionOpen || submitting || previewLoading" :title="!submissionOpen ? 'Official PDF preparation opens ' + submissionOpensAt : ''" class="!border-red-700 !bg-red-700 !text-white hover:!bg-red-800">
                 <span x-show="!submitting">Prepare official PDF</span>
                 <span x-show="submitting" x-cloak>Preparing PDF…</span>
             </button>
-                            <a data-paper-cancel-exit href="http://localhost/research/2#project-monitoring" class="proposal-preview-download inline-flex items-center">Exit monitoring</a>
-                    </div>
-    </div>
-    <p class="proposal-writing-hint">Changes save automatically. Open the paper preview to review your report.</p></div>
+                            <a href="#progress-report-figures" class="proposal-preview-download inline-flex items-center gap-1.5"><svg class="proposal-writing-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M3 3h18v18H3V3Zm0 14 6-6 4 4 3-3 5 5M8 7h.01"></path>
+</svg>
+Figures</a>
+                                </div>
+    </div></div>
             </div>
 </div>
 
-<button type="button" data-monitoring-preview-launcher x-show="!previewPaneOpen" x-cloak x-on:click="showProposalPreview()" :disabled="previewLoading || submitting" aria-controls="progress-preview-2" :aria-expanded="previewPaneOpen" class="proposal-writing-preview-launcher">Preview paper</button>
+    <a data-back-link data-fixed-back-link class="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black shadow-sm transition duration-150 motion-safe:hover:-translate-y-px hover:shadow focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:focus:ring-offset-slate-950 fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] shadow-xl ring-1 ring-black/10 sm:bottom-6 sm:right-6 print:hidden border-slate-300 bg-white text-red-900 hover:border-red-400 hover:bg-gray-100 hover:text-red-950 aria-disabled:cursor-wait aria-disabled:border-slate-300 aria-disabled:bg-gray-50 aria-disabled:text-red-900 dark:border-slate-600 dark:bg-slate-900 dark:text-red-100 dark:hover:border-red-700 dark:hover:bg-slate-700 dark:hover:text-red-100 dark:aria-disabled:border-red-800 dark:aria-disabled:bg-slate-800 dark:aria-disabled:text-red-100" data-paper-cancel-exit="data-paper-cancel-exit" x-show="!previewFullscreen" href="http://localhost/research/3746#project-monitoring">
+    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-red-600 transition group-hover:bg-slate-200 group-hover:text-red-700 dark:bg-slate-800 dark:text-red-300 dark:group-hover:bg-slate-700" aria-hidden="true">
+        <svg class="h-4 w-4 group-aria-disabled:hidden motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.25" viewbox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"></path>
+        </svg>
+                    <svg class="hidden h-4 w-4 group-aria-disabled:block motion-safe:animate-spin" fill="none" stroke="currentColor" stroke-width="2.25" viewbox="0 0 24 24" data-paper-exit-spinner>
+                <path stroke-linecap="round" d="M12 3a9 9 0 1 1-9 9"></path>
+            </svg>
+            </span>
+            <span role="status" class="min-w-0 [overflow-wrap:anywhere] empty:sr-only" data-paper-exit-status></span>
+        <span class="group-aria-disabled:hidden">Back to monitoring</span>
+</a>
 
     <div class="proposal-preview-workspace proposal-writing-columns" :class="{ 'proposal-writing-preview-hidden': !previewPaneOpen }" x-on:resize.window.debounce.150ms="resizeProposalPaperPreview()">
     <div class="proposal-edit-pane min-w-0" :inert="previewFullscreen">
-    <form id="progress-form-2" x-ref="form" data-narrative-progress-autosave-form data-assistant-report-type="progress-report" data-assistant-report-key="progress-report:topic:2" method="POST" action="http://localhost/research/2/narrative-progress-reports/prepare" enctype="multipart/form-data" class="space-y-6 border-t border-red-200 bg-white p-5 dark:border-red-950 dark:bg-slate-900" x-on:submit="submitNarrativeReport($event)">
-        <input type="hidden" name="_token" value="0wy0AZ4KoHLds5qgfAdZFuSvUyJUWipEnVCb7ghW" autocomplete="off">        <input type="hidden" name="draft_version" value="0">
+    <form id="progress-form-3746" x-ref="form" data-narrative-progress-autosave-form data-assistant-report-type="progress-report" data-assistant-report-key="progress-report:topic:3746" method="POST" action="http://localhost/research/3746/narrative-progress-reports/prepare" enctype="multipart/form-data" class="space-y-6 border-t border-red-200 bg-white p-5 dark:border-red-950 dark:bg-slate-900" x-on:submit="submitNarrativeReport($event)">
+        <input type="hidden" name="_token" value="Pi7smc2B4HKC1TujGQnO4K5CrtHXOV79snSArJRY" autocomplete="off">        <input type="hidden" name="draft_version" value="0">
         <input type="hidden" name="draft_id" value="0">
         <input type="hidden" name="recovery_scope" value="1ea195764818a1a9c0d507a75906bc5efc2589cd3029347287aac1db344c5293">
         <input type="hidden" name="report_type" value="progress">
-        <div data-assistant-report-editor data-assistant-report-context='{"report_type":"progress-report","topic_id":2}' x-data="assistantReportEditor(JSON.parse('{\u0022context\u0022:{\u0022report_type\u0022:\u0022progress-report\u0022,\u0022topic_id\u0022:2},\u0022editable\u0022:true,\u0022unsaved\u0022:false}'))" x-on:athena-prepare-report.window="onPrepare($event)" x-on:athena-apply-report-change.window="onApply($event)" x-on:athena-report-navigation.window="onNavigate($event)" x-on:beforeunload.window="onNavigate($event)" x-on:livewire:navigate.document="onNavigate($event)" class="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-4 dark:border-stone-700">
+        <div data-assistant-report-editor data-assistant-report-context='{"report_type":"progress-report","topic_id":3746}' x-data="assistantReportEditor(JSON.parse('{\u0022context\u0022:{\u0022report_type\u0022:\u0022progress-report\u0022,\u0022topic_id\u0022:3746},\u0022editable\u0022:true,\u0022unsaved\u0022:false}'))" x-on:athena-prepare-report.window="onPrepare($event)" x-on:athena-apply-report-change.window="onApply($event)" x-on:athena-report-navigation.window="onNavigate($event)" x-on:beforeunload.window="onNavigate($event)" x-on:livewire:navigate.document="onNavigate($event)" class="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-4 dark:border-stone-700">
     <button type="button" x-on:click="reviewReport()" :disabled="working || !context" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100">
         <svg class="h-4 w-4 shrink-0" data-assistant-icon fill="none" stroke="currentColor" stroke-width="1.9" viewbox="0 0 24 24" aria-hidden="true">
     <path stroke-linecap="round" stroke-linejoin="round" d="M9.8 4.8 11 2l1.2 2.8L15 6l-2.8 1.2L11 10 9.8 7.2 7 6l2.8-1.2ZM16.9 13.9 18 11l1.1 2.9L22 15l-2.9 1.1L18 19l-1.1-2.9L14 15l2.9-1.1ZM5.2 13.2 6 11l.8 2.2L9 14l-2.2.8L6 17l-.8-2.2L3 14l2.2-.8Z"></path>
@@ -87,18 +99,20 @@
             <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-slate-300">Use the same three-month period as the Monitoring Tool. Submit during the final week, by the period's last day; the final period may be shorter.</p>
             <select id="progress-reporting-date" x-on:change="selectReportingPeriod($event)" :aria-busy="switchingPeriod" name="reporting_date" required class="mt-3 block min-h-11 w-full rounded-lg border-gray-300 text-base focus:border-red-700 focus:ring-red-700 dark:border-slate-600 dark:bg-slate-950 dark:text-white">
                 <option value="">Choose a quarter</option>
-                                    <option data-editor-url="http://localhost/research/2/progress-report?reporting_date=2026-03-31" value="2026-03-31" selected>Q1 · Jan 1, 2026 – Mar 31, 2026</option>
-                                    <option data-editor-url="http://localhost/research/2/progress-report?reporting_date=2026-06-30" value="2026-06-30">Q2 · Apr 1, 2026 – Jun 30, 2026</option>
-                                    <option data-editor-url="http://localhost/research/2/progress-report?reporting_date=2026-09-30" value="2026-09-30">Q3 · Jul 1, 2026 – Sep 30, 2026</option>
-                                    <option data-editor-url="http://localhost/research/2/progress-report?reporting_date=2026-12-31" value="2026-12-31">Q4 · Oct 1, 2026 – Dec 31, 2026</option>
+                                    <option data-editor-url="http://localhost/research/3746/progress-report?reporting_date=2026-03-31" value="2026-03-31" selected>Q1 · Jan 1, 2026 – Mar 31, 2026</option>
+                                    <option data-editor-url="http://localhost/research/3746/progress-report?reporting_date=2026-06-30" value="2026-06-30">Q2 · Apr 1, 2026 – Jun 30, 2026</option>
+                                    <option data-editor-url="http://localhost/research/3746/progress-report?reporting_date=2026-09-30" value="2026-09-30">Q3 · Jul 1, 2026 – Sep 30, 2026</option>
+                                    <option data-editor-url="http://localhost/research/3746/progress-report?reporting_date=2026-12-31" value="2026-12-31">Q4 · Oct 1, 2026 – Dec 31, 2026</option>
                             </select>
                     </div>
 
         
-        <p class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Changes, figures, and accomplishment evidence save privately as a draft. Wait for “Draft saved” before leaving. Attach evidence for each reported accomplishment before submission. Submitted evidence appears in the project folder and the College Accomplishment Report supporting documentation. Evidence stays out of the report preview and downloaded PDF; figures are included in the report.</p>
+        <p class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Attach evidence for each accomplishment before submitting. Reviewers can open these files separately from the PDF.</p>
         <input type="hidden" name="monitoring_report_id" value="">
                     <p class="text-sm leading-6 text-gray-600 dark:text-slate-300">Submit the Monitoring Tool for this quarter first to reuse its accomplishments, calculated progress, and supporting evidence here.</p>
-                <p data-report-submission-lock x-show="!submissionOpen" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Fill and save this draft now. PDF preparation and submission open <span x-text="submissionOpensAt">Mar 25, 2026</span>.</p>
+                <p data-report-submission-lock x-show="!submissionOpen" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                            Fill and save this draft now. PDF preparation and submission open <span x-text="submissionOpensAt">Mar 25, 2026</span>.
+                    </p>
 
         <div class="grid gap-3 rounded-xl bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="sm:col-span-2">
@@ -107,7 +121,7 @@
             </div>
             <div>
                 <p class="text-sm font-medium text-gray-400">Project leader</p>
-                <p class="mt-1 text-base font-bold text-gray-800">Zoey Bradtke II</p>
+                <p class="mt-1 text-base font-bold text-gray-800">Pablo Parker</p>
             </div>
             <div>
                 <p class="text-sm font-medium text-gray-400">Approved budget</p>
@@ -138,7 +152,7 @@
 
     <div x-cloak x-show="isOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="translate-y-1 opacity-0" x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="translate-y-0 opacity-100" x-transition:leave-end="translate-y-1 opacity-0" x-bind:id="panelId" x-on:keydown.escape.prevent.stop="closeAndFocus" role="dialog" aria-label="Choose a date" class="absolute left-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-left rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl sm:w-80">
         <div class="flex items-center gap-2">
-            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
+            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg>
             </button>
 
@@ -163,7 +177,7 @@
                 <input x-bind:id="yearInputId" x-model.number="viewYear" x-on:change="clampViewYear" type="number" inputmode="numeric" x-bind:min="minYear" x-bind:max="maxYear" class="min-w-0 rounded-xl border-gray-200 px-2 py-2 text-center text-sm font-bold text-gray-900 focus:border-red-600 focus:ring-red-600" aria-label="Calendar year">
             </div>
 
-            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
+            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg>
             </button>
         </div>
@@ -180,7 +194,7 @@
             <template x-for="day in calendarDays" x-bind:key="day.iso">
                 <button type="button" x-on:click="selectDate(day.iso)" x-bind:disabled="!day.selectable" x-bind:aria-label="day.label" x-bind:title="day.referenceLabel || null" x-bind:aria-current="day.isToday ? 'date' : null" x-bind:aria-pressed="day.isSelected" x-bind:class="{
                         'bg-red-600 text-white shadow-sm hover:bg-red-700': day.isSelected,
-                        'text-gray-900 hover:bg-red-50 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
+                        'text-gray-900 hover:bg-gray-100 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'text-gray-300 hover:bg-gray-50': !day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'ring-1 ring-inset ring-red-300': day.isToday &amp;&amp; !day.isSelected,
                         'cursor-not-allowed text-gray-300 opacity-40': !day.selectable,
@@ -193,9 +207,9 @@
 
         
         <div class="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="rounded-lg px-2 py-1.5 text-xs font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500">Clear</button>
+            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="secondary-action">Clear</button>
             <span x-show="required || !value" aria-hidden="true"></span>
-            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="rounded-lg px-2 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40">Today</button>
+            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="secondary-action">Today</button>
         </div>
     </div>
 </div>
@@ -207,7 +221,7 @@
 
         <section class="grid gap-4 md:grid-cols-2">
             <label class="text-sm font-semibold text-gray-600 md:col-span-2">II. Researchers
-                <textarea name="researchers" rows="3" maxlength="1000" required class="mt-1 block w-full rounded-xl border-gray-200 text-base" placeholder="Enter one researcher per line">Zoey Bradtke II</textarea>
+                <textarea name="researchers" rows="3" maxlength="1000" required class="mt-1 block w-full rounded-xl border-gray-200 text-base" placeholder="Enter one researcher per line">Pablo Parker</textarea>
             </label>
             <div>
                 <label for="implementation_start" class="text-sm font-semibold text-gray-600">III. Approved implementation start</label>
@@ -231,7 +245,7 @@
 
     <div x-cloak x-show="isOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="translate-y-1 opacity-0" x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="translate-y-0 opacity-100" x-transition:leave-end="translate-y-1 opacity-0" x-bind:id="panelId" x-on:keydown.escape.prevent.stop="closeAndFocus" role="dialog" aria-label="Choose a date" class="absolute left-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-left rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl sm:w-80">
         <div class="flex items-center gap-2">
-            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
+            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg>
             </button>
 
@@ -256,7 +270,7 @@
                 <input x-bind:id="yearInputId" x-model.number="viewYear" x-on:change="clampViewYear" type="number" inputmode="numeric" x-bind:min="minYear" x-bind:max="maxYear" class="min-w-0 rounded-xl border-gray-200 px-2 py-2 text-center text-sm font-bold text-gray-900 focus:border-red-600 focus:ring-red-600" aria-label="Calendar year">
             </div>
 
-            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
+            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg>
             </button>
         </div>
@@ -273,7 +287,7 @@
             <template x-for="day in calendarDays" x-bind:key="day.iso">
                 <button type="button" x-on:click="selectDate(day.iso)" x-bind:disabled="!day.selectable" x-bind:aria-label="day.label" x-bind:title="day.referenceLabel || null" x-bind:aria-current="day.isToday ? 'date' : null" x-bind:aria-pressed="day.isSelected" x-bind:class="{
                         'bg-red-600 text-white shadow-sm hover:bg-red-700': day.isSelected,
-                        'text-gray-900 hover:bg-red-50 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
+                        'text-gray-900 hover:bg-gray-100 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'text-gray-300 hover:bg-gray-50': !day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'ring-1 ring-inset ring-red-300': day.isToday &amp;&amp; !day.isSelected,
                         'cursor-not-allowed text-gray-300 opacity-40': !day.selectable,
@@ -286,9 +300,9 @@
 
         
         <div class="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="rounded-lg px-2 py-1.5 text-xs font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500">Clear</button>
+            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="secondary-action">Clear</button>
             <span x-show="required || !value" aria-hidden="true"></span>
-            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="rounded-lg px-2 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40">Today</button>
+            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="secondary-action">Today</button>
         </div>
     </div>
 </div>
@@ -315,7 +329,7 @@
 
     <div x-cloak x-show="isOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="translate-y-1 opacity-0" x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="translate-y-0 opacity-100" x-transition:leave-end="translate-y-1 opacity-0" x-bind:id="panelId" x-on:keydown.escape.prevent.stop="closeAndFocus" role="dialog" aria-label="Choose a date" class="absolute left-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-left rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl sm:w-80">
         <div class="flex items-center gap-2">
-            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
+            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg>
             </button>
 
@@ -340,7 +354,7 @@
                 <input x-bind:id="yearInputId" x-model.number="viewYear" x-on:change="clampViewYear" type="number" inputmode="numeric" x-bind:min="minYear" x-bind:max="maxYear" class="min-w-0 rounded-xl border-gray-200 px-2 py-2 text-center text-sm font-bold text-gray-900 focus:border-red-600 focus:ring-red-600" aria-label="Calendar year">
             </div>
 
-            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
+            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg>
             </button>
         </div>
@@ -357,7 +371,7 @@
             <template x-for="day in calendarDays" x-bind:key="day.iso">
                 <button type="button" x-on:click="selectDate(day.iso)" x-bind:disabled="!day.selectable" x-bind:aria-label="day.label" x-bind:title="day.referenceLabel || null" x-bind:aria-current="day.isToday ? 'date' : null" x-bind:aria-pressed="day.isSelected" x-bind:class="{
                         'bg-red-600 text-white shadow-sm hover:bg-red-700': day.isSelected,
-                        'text-gray-900 hover:bg-red-50 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
+                        'text-gray-900 hover:bg-gray-100 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'text-gray-300 hover:bg-gray-50': !day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'ring-1 ring-inset ring-red-300': day.isToday &amp;&amp; !day.isSelected,
                         'cursor-not-allowed text-gray-300 opacity-40': !day.selectable,
@@ -370,9 +384,9 @@
 
         
         <div class="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="rounded-lg px-2 py-1.5 text-xs font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500">Clear</button>
+            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="secondary-action">Clear</button>
             <span x-show="required || !value" aria-hidden="true"></span>
-            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="rounded-lg px-2 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40">Today</button>
+            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="secondary-action">Today</button>
         </div>
     </div>
 </div>
@@ -385,56 +399,77 @@
         <section class="space-y-4">
             <div>
                 <p class="text-lg font-bold text-gray-900">VI. Summary of Accomplishment for the Monitoring Period</p>
-                <p class="mt-1 text-sm text-gray-600">Compare the planned outputs with what was completed during this monitoring period.</p>
+                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                            Compare each target with what you completed this quarter.
+                                    </p>
             </div>
 
-                        <div class="space-y-4">
+            <div class="space-y-5">
                 <template x-for="(row, index) in accomplishmentRows" :key="row.id">
-                    <div data-progress-accomplishment class="space-y-3 rounded-xl border border-red-200 p-4 dark:border-red-900">
-                        <div class="flex items-center justify-between gap-3">
-                            <h4 class="text-base font-semibold text-brand dark:text-red-200" x-text="'Objective ' + (index + 1)"></h4>
-                                                            <button type="button" x-on:click="removeAccomplishment(index)" :disabled="accomplishmentRows.length === 1" class="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 dark:text-red-300">Remove row</button>
+                    <section data-progress-accomplishment :aria-labelledby="`progress-objective-${row.id}`" class="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-4 sm:p-5 dark:border-slate-600 dark:bg-slate-900">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                            <h4 :id="`progress-objective-${row.id}`" class="text-lg font-bold text-brand dark:text-white" x-text="'Objective ' + (index + 1)"></h4>
+                                                            <button type="button" x-cloak x-show="accomplishmentRows.length &gt; 1" x-on:click="removeAccomplishment(index)" class="min-h-10 rounded px-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-white">Remove row</button>
                                                     </div>
-                        <p x-show="row.activities" x-text="'Planned activities: ' + row.activities" class="whitespace-pre-line text-sm leading-6 text-gray-600 dark:text-slate-300"></p>
-                        <div class="grid gap-4 md:grid-cols-2" :class="{ 'xl:grid-cols-4': !previewPaneOpen }">
-                            <label class="min-w-0 text-sm font-semibold text-gray-700 dark:text-slate-200">Approved objective
-                                <textarea :name="'accomplishments[' + index + '][objective]'" x-model="row.objective" rows="4" maxlength="1000" required class="mt-2 block w-full rounded-xl border-gray-200 text-base leading-7 dark:border-slate-700 dark:bg-slate-950 dark:text-white"></textarea>
+                        <p x-show="row.activities" x-text="'Planned activities: ' + row.activities" class="whitespace-pre-line text-sm leading-6 text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300"></p>
+                        <div data-accomplishment-fields class="grid gap-4 md:grid-cols-2" :class="{ 'lg:grid-cols-3': !previewPaneOpen }">
+                            <label class="min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-200">Approved objective
+                                <textarea :name="'accomplishments[' + index + '][objective]'" x-model="row.objective" rows="2" maxlength="1000" required class="mt-2 block min-h-20 w-full resize-y rounded-md border-slate-300 text-base font-normal leading-6 read-only:bg-slate-50 focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:read-only:bg-slate-800 dark:focus:ring-white"></textarea>
                             </label>
-                            <label class="min-w-0 text-sm font-semibold text-gray-700 dark:text-slate-200">Target accomplishment
-                                <textarea :name="'accomplishments[' + index + '][target]'" x-model="row.target" rows="4" maxlength="2000" required class="mt-2 block w-full rounded-xl border-gray-200 text-base leading-7 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Expected outputs from the approved work plan"></textarea>
+                            <label class="min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-200">Target accomplishment
+                                <textarea :name="'accomplishments[' + index + '][target]'" x-model="row.target" rows="2" maxlength="2000" required class="mt-2 block min-h-20 w-full resize-y rounded-md border-slate-300 text-base font-normal leading-6 read-only:bg-slate-50 focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:read-only:bg-slate-800 dark:focus:ring-white" placeholder="Expected result from the work plan"></textarea>
                             </label>
-                            <label class="min-w-0 text-sm font-semibold text-gray-700 dark:text-slate-200">Actual accomplishment
-                                <textarea :name="'accomplishments[' + index + '][actual]'" x-model="row.actual" rows="4" maxlength="6000" required class="mt-2 block w-full rounded-xl border-gray-200 text-base leading-7 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="What was completed during this period? Include partial progress or work not yet started."></textarea>
+                            <label class="min-w-0 text-sm font-semibold text-slate-800 md:col-span-2 dark:text-slate-200" :class="{ 'lg:col-span-1': !previewPaneOpen }">Actual accomplishment
+                                <textarea :name="'accomplishments[' + index + '][actual]'" x-model="row.actual" rows="2" maxlength="6000" required class="mt-2 block min-h-20 w-full resize-y rounded-md border-slate-300 text-base font-normal leading-6 focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:focus:ring-white" placeholder="What did you complete this quarter?"></textarea>
                             </label>
-                            <div data-progress-evidence class="min-w-0 space-y-2 print:hidden">
-                                <input type="hidden" :name="`accomplishments[${index}][evidence_key]`" :value="row.evidence_key">
-                                <label :for="`progress-evidence-${row.id}`" class="block text-sm font-semibold text-gray-700 dark:text-slate-200">Evidence <span class="font-normal text-gray-500 dark:text-slate-400">(required for reported accomplishment before submission)</span></label>
-                                <input :id="`progress-evidence-${row.id}`" :name="`accomplishment_evidence[${row.evidence_key}][]`" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" x-on:change="selectAccomplishmentEvidence(row, $event)" class="block w-full rounded-lg border border-gray-300 text-sm text-gray-600 file:mr-2 file:cursor-pointer file:border-0 file:bg-gray-100 file:px-3 file:py-3 file:font-semibold file:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:border-slate-600 dark:text-slate-300 dark:file:bg-slate-800 dark:file:text-white">
-                                <p class="text-xs leading-5 text-gray-500 dark:text-slate-400">Up to 5 PDF, Word, Excel, JPG or PNG files; 10 MB each. Saved for review, excluded from preview and PDF.</p>
-                                <p x-show="row.evidenceError" x-text="row.evidenceError" role="alert" class="text-sm font-semibold text-red-700 dark:text-red-300"></p>
-                                <template x-for="file in row.evidence" :key="file.id">
-                                    <div class="flex items-start gap-2 rounded-lg border border-gray-200 p-2 dark:border-slate-700">
-                                        <input type="hidden" :name="`accomplishments[${index}][evidence_ids][]`" :value="file.id">
-                                        <a :href="evidenceUrl(file.id)" x-text="file.name" class="min-w-0 flex-1 break-words text-sm font-medium text-gray-700 underline underline-offset-4 hover:text-red-700 dark:text-slate-200"></a>
-                                        <button type="button" x-on:click="removeAccomplishmentEvidence(row, file.id)" :aria-label="`Remove ${file.name}`" title="Remove evidence" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:border-slate-600 dark:text-slate-300"><svg class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="m6 6 12 12M6 18 18 6"></path></svg></button>
+                        </div>
+                        <div data-progress-evidence class="min-w-0 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700 print:hidden">
+                            <input type="hidden" :name="`accomplishments[${index}][evidence_key]`" :value="row.evidence_key">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-baseline gap-x-3">
+                                        <h5 class="font-semibold text-slate-900 dark:text-white">Evidence</h5>
+                                        <span class="text-sm tabular-nums text-slate-600 dark:text-slate-300" aria-live="polite" x-text="row.evidence.length + ' of 5 files'"></span>
                                     </div>
+                                    <p :id="`progress-evidence-help-${row.id}`" class="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">PDF, Word, Excel, JPG or PNG. Up to 10 MB per file.</p>
+                                </div>
+                                <input hidden :id="`progress-evidence-${row.id}`" :name="`accomplishment_evidence[${row.evidence_key}][]`" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" x-on:change="selectAccomplishmentEvidence(row, $event)">
+                                <button type="button" x-on:click="accomplishmentEvidenceInput(row).click()" :aria-describedby="`progress-evidence-help-${row.id}`" :disabled="row.evidence.length &gt;= 5" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors enabled:hover:bg-red-800 enabled:active:bg-red-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-slate-600 dark:bg-red-700 dark:enabled:hover:bg-red-600 dark:focus-visible:outline-white">
+                                    <svg class="h-5 w-5" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m20.5 11.5-8.6 8.6a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.1-8.1"></path></svg>
+                                    Attach files
+                                </button>
+                            </div>
+                            <p x-show="row.evidenceError" x-text="row.evidenceError" role="alert" class="text-sm font-semibold text-red-700 dark:text-red-300"></p>
+                            <ul x-show="row.evidence.length || row.pendingEvidenceFiles.length" class="divide-y divide-slate-200 rounded-md bg-slate-50 px-3 dark:divide-slate-600 dark:bg-slate-800">
+                                <template x-for="file in row.evidence" :key="file.id">
+                                    <li class="flex min-w-0 items-center gap-3 py-1">
+                                        <input type="hidden" :name="`accomplishments[${index}][evidence_ids][]`" :value="file.id">
+                                        <a :href="evidenceUrl(file.id)" class="inline-flex min-h-11 min-w-0 items-center gap-2 rounded text-sm font-semibold text-brand underline underline-offset-4 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-brand dark:text-white dark:hover:text-slate-200 dark:focus-visible:ring-white">
+                                            <svg class="h-5 w-5 shrink-0" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 12h8m-8 4h5"></path></svg>
+                                            <span class="min-w-0 [overflow-wrap:anywhere]" x-text="file.name"></span>
+                                        </a>
+                                        <button type="button" x-on:click="removeAccomplishmentEvidence(row, file.id)" :aria-label="`Remove ${file.name}`" class="ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded px-1 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-200 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:ring-white">
+                                            <svg class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M9 6V3h6v3m4 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6m5 4v7m4-7v7"></path></svg>
+                                            <span class="hidden sm:inline">Remove</span>
+                                        </button>
+                                    </li>
                                 </template>
                                 <template x-for="(file, fileIndex) in row.pendingEvidenceFiles" :key="fileIndex">
-                                    <p class="break-words text-xs text-gray-600 dark:text-slate-300" x-text="file.name + ' · waiting to save'"></p>
+                                    <li class="py-3 text-sm text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300" x-text="file.name + ' (waiting to save)'">
                                 </template>
-                                <button type="button" x-show="row.pendingEvidenceFiles.length" x-on:click="clearPendingAccomplishmentEvidence(row)" class="min-h-9 text-sm font-semibold text-red-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:text-red-300">Clear selected files</button>
-                            </div>
+                            </ul>
+                            <button type="button" x-show="row.pendingEvidenceFiles.length" x-on:click="clearPendingAccomplishmentEvidence(row)" class="secondary-action">Clear selected files</button>
                         </div>
-                    </div>
+                    </section>
                 </template>
             </div>
-                            <button type="button" x-on:click="addAccomplishment" class="inline-flex min-h-11 items-center rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-brand hover:bg-red-50 dark:border-red-900 dark:text-red-200">Add accomplishment row</button>
+                            <button type="button" x-on:click="addAccomplishment" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-brand hover:border-red-700 hover:bg-gray-100 dark:border-slate-600 dark:text-red-200">Add accomplishment row</button>
                     </section>
 
         <section class="space-y-4">
             <div>
                 <p class="text-lg font-bold text-gray-900">Narrative sections</p>
-                <p class="mt-1 text-sm text-gray-600">Introduction, rationale, objectives, and methodology start from the approved detailed proposal. Review the methods used this period and write new results. This progress-report format has no separate RRL section.</p>
+                <p class="mt-1 text-sm text-gray-600">Update the proposal text to reflect the work completed this quarter.</p>
             </div>
                             <label class="block text-sm font-semibold text-gray-600">VII. Introduction
                     <textarea name="introduction" rows="4" maxlength="100000" required class="mt-2 block w-full rounded-xl border-gray-200 text-base leading-7 dark:border-slate-700 dark:bg-slate-950 dark:text-white"></textarea>
@@ -453,7 +488,7 @@
                 </label>
                     </section>
 
-        <section class="space-y-4 rounded-xl border border-red-200 bg-red-50/40 p-4 dark:border-red-900 dark:bg-red-950/20" data-progress-report-figures>
+        <section class="space-y-4 rounded-xl border border-slate-300 bg-gray-50 p-4 dark:border-slate-600 dark:bg-slate-800" id="progress-report-figures" data-progress-report-figures>
             <div class="space-y-2">
                 <h3 class="text-xl font-bold text-brand dark:text-red-200">Figures</h3>
                 <p class="text-base leading-7 text-gray-600 dark:text-slate-300">Add diagrams, charts, screenshots, or research photos that support your methods and results. Use a caption for each figure. JPG or PNG, up to 10 MB per file.</p>
@@ -468,14 +503,14 @@
                         <div class="flex flex-wrap gap-2">
                             <button type="button" x-on:click="moveFigure(index, -1)" :disabled="index === 0" aria-label="Move figure earlier" class="rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold disabled:opacity-40 dark:border-slate-700 dark:text-white">Move up</button>
                             <button type="button" x-on:click="moveFigure(index, 1)" :disabled="index === figureRows.length - 1" aria-label="Move figure later" class="rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold disabled:opacity-40 dark:border-slate-700 dark:text-white">Move down</button>
-                            <button type="button" x-on:click="removeFigure(index)" class="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:text-red-300">Remove</button>
+                            <button type="button" x-on:click="removeFigure(index)" class="secondary-action">Remove</button>
                         </div>
                     </div>
                     <img x-show="figure.previewUrl" :src="figure.previewUrl" :alt="figure.caption || 'Selected figure preview'" class="max-h-64 max-w-full rounded-lg object-contain">
                     <div class="grid gap-4 md:grid-cols-2">
-                        <label class="text-sm font-semibold text-gray-700 dark:text-slate-200">Figure image
+                        <label class="min-w-0 text-sm font-semibold text-gray-700 dark:text-slate-200">Figure image
                             <input type="file" :name="'figures[' + index + '][image]'" accept=".jpg,.jpeg,.png" x-on:change="selectFigureFile(figure, $event)" class="mt-2 block w-full rounded-xl border border-gray-200 p-3 text-sm dark:border-slate-700">
-                            <span class="mt-2 block text-sm font-normal text-gray-600 dark:text-slate-300" role="status" x-text="figure.image_id ? 'Saved with draft: ' + figure.imageName : (figure.previewUrl ? 'Image waiting to save…' : '')"></span>
+                            <span class="mt-2 block text-sm font-normal text-gray-600 [overflow-wrap:anywhere] dark:text-slate-300" role="status" x-text="figure.image_id ? 'Saved with draft: ' + figure.imageName : (figure.previewUrl ? 'Image waiting to save…' : '')"></span>
                         </label>
                         <label class="text-sm font-semibold text-gray-700 dark:text-slate-200">Caption
                             <input type="text" :name="'figures[' + index + '][caption]'" x-model="figure.caption" :required="!!figure.previewUrl" maxlength="1000" class="mt-2 block w-full rounded-xl border-gray-200 text-base dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Describe what this figure demonstrates">
@@ -519,7 +554,7 @@
 
     <div x-cloak x-show="isOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="translate-y-1 opacity-0" x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="translate-y-0 opacity-100" x-transition:leave-end="translate-y-1 opacity-0" x-bind:id="panelId" x-on:keydown.escape.prevent.stop="closeAndFocus" role="dialog" aria-label="Choose a date" class="absolute left-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-left rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl sm:w-80">
         <div class="flex items-center gap-2">
-            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
+            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg>
             </button>
 
@@ -544,7 +579,7 @@
                 <input x-bind:id="yearInputId" x-model.number="viewYear" x-on:change="clampViewYear" type="number" inputmode="numeric" x-bind:min="minYear" x-bind:max="maxYear" class="min-w-0 rounded-xl border-gray-200 px-2 py-2 text-center text-sm font-bold text-gray-900 focus:border-red-600 focus:ring-red-600" aria-label="Calendar year">
             </div>
 
-            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
+            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg>
             </button>
         </div>
@@ -561,7 +596,7 @@
             <template x-for="day in calendarDays" x-bind:key="day.iso">
                 <button type="button" x-on:click="selectDate(day.iso)" x-bind:disabled="!day.selectable" x-bind:aria-label="day.label" x-bind:title="day.referenceLabel || null" x-bind:aria-current="day.isToday ? 'date' : null" x-bind:aria-pressed="day.isSelected" x-bind:class="{
                         'bg-red-600 text-white shadow-sm hover:bg-red-700': day.isSelected,
-                        'text-gray-900 hover:bg-red-50 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
+                        'text-gray-900 hover:bg-gray-100 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'text-gray-300 hover:bg-gray-50': !day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'ring-1 ring-inset ring-red-300': day.isToday &amp;&amp; !day.isSelected,
                         'cursor-not-allowed text-gray-300 opacity-40': !day.selectable,
@@ -574,9 +609,9 @@
 
         
         <div class="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="rounded-lg px-2 py-1.5 text-xs font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500">Clear</button>
+            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="secondary-action">Clear</button>
             <span x-show="required || !value" aria-hidden="true"></span>
-            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="rounded-lg px-2 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40">Today</button>
+            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="secondary-action">Today</button>
         </div>
     </div>
 </div>
@@ -586,14 +621,27 @@
     </form>
     </div>
     <aside x-show="previewPaneOpen" x-cloak class="proposal-preview-dock" :class="{ 'proposal-preview-dock-expanded': previewFullscreen }" aria-label="Progress Report preview" x-on:keydown.escape.stop="returnToProposalPaperEditor()" x-on:keydown.stop="trapProposalPaperPreviewFocus($event)">
-    <section id="progress-preview-2" x-ref="previewPanel" :role="previewFullscreen ? 'dialog' : 'region'" :aria-modal="previewFullscreen ? 'true' : null" aria-labelledby="progress-preview-2-heading">
+    <section id="progress-preview-3746" x-ref="previewPanel" :role="previewFullscreen ? 'dialog' : 'region'" :aria-modal="previewFullscreen ? 'true' : null" aria-labelledby="progress-preview-3746-heading">
         <header class="proposal-preview-dock-heading">
-            <div><h3 id="progress-preview-2-heading" x-text="previewTitle">Paper preview</h3><p x-text="previewLoading ? 'Updating…' : previewReadOnly ? 'Read-only form' : previewError || validationMessage ? 'Check preview errors' : previewStale ? 'Updating soon…' : previewReady ? 'Up to date · Automatic' : 'Updates automatically'"></p></div>
-            <button type="button" x-ref="previewClose" x-on:click="previewFullscreen ? returnToProposalPaperEditor() : closeProposalPreview()" :aria-label="previewReadOnly ? 'Close preview' : previewFullscreen ? 'Minimize preview' : 'Collapse preview'"><span x-text="previewReadOnly ? 'Close preview' : previewFullscreen ? 'Minimize' : 'Hide'"></span></button>
+            <div>
+                <h3 id="progress-preview-3746-heading" x-text="previewTitle">Paper preview</h3>
+                <p x-show="previewLoading || previewReadOnly || (previewStale &amp;&amp; !previewError &amp;&amp; !validationMessage)" x-cloak role="status" x-text="!previewLoading &amp;&amp; previewReadOnly ? 'Read-only form' : 'Updating preview…'"></p>
+            </div>
+            <button type="button" class="proposal-preview-action proposal-preview-dismiss" x-ref="previewClose" x-on:click="previewFullscreen ? returnToProposalPaperEditor() : closeProposalPreview()" :aria-label="previewReadOnly ? 'Close preview' : previewFullscreen ? ($data.previewFullscreenReturnLabel || 'Minimize preview') : 'Collapse preview'">
+                <svg x-show="!previewReadOnly &amp;&amp; !(previewFullscreen &amp;&amp; $data.previewFullscreenReturnLabel)" class="proposal-preview-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                </svg>
+                <svg x-show="!previewReadOnly &amp;&amp; previewFullscreen &amp;&amp; $data.previewFullscreenReturnLabel" x-cloak class="proposal-preview-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5m6 6-6-6 6-6"></path>
+                </svg>
+                <svg x-show="previewReadOnly" x-cloak class="proposal-preview-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18"></path>
+                </svg>
+                <span x-text="previewReadOnly ? 'Close preview' : previewFullscreen ? ($data.previewFullscreenReturnLabel || 'Minimize') : 'Hide'"></span>
+            </button>
         </header>
         <div class="proposal-preview-dock-actions">
-            <button type="button" x-show="previewError || validationMessage" x-cloak x-on:click="$refs.previewClose.focus({ preventScroll: true }); generatePreview()" :disabled="previewLoading">Retry preview</button>
-            <button type="button" x-on:click="printPreview()" :disabled="!previewReady || previewStale || previewLoading">Print</button>
+            <button type="button" class="proposal-preview-action" x-show="previewError || validationMessage" x-cloak x-on:click="$refs.previewClose.focus({ preventScroll: true }); generatePreview()" :disabled="previewLoading">Retry preview</button>
             <output x-show="previewReady" x-cloak aria-label="Document pages" class="ml-auto inline-flex shrink-0 items-center gap-1 text-xs tabular-nums text-gray-600 dark:text-slate-300">
     Page <span x-text="previewPage"></span> of <span x-text="previewPageCount"></span>
 </output>

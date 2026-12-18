@@ -9,6 +9,7 @@ import { chromium } from '@playwright/test';
 import postcss from 'postcss';
 import tailwindcss from 'tailwindcss';
 import loadConfig from 'tailwindcss/loadConfig.js';
+import { initializeCommentResponseLocations } from '../../resources/js/comment-response-location.js';
 import { proposalPreviewWorkspace } from '../../resources/js/proposal-preview-workspace.js';
 import { applyRevisionModificationStates, fitRevisionPaperPreview, initializeRevisionDialogs, initializeRevisionPanelResize, initializeRevisionPreviews, loadRevisionEditorFrame, previewRevisionEditor, revisionEditorForFrame, revisionNoChangeResolution, revisionPaperPreview, synchronizeRevisionNoChangeResponses, synchronizeSingleRevisionReply } from '../../resources/js/revision-workspace.js';
 
@@ -39,6 +40,7 @@ test('a single reply supplies the keep-paper explanation without losing it when 
     synchronizeSingleRevisionReply(card, true);
     assert.equal(response.value, explanation.value);
     assert.equal(response.maxLength, 1000);
+    assert.equal(response.placeholder, 'Explain why no change is needed.');
     response.value = 'This passage already covers the requested change.';
     synchronizeSingleRevisionReply(card);
     assert.equal(explanation.value, response.value);
@@ -258,7 +260,7 @@ test('the rendered revision workspace keeps replies with comments, compares comp
         $revision->setRelation('file', $file);
         $revision->setRelation('annotations', collect([
             (new App\Models\ProposalFileAnnotation)->forceFill(['id' => 11, 'page_number' => 1, 'editor_target' => null, 'comment' => 'Move fieldwork to June.']),
-            (new App\Models\ProposalFileAnnotation)->forceFill(['id' => 12, 'page_number' => 2, 'editor_target' => null, 'comment' => 'Explain the final evaluation.']),
+            (new App\Models\ProposalFileAnnotation)->forceFill(['id' => 12, 'page_number' => 2, 'editor_target' => null, 'comment' => 'Explain the final evaluation.', 'feedback_source' => 'co_evaluator']),
         ]));
         $parameters = [
             'topic' => $topic, 'documentType' => 'work_plan', 'fileRevisions' => collect([$revision]), 'required' => true,
@@ -329,6 +331,8 @@ test('the rendered revision workspace keeps replies with comments, compares comp
                 assert.equal(await firstReply.evaluate((element) => getComputedStyle(element).fontSize), '16px');
                 await firstReply.fill('Moved fieldwork to June.');
                 await page.locator('[data-revision-comment]').selectOption('12');
+                assert.equal(await page.getByRole('heading', { name: 'Co-evaluator comment' }).isVisible(), true);
+                assert.equal(await page.getByRole('heading', { name: 'Research Head comment' }).isVisible(), false);
                 await page.locator('[data-revision-comment-body="12"] textarea').first().fill('Added the final evaluation.');
                 await page.locator('[data-revision-comment]').selectOption('11');
                 assert.equal(await firstReply.inputValue(), 'Moved fieldwork to June.');
@@ -359,6 +363,9 @@ test('the rendered revision workspace keeps replies with comments, compares comp
                     return paper.getBoundingClientRect().width >= Math.min(800, frame.clientWidth - 32);
                 });
                 assert.equal(await page.locator('[data-revision-fit-width]').getAttribute('aria-pressed'), 'true');
+                if (dark) {
+                    assert.equal(await page.locator('[data-revision-fit-width]').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
+                }
                 await page.locator('[data-revision-preview-frame]').hover();
                 await page.keyboard.down('Control');
                 await page.mouse.wheel(0, -120);
@@ -451,6 +458,8 @@ test('the rendered revision workspace keeps replies with comments, compares comp
                 await page.goto('http://localhost/single-feedback-fixture');
                 await page.addScriptTag({ path: resolve('node_modules/alpinejs/dist/cdn.min.js') });
                 await page.addScriptTag({ content: `const REVISION_OPERATION_TIMEOUT_MS = 150000;
+                    ${initializeCommentResponseLocations.toString()}
+                    initializeCommentResponseLocations(document.querySelector('form'), { readDocuments: async () => [] });
                     ${waitHelper}
                     ${[proposalPreviewWorkspace, fitRevisionPaperPreview, revisionNoChangeResolution, revisionEditorForFrame, revisionPaperPreview, applyRevisionModificationStates, synchronizeRevisionNoChangeResponses, synchronizeSingleRevisionReply, initializeRevisionPanelResize, initializeRevisionPreviews, loadRevisionEditorFrame, initializeRevisionDialogs].map((fn) => fn.toString()).join('\n')}
                     window.dialogs = initializeRevisionDialogs(document.querySelector('form'), 3);
@@ -458,28 +467,61 @@ test('the rendered revision workspace keeps replies with comments, compares comp
                 if (width < 1280) await page.locator('[data-revision-feedback-toggle]').click();
                 const panel = page.locator('[data-revision-feedback-panel]');
                 const reply = panel.locator('[data-revision-response-document]');
+                const captureFeedback = async (state) => {
+                    if (!process.env.REVISION_WORKSPACE_SCREENSHOT_DIRECTORY) return;
+                    const bounds = await panel.boundingBox();
+                    const actions = await panel.locator('[data-revision-resolution-panel]').boundingBox();
+                    await page.screenshot({
+                        path: resolve(process.env.REVISION_WORKSPACE_SCREENSHOT_DIRECTORY, `revision-feedback-${state}-${width}-${dark ? 'dark' : 'light'}.png`),
+                        clip: { ...bounds, height: actions.y + actions.height - bounds.y },
+                    });
+                };
                 assert.equal(await panel.locator('textarea:visible').count(), 1);
                 assert.equal(await panel.locator('[data-revision-comment]').isVisible(), false);
                 assert.equal(await panel.locator('details, select:visible, input[type="number"]:visible').count(), 0);
                 const comment = panel.locator('.revision-reviewer-comment');
                 assert.equal(await comment.evaluate((element) => getComputedStyle(element).fontSize), '18px');
+                const commentStyle = await comment.evaluate((element) => {
+                    const style = getComputedStyle(element);
+                    return [style.backgroundColor, style.borderInlineStartWidth, style.paddingInlineStart];
+                });
+                assert.deepEqual(commentStyle, ['rgba(0, 0, 0, 0)', '0px', '0px']);
+                const source = panel.getByRole('heading', { name: 'Research Head comment' });
+                assert.equal(await source.isVisible(), true);
+                assert.equal(await panel.getByText('Comment 1 of 1').count(), 0);
+                assert.equal((await comment.boundingBox()).x, (await source.boundingBox()).x);
+                assert.equal(await panel.locator('.revision-response-heading').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(122, 0, 25)');
+                assert.equal(await panel.locator('.revision-comment-context').evaluate(el => getComputedStyle(el).backgroundColor), dark ? 'rgb(30, 41, 59)' : 'rgb(241, 245, 249)');
+                const emptyHeight = (await reply.boundingBox()).height;
+                assert.ok(emptyHeight >= 60 && emptyHeight <= 80, `Empty reply is ${emptyHeight}px`);
+                await reply.fill('First change\nSecond change\nThird change\nFourth change');
+                assert.ok((await reply.boundingBox()).height > emptyHeight, 'Reply grows with its content');
+                await reply.fill('A detailed explanation of a revision.\n'.repeat(60));
+                assert.ok(await reply.evaluate(el => el.scrollHeight > el.clientHeight && el.clientHeight <= 288));
+                await reply.fill('');
+                assert.equal((await reply.boundingBox()).height, emptyHeight);
+                assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth), 'Reply stays within the panel');
+                await reply.blur();
+                await captureFeedback('empty');
                 assert.ok((await reply.boundingBox()).y > (await comment.boundingBox()).y);
                 assert.ok((await panel.locator('[data-revision-resolution-panel]').boundingBox()).y > (await reply.boundingBox()).y);
                 await page.getByLabel('Keep submitted paper', { exact: true }).check();
-                await reply.fill('The submitted plan already addresses this feedback.');
-                assert.equal(await panel.locator('[data-revision-no-change-explanation]').inputValue(), 'The submitted plan already addresses this feedback.');
+                const choice = panel.locator('.revision-action-options label:has(input:checked)');
+                assert.equal(await panel.locator('[data-comment-response-location]').getAttribute('data-location-state'), 'no_change');
+                assert.equal(await choice.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)');
+                const explanation = 'The Work Plan already lists fieldwork in June, under Activity 2.';
+                await reply.fill(explanation);
+                assert.equal(await panel.locator('[data-revision-no-change-explanation]').inputValue(), explanation);
                 assert.equal(await page.locator('[data-revision-document-state]').getAttribute('data-addressed'), 'true');
                 assert.equal(await reply.getAttribute('maxlength'), '1000');
                 assert.equal(await panel.locator('textarea:visible').count(), 1);
                 await panel.getByRole('button', { name: 'Close feedback panel', exact: true }).click();
                 await page.locator('[data-revision-feedback-toggle]').click();
-                assert.equal(await reply.inputValue(), 'The submitted plan already addresses this feedback.');
-                if (process.env.REVISION_WORKSPACE_SCREENSHOT_DIRECTORY) {
-                    await panel.screenshot({ path: resolve(process.env.REVISION_WORKSPACE_SCREENSHOT_DIRECTORY, `revision-feedback-single-${width}-${dark ? 'dark' : 'light'}.png`) });
-                }
+                assert.equal(await reply.inputValue(), explanation);
+                await captureFeedback('single');
                 await page.getByLabel('Revise this paper', { exact: true }).check();
                 assert.equal(await reply.getAttribute('maxlength'), '5000');
-                assert.equal(await reply.inputValue(), 'The submitted plan already addresses this feedback.');
+                assert.equal(await reply.inputValue(), explanation);
                 assert.deepEqual(errors, []);
                 await page.close();
             }

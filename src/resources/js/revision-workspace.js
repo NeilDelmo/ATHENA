@@ -595,7 +595,7 @@ export function synchronizeSingleRevisionReply(card, restoreSaved = false) {
     const keeping = Boolean(card.querySelector('[data-revision-no-change]')?.checked);
     response.dataset.revisionOriginalPlaceholder ??= response.placeholder;
     response.maxLength = keeping ? 1000 : 5000;
-    response.placeholder = keeping ? 'Explain why the submitted paper already addresses this comment.' : response.dataset.revisionOriginalPlaceholder;
+    response.placeholder = keeping ? 'Explain why no change is needed.' : response.dataset.revisionOriginalPlaceholder;
     if (!keeping) return;
     if (restoreSaved && !response.value.trim() && explanation.value.trim()) response.value = explanation.value;
     explanation.value = response.value;

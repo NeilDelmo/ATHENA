@@ -263,14 +263,14 @@ class ProjectNarrativeReport extends Model
                 : 'Awaiting Research Office Secretary review';
         }
 
+        if ($this->review_status === self::STATUS_REVISION_REQUESTED) {
+            return 'Corrections requested by Research Head';
+        }
+
         if ($this->review_stage === 'head') {
             return $this->review_status === self::STATUS_REVIEWED ? 'Accepted by Research Head' : 'Awaiting Research Head review';
         }
 
-        return match ($this->review_status) {
-            self::STATUS_REVISION_REQUESTED => 'Corrections requested by Research Head',
-            self::STATUS_REVIEWED => 'Reviewed by Research Head',
-            default => 'Pending Research Head review',
-        };
+        return $this->review_status === self::STATUS_REVIEWED ? 'Reviewed by Research Head' : 'Pending Research Head review';
     }
 }

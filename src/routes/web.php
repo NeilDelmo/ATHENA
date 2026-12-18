@@ -274,6 +274,9 @@ Route::get('/topics/{topic}/versions/{version}/download', [TopicController::clas
 Route::get('/topics/{topic}/versions/{version}/files/{file}/download', [TopicController::class, 'downloadVersionFile'])
     ->middleware('auth')
     ->name('topics.versions.files.download');
+Route::get('/topics/{topic}/versions/{version}/files/{file}/signing-copy', [TopicController::class, 'downloadSigningCopy'])
+    ->middleware('auth')
+    ->name('topics.versions.files.signing-copy');
 Route::get('/topics/{topic}/versions/{version}/files/{file}/editable-docx', [TopicController::class, 'downloadInitialScreeningDocx'])
     ->middleware('auth')
     ->name('topics.versions.files.editable-docx');

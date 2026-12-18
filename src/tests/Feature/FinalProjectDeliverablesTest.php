@@ -8,8 +8,10 @@ use App\Notifications\ProposalActivityNotification;
 use App\Services\AccessibleRecordSearch;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
+use Symfony\Component\Process\ExecutableFinder;
 
 beforeEach(function (): void {
     Storage::fake('local');
@@ -78,8 +80,11 @@ test('the project explorer lists the signed terminal report and existing deliver
         ->assertSee('data-project-document-key="signed-narrative-report-'.$terminal->id.'"', false)
         ->assertDontSee('data-project-document-key="narrative-report-'.$terminal->id.'"', false)
         ->assertSeeInOrder(['id="final-deliverables-tab-button"', 'id="project-monitoring-tab"', 'id="final-deliverables-tab"', 'id="final-deliverables"', '<table', 'Signed Terminal Report', 'Turnitin Similarity Report', 'Publishable manuscript', 'id="project-files-tab"'], false)
-        ->assertSee('Turnitin similarity percentage')
-        ->assertSee('name="similarity_percentage"', false)
+        ->assertSee('Preview signed-terminal.pdf')
+        ->assertSee('aria-controls="final-form-turnitin"', false)
+        ->assertSee('id="final-form-manuscript"', false)
+        ->assertSee('Choose PDF')
+        ->assertDontSee('name="similarity_percentage"', false)
         ->assertSee('action="'.$this->storeUrl.'"', false)
         ->assertDontSee('name="review_status"', false);
     if (getenv('ATHENA_EXPORT_PROJECT_FILES') === '1') {
@@ -88,19 +93,29 @@ test('the project explorer lists the signed terminal report and existing deliver
     $this->get(route('project-narrative-reports.signed-copy.download', $terminal))
         ->assertDownload('signed-terminal.pdf');
 
+    Process::fake(['*' => Process::sequence()
+        ->push(Process::result("Integrity Overview\n0% Overall Similarity\n0% Internet Sources"))
+        ->push(Process::result("ORIGINALITY REPORT\n8.50%   4%  3%   6%\nSIMILARITY INDEX   INTERNET SOURCES   PUBLICATIONS   STUDENT PAPERS")),
+    ]);
     $this->post($this->storeUrl, [
         'deliverable_type' => 'turnitin',
         'document' => UploadedFile::fake()->createWithContent('similarity.pdf', "%PDF-1.7\nSimilarity"),
-        'similarity_percentage' => '0',
+        'similarity_percentage' => '97',
     ])->assertRedirect($this->folderUrl);
     $this->post($this->storeUrl, [
         'deliverable_type' => 'manuscript',
         'document' => UploadedFile::fake()->createWithContent('manuscript.pdf', "%PDF-1.7\nManuscript"),
+        'similarity_percentage' => '35',
     ])->assertRedirect($this->folderUrl);
 
     $first = $this->project->projectDocuments()->where('deliverable_type', 'turnitin')->sole();
     $manuscript = $this->project->projectDocuments()->where('deliverable_type', 'manuscript')->sole();
+    expect($first->similarity_percentage)->toBe('0.00')
+        ->and($manuscript->similarity_percentage)->toBeNull();
     $this->get(route('topics.show', $this->project))->assertSuccessful()
+        ->assertSee('Preview similarity.pdf')
+        ->assertSee('Preview manuscript.pdf')
+        ->assertDontSee('required for corrections')
         ->assertSee('data-project-document-key="project-document-'.$first->id.'"', false)
         ->assertSee('data-project-document-key="project-document-'.$manuscript->id.'"', false);
     $reviewUrl = route('topics.final-deliverables.review', [$this->project, $first]);
@@ -129,6 +144,7 @@ test('the project explorer lists the signed terminal report and existing deliver
     $this->actingAs($this->office)->get($officeQueue)->assertSuccessful()->assertSee($this->folderUrl, false)
         ->assertSee('Turnitin Similarity Report')->assertSee('Publishable manuscript');
     $officePage = $this->actingAs($this->office)->get(route('topics.show', $this->project))->assertSuccessful()
+        ->assertSee('aria-controls="final-form-turnitin"', false)
         ->assertSee('Forward to Research Head')->assertSee('0.00% similarity')->assertDontSee('value="accepted"', false);
     if (getenv('ATHENA_EXPORT_PROJECT_FILES') === '1') {
         file_put_contents(storage_path('framework/testing/final-office.html'), $officePage->getContent());
@@ -170,7 +186,6 @@ test('the project explorer lists the signed terminal report and existing deliver
     $this->post($this->storeUrl, [
         'deliverable_type' => 'turnitin',
         'document' => UploadedFile::fake()->createWithContent('full-similarity.pdf', "%PDF-1.7\nFull similarity"),
-        'similarity_percentage' => '8.50',
     ])->assertRedirect($this->folderUrl);
     $latest = $this->project->projectDocuments()->where('deliverable_type', 'turnitin')->latest('id')->firstOrFail();
     expect($latest->id)->not->toBe($first->id);
@@ -183,11 +198,13 @@ test('the project explorer lists the signed terminal report and existing deliver
     $this->actingAs($this->office)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_SECRETARY])
         ->patch($latestUrl, ['review_status' => 'forward'])->assertRedirect($this->folderUrl);
     $this->actingAs($this->head)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD])
-        ->patch($latestUrl, ['review_status' => 'accepted'])
+        ->patch($latestUrl, ['review_status' => 'accepted', 'review_remarks' => 'Stale correction'])
         ->assertRedirect($this->folderUrl);
     expect($latest->refresh()->secretary_reviewed_by)->toBe($this->office->id)
         ->and($latest->reviewed_by)->toBe($this->head->id)
-        ->and($first->refresh()->secretary_remarks)->toBe('Complete.');
+        ->and($first->refresh()->secretary_remarks)->toBeNull()
+        ->and($latest->review_remarks)->toBeNull()
+        ->and($first->review_remarks)->toBe('Upload the complete report.');
     $this->getJson($this->workspaceUrl)
         ->assertJsonPath('final_deliverables.1.status', 'Accepted')
         ->assertJsonPath('final_deliverables.1.similarity_percentage', '8.50');
@@ -210,7 +227,8 @@ test('a missing college keeps the submission pending and warns the leader instea
     Notification::assertNotSentTo($this->head, ProposalActivityNotification::class);
 });
 
-test('final uploads require project ownership, a PDF and a valid similarity percentage', function (): void {
+test('final uploads require project ownership and a valid PDF before reading a score', function (): void {
+    Process::fake();
     $outsider = User::factory()->create()->assignRole('faculty_researcher');
     $this->actingAs($outsider)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER])
         ->post($this->storeUrl, ['deliverable_type' => 'manuscript'])->assertForbidden();
@@ -221,15 +239,80 @@ test('final uploads require project ownership, a PDF and a valid similarity perc
             'document' => new UploadedFile($plainText->getPathname(), 'fake.pdf', 'application/pdf', test: true),
             'similarity_percentage' => '101',
         ])->assertRedirect($this->folderUrl)
-        ->assertSessionHasErrors(['document', 'similarity_percentage'], null, 'finalDeliverables')
+        ->assertSessionHasErrors(['document'], null, 'finalDeliverables')
         ->assertSessionHasInput('deliverable_type', 'turnitin');
     expect($this->project->projectDocuments()->where('category', ProjectDocument::CATEGORY_FINAL_DELIVERABLES)->count())->toBe(0);
 
     $this->withCookie(config('session.cookie'), session()->getId())
         ->get(route('topics.show', $this->project))->assertSuccessful()
-        ->assertSee('name="similarity_percentage"', false)
-        ->assertSee('value="101"', false)
+        ->assertSee('aria-expanded="true" aria-controls="final-form-turnitin"', false)
+        ->assertSee('aria-expanded="false" aria-controls="final-form-manuscript"', false)
+        ->assertDontSee('name="similarity_percentage"', false)
         ->assertSee('role="alert"', false);
+    Process::assertNothingRan();
+});
+
+test('the report score comes from the overall summary and ignores source matches', function (string $text, string $expected): void {
+    Process::fake(['*' => Process::result($text)]);
+    $this->actingAs($this->leader)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER])
+        ->post($this->storeUrl, [
+            'deliverable_type' => 'turnitin',
+            'document' => UploadedFile::fake()->createWithContent('report.pdf', libraryPdf()),
+        ])->assertSessionDoesntHaveErrors()->assertRedirect($this->folderUrl);
+    expect($this->project->projectDocuments()->sole()->similarity_percentage)->toBe($expected);
+})->with([
+    'overview' => ["Turnitin\fIntegrity Overview\n  18% Overall Similarity \n10% Internet sources\n4% Publications", '18.00'],
+    'label first' => ["Overall Similarity:\n\n12,25 %\n2% Publications", '12.25'],
+    'legacy' => ["ORIGINALITY REPORT\n100%\nSIMILARITY INDEX\n23% Internet Sources", '100.00'],
+    'table' => ["Similarity Index    Similarity by Source    Percentage\n  7%   Internet Sources    4%", '7.00'],
+]);
+
+test('ambiguous or missing report totals never send a file to the secretary', function (string $text): void {
+    Process::fake(['*' => Process::result($text)]);
+    $this->actingAs($this->leader)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER])
+        ->post($this->storeUrl, [
+            'deliverable_type' => 'turnitin',
+            'document' => UploadedFile::fake()->createWithContent('report.pdf', libraryPdf()),
+            'similarity_percentage' => '19',
+        ])->assertRedirect($this->folderUrl)->assertSessionHasErrors(['document'], null, 'finalDeliverables');
+    expect($this->project->projectDocuments()->count())->toBe(0);
+    Notification::assertNothingSent();
+})->with([
+    'scan' => [''],
+    'only sources' => ["Top Sources\n24% Internet Sources\n3% Publications"],
+    'inconsistent totals' => ["10% Overall Similarity\fSimilarity Score: 20%"],
+    'outside range' => ['101% Overall Similarity'],
+    'negative' => ['-10% Overall Similarity'],
+    'different pages' => ["12%\fSimilarity Index"],
+]);
+
+test('the configured PDF reader extracts a real overview page when the report is submitted', function (): void {
+    $binary = config('research_assistant.document.pdftotext_binary');
+    if (! is_file($binary) && ! (new ExecutableFinder)->find($binary)) {
+        $this->markTestSkipped('Set PDFTOTEXT_BINARY to the path of the PDF reader to test extraction.');
+    }
+
+    $stream = 'BT /F1 16 Tf 54 730 Td (Integrity Overview) Tj 0 -40 Td (14% Overall Similarity) Tj 0 -32 Td (8% Internet Sources) Tj ET';
+    $pdf = "%PDF-1.4\n";
+    $xref = "0000000000 65535 f \n";
+    foreach ([
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        '<< /Length '.strlen($stream).">>\nstream\n".$stream."\nendstream",
+    ] as $index => $object) {
+        $xref .= sprintf("%010d 00000 n \n", strlen($pdf));
+        $pdf .= ($index + 1)." 0 obj\n".$object."\nendobj\n";
+    }
+    $pdf .= "xref\n0 6\n".$xref."trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n".strlen($pdf)."\n%%EOF\n";
+
+    $this->actingAs($this->leader)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER])
+        ->post($this->storeUrl, [
+            'deliverable_type' => 'turnitin',
+            'document' => UploadedFile::fake()->createWithContent('overview.pdf', $pdf),
+        ])->assertSessionDoesntHaveErrors()->assertRedirect($this->folderUrl);
+    expect($this->project->projectDocuments()->sole()->similarity_percentage)->toBe('14.00');
 });
 
 test('the Research Head project lists number rows through pagination', function (string $route, string $status): void {

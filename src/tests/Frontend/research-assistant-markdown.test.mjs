@@ -6,6 +6,24 @@ import {
 } from '../../resources/js/research-assistant-markdown.js';
 import * as assistantMarkdown from '../../resources/js/research-assistant-markdown.js';
 
+test('assistant tables keep emphasis, escaped text and references inside their cells', () => {
+    const html = formatAssistantMarkdown([
+        'Check these papers.',
+        '| Document | Owner |',
+        '| :--- | ---: |',
+        '| **Report** | Secretary [ATHENA 1] |',
+        '| A \\| B | <img src=x> |',
+        '',
+        'After review.',
+    ].join('\n'), [{ reference: 'ATHENA 1', title: 'Manual' }]);
+    assert.match(html, /<th scope="col">Document<\/th>/);
+    assert.match(html, /<td><strong>Report<\/strong><\/td>/);
+    assert.match(html, /class="assistant-citation"/);
+    assert.match(html, /<td>A \| B<\/td><td>&lt;img src=x&gt;<\/td>/);
+    assert.match(html, /<\/table><\/div><p>After review\.<\/p>/);
+    assert.doesNotMatch(formatAssistantMarkdown('a | b\nnot a divider | 2'), /<table>/);
+});
+
 test('assistant markdown renders standard chat typography', () => {
     const html = formatAssistantMarkdown(`### What to enter
 

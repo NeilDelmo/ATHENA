@@ -92,7 +92,7 @@ class TerminalReportData
         $approvedEnd = $workPlan['planned_end'] ?? $topic->revisionDraft?->planned_end?->toDateString();
         $window = app(MonitoringQuarterService::class)->reportingWindow($topic);
         $approvedStart ??= $window['start']->toDateString();
-        $approvedEnd ??= $window['end']->toDateString();
+        $approvedEnd ??= $window['end']?->toDateString();
         $snapshot = [
             'project_title' => $proposal['project_title'] ?? $topic->title,
             'approved_start' => filled($approvedStart) ? Carbon::parse($approvedStart)->toDateString() : null,

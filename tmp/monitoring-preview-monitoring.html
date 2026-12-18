@@ -1,12 +1,12 @@
 <section class="rounded-xl bg-white dark:bg-slate-900" data-proposal-paper-workspace data-monitoring-paper-workspace data-monitoring-tool-autosave="true" x-data="monitoringToolForm({
         entries: JSON.parse('[{\u0022activity\u0022:\u0022\u0022,\u0022percent_weight\u0022:\u0022\u0022,\u0022physical_target\u0022:\u0022\u0022,\u0022target_completion_date\u0022:\u0022\u0022,\u0022actual_accomplishment\u0022:\u0022\u0022,\u0022accomplished_percentage\u0022:\u0022\u0022,\u0022findings\u0022:\u0022\u0022}]'),
         previousProgressByPeriod: JSON.parse('{\u00222026-1\u0022:[],\u00222026-2\u0022:[],\u00222026-3\u0022:[],\u00222026-4\u0022:[]}'),
-        evidenceUrlTemplate: 'http:\/\/localhost\/research\/1\/monitoring-evidence\/__EVIDENCE__',
-        previewUrl: 'http:\/\/localhost\/research\/1\/progress-reports\/preview',
+        evidenceUrlTemplate: 'http:\/\/localhost\/research\/3745\/monitoring-evidence\/__EVIDENCE__',
+        previewUrl: 'http:\/\/localhost\/research\/3745\/progress-reports\/preview',
         previewTitle: 'Monitoring Tool preview',
-        draftSaveUrl: 'http:\/\/localhost\/research\/1\/progress-reports\/draft',
+        draftSaveUrl: 'http:\/\/localhost\/research\/3745\/progress-reports\/draft',
         initialDraftVersion: 0,
-        csrfToken: '9uFb7kc0YIjdhdt0BYbkjb9P2za9KkwjLpH1i843',
+        csrfToken: 'Y3Yp8gd8UtP4N9n7VErKhJB3So2UAy7zTT2OWEYD',
         initialReportingDate: '2026-03-31',
         approvedWorkPlanAvailable: false,
         initialPeriodKey: '2026-1',
@@ -16,14 +16,14 @@
         scheduleCheckedOn: '2027-01-02',
     })">
     
-    <section data-report-version-monitor data-loaded-version="0" data-state-url="http://localhost/research/1/report-drafts/monitoring/2026-03-31/0/edit-state" data-state-scope="7d21c02bed46c67f9099c47a78bee81148097ac4f53ccc662e1fa8a3617d0c4b" data-document-label="Monitoring Tool" class="contents" aria-label="Saved version">
+    <section data-report-version-monitor data-loaded-version="0" data-state-url="http://localhost/research/3745/report-drafts/monitoring/2026-03-31/0/edit-state" data-state-scope="7d21c02bed46c67f9099c47a78bee81148097ac4f53ccc662e1fa8a3617d0c4b" data-document-label="Monitoring Tool" class="contents" aria-label="Saved version">
     
-    <div data-proposal-stale-warning hidden role="alert" class="border-l-4 border-red-600 bg-red-50 p-4 text-sm text-red-950 dark:bg-red-950/40 dark:text-red-100 sm:p-5">
+    <div data-proposal-stale-warning hidden role="alert" class="border-l-4 border-red-600 bg-gray-50 p-4 text-sm text-red-950 dark:bg-slate-800 dark:text-red-100 sm:p-5">
         <p class="font-black">The saved version has changed</p>
         <p data-proposal-stale-message class="mt-1 leading-6">This Monitoring Tool changed after you opened it.</p>
         <p class="mt-1 text-xs leading-5">Copy any unsaved text you want to keep before loading the latest saved work. Image and attachment files must be selected again.</p>
         <div class="mt-3 flex flex-wrap gap-2">
-            <a data-proposal-load-latest href="http://localhost/research/1/monitoring-tool?reporting_date=2026-03-31" class="inline-flex rounded-lg bg-gray-950 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-white dark:text-gray-950">Load latest saved work</a>
+            <a data-proposal-load-latest href="http://localhost/research/3745/monitoring-tool?reporting_date=2026-03-31" class="inline-flex rounded-lg bg-gray-950 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-white dark:text-gray-950">Load latest saved work</a>
         </div>
     </div>
 </section>
@@ -32,42 +32,50 @@
         <div>
                 <div class="proposal-writing-toolbar-heading">
             <div x-show="writingToolbarOpen" class="proposal-writing-toolbar-context"><div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p class="proposal-writing-target">Editing: <span>Monitoring Tool</span></p>
             <p data-proposal-autosave-status role="status" aria-live="polite" class="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-slate-400">
     <span data-proposal-autosave-indicator aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"></span>
     <span data-proposal-autosave-message>Changes save automatically.</span>
 </p>
         </div></div>
-            <button type="button" data-writing-toolbar-close x-show="writingToolbarOpen" x-on:click="closeWritingToolbar()" aria-label="Hide tools" aria-controls="monitoring-form-1-tools-controls" :aria-expanded="writingToolbarOpen">
+            <button type="button" data-writing-toolbar-close x-show="writingToolbarOpen" x-on:click="closeWritingToolbar()" aria-label="Hide tools" aria-controls="monitoring-form-3745-tools-controls" :aria-expanded="writingToolbarOpen">
                 <svg aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"></path></svg>
             </button>
-                            <button type="button" data-writing-toolbar-open x-show="!writingToolbarOpen" x-cloak x-on:click="showWritingToolbar()" aria-controls="monitoring-form-1-tools-controls" :aria-expanded="writingToolbarOpen">Show tools</button>
+                            <button type="button" data-writing-toolbar-open x-show="!writingToolbarOpen" x-cloak x-on:click="showWritingToolbar()" aria-controls="monitoring-form-3745-tools-controls" :aria-expanded="writingToolbarOpen">Show tools</button>
                     </div>
-                    <div id="monitoring-form-1-tools-controls" data-writing-toolbar-controls x-show="writingToolbarOpen"><div class="proposal-writing-toolbar-row" role="toolbar" aria-label="Monitoring Tool editing and preview">
+                    <div id="monitoring-form-3745-tools-controls" data-writing-toolbar-controls x-show="writingToolbarOpen"><div class="proposal-writing-toolbar-row" role="toolbar" aria-label="Monitoring Tool editing and preview">
         <div class="proposal-writing-buttons">
             <button type="button" x-on:click="saveMonitoringDraft()" :disabled="autoSaveInFlight || autoSaveBlocked || submitting">Save draft</button>
-            <button type="button" data-proposal-preview-toggle x-on:click="previewPaneOpen ? closeProposalPreview() : showProposalPreview()" :disabled="previewLoading || submitting" :aria-expanded="previewPaneOpen" aria-controls="monitoring-preview-1" x-text="previewPaneOpen ? 'Hide preview' : 'Preview paper'"></button>
-            <button type="submit" form="monitoring-form-1" :disabled="!submissionOpen || submitting || previewLoading" :title="!submissionOpen ? 'Official PDF preparation opens ' + submissionOpensAt : ''" class="!border-red-700 !bg-red-700 !text-white hover:!bg-red-800">
+            <button type="button" data-proposal-preview-toggle x-on:click="previewPaneOpen ? closeProposalPreview() : showProposalPreview()" :disabled="previewLoading || submitting" :aria-expanded="previewPaneOpen" aria-controls="monitoring-preview-3745" x-text="previewPaneOpen ? 'Hide preview' : 'Preview paper'"></button>
+            <button type="submit" form="monitoring-form-3745" :disabled="!submissionOpen || submitting || previewLoading" :title="!submissionOpen ? 'Official PDF preparation opens ' + submissionOpensAt : ''" class="!border-red-700 !bg-red-700 !text-white hover:!bg-red-800">
                 <span x-show="!submitting">Prepare official PDF</span>
                 <span x-show="submitting" x-cloak>Preparing PDF…</span>
             </button>
-                            <a data-paper-cancel-exit href="http://localhost/research/1#project-monitoring" class="proposal-preview-download inline-flex items-center">Exit monitoring</a>
-                    </div>
-    </div>
-    <p class="proposal-writing-hint">Changes save automatically. Open the paper preview to review your report.</p></div>
+                                </div>
+    </div></div>
             </div>
 </div>
 
-<button type="button" data-monitoring-preview-launcher x-show="!previewPaneOpen" x-cloak x-on:click="showProposalPreview()" :disabled="previewLoading || submitting" aria-controls="monitoring-preview-1" :aria-expanded="previewPaneOpen" class="proposal-writing-preview-launcher">Preview paper</button>
+    <a data-back-link data-fixed-back-link class="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black shadow-sm transition duration-150 motion-safe:hover:-translate-y-px hover:shadow focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:focus:ring-offset-slate-950 fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] shadow-xl ring-1 ring-black/10 sm:bottom-6 sm:right-6 print:hidden border-slate-300 bg-white text-red-900 hover:border-red-400 hover:bg-gray-100 hover:text-red-950 aria-disabled:cursor-wait aria-disabled:border-slate-300 aria-disabled:bg-gray-50 aria-disabled:text-red-900 dark:border-slate-600 dark:bg-slate-900 dark:text-red-100 dark:hover:border-red-700 dark:hover:bg-slate-700 dark:hover:text-red-100 dark:aria-disabled:border-red-800 dark:aria-disabled:bg-slate-800 dark:aria-disabled:text-red-100" data-paper-cancel-exit="data-paper-cancel-exit" x-show="!previewFullscreen" href="http://localhost/research/3745#project-monitoring">
+    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-red-600 transition group-hover:bg-slate-200 group-hover:text-red-700 dark:bg-slate-800 dark:text-red-300 dark:group-hover:bg-slate-700" aria-hidden="true">
+        <svg class="h-4 w-4 group-aria-disabled:hidden motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.25" viewbox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"></path>
+        </svg>
+                    <svg class="hidden h-4 w-4 group-aria-disabled:block motion-safe:animate-spin" fill="none" stroke="currentColor" stroke-width="2.25" viewbox="0 0 24 24" data-paper-exit-spinner>
+                <path stroke-linecap="round" d="M12 3a9 9 0 1 1-9 9"></path>
+            </svg>
+            </span>
+            <span role="status" class="min-w-0 [overflow-wrap:anywhere] empty:sr-only" data-paper-exit-status></span>
+        <span class="group-aria-disabled:hidden">Back to monitoring</span>
+</a>
 
     <div class="proposal-preview-workspace proposal-writing-columns" :class="{ 'proposal-writing-preview-hidden': !previewPaneOpen }" x-on:resize.window.debounce.150ms="resizeProposalPaperPreview()">
     <div class="proposal-edit-pane min-w-0" :inert="previewFullscreen">
-    <form id="monitoring-form-1" x-ref="form" data-monitoring-tool-autosave-form data-assistant-report-type="monitoring-tool" data-assistant-report-key="monitoring-tool:topic:1:new" method="POST" action="http://localhost/research/1/progress-reports/prepare" enctype="multipart/form-data" class="space-y-8 bg-white p-4 sm:p-6 dark:bg-slate-900 " x-on:submit="prepareMonitoringPdf($event)">
-        <input type="hidden" name="_token" value="9uFb7kc0YIjdhdt0BYbkjb9P2za9KkwjLpH1i843" autocomplete="off">                <input type="hidden" name="draft_version" value="0">
+    <form id="monitoring-form-3745" x-ref="form" data-monitoring-tool-autosave-form data-assistant-report-type="monitoring-tool" data-assistant-report-key="monitoring-tool:topic:3745:new" method="POST" action="http://localhost/research/3745/progress-reports/prepare" enctype="multipart/form-data" class="space-y-8 bg-white p-4 sm:p-6 dark:bg-slate-900 " x-on:submit="prepareMonitoringPdf($event)">
+        <input type="hidden" name="_token" value="Y3Yp8gd8UtP4N9n7VErKhJB3So2UAy7zTT2OWEYD" autocomplete="off">                <input type="hidden" name="draft_version" value="0">
         <input type="hidden" name="draft_id" value="0">
         <input type="hidden" name="recovery_scope" value="7d21c02bed46c67f9099c47a78bee81148097ac4f53ccc662e1fa8a3617d0c4b">
         <input type="hidden" name="progress_mode" value="evidence">
-        <div data-assistant-report-editor data-assistant-report-context='{"report_type":"monitoring-tool","topic_id":1,"source_key":"new"}' x-data="assistantReportEditor(JSON.parse('{\u0022context\u0022:{\u0022report_type\u0022:\u0022monitoring-tool\u0022,\u0022topic_id\u0022:1,\u0022source_key\u0022:\u0022new\u0022},\u0022editable\u0022:true,\u0022unsaved\u0022:false}'))" x-on:athena-prepare-report.window="onPrepare($event)" x-on:athena-apply-report-change.window="onApply($event)" x-on:athena-report-navigation.window="onNavigate($event)" x-on:beforeunload.window="onNavigate($event)" x-on:livewire:navigate.document="onNavigate($event)" class="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-4 dark:border-stone-700">
+        <div data-assistant-report-editor data-assistant-report-context='{"report_type":"monitoring-tool","topic_id":3745,"source_key":"new"}' x-data="assistantReportEditor(JSON.parse('{\u0022context\u0022:{\u0022report_type\u0022:\u0022monitoring-tool\u0022,\u0022topic_id\u0022:3745,\u0022source_key\u0022:\u0022new\u0022},\u0022editable\u0022:true,\u0022unsaved\u0022:false}'))" x-on:athena-prepare-report.window="onPrepare($event)" x-on:athena-apply-report-change.window="onApply($event)" x-on:athena-report-navigation.window="onNavigate($event)" x-on:beforeunload.window="onNavigate($event)" x-on:livewire:navigate.document="onNavigate($event)" class="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-4 dark:border-stone-700">
     <button type="button" x-on:click="reviewReport()" :disabled="working || !context" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100">
         <svg class="h-4 w-4 shrink-0" data-assistant-icon fill="none" stroke="currentColor" stroke-width="1.9" viewbox="0 0 24 24" aria-hidden="true">
     <path stroke-linecap="round" stroke-linejoin="round" d="M9.8 4.8 11 2l1.2 2.8L15 6l-2.8 1.2L11 10 9.8 7.2 7 6l2.8-1.2ZM16.9 13.9 18 11l1.1 2.9L22 15l-2.9 1.1L18 19l-1.1-2.9L14 15l2.9-1.1ZM5.2 13.2 6 11l.8 2.2L9 14l-2.2.8L6 17l-.8-2.2L3 14l2.2-.8Z"></path>
@@ -95,11 +103,11 @@
                 <div class="bg-white p-4 dark:bg-slate-900 sm:col-span-2">
                     <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Research project</p>
                     <p class="mt-1 break-words text-base font-semibold text-slate-900 dark:text-white">Monitoring performance project</p>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Kyra Torp V · ₱0.00 · 12 months</p>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Delores Shanahan · ₱0.00 · 12 months</p>
                 </div>
                 <div class="bg-white p-4 dark:bg-slate-900">
                     <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Reporting sequence</p>
-                    <p class="mt-1 text-lg font-black tabular-nums text-slate-950 dark:text-white">
+                    <p class="mt-1 text-lg font-semibold tabular-nums text-slate-950 dark:text-white">
                         Report <span x-text="currentReportNumber()">1</span>
                         <span class="text-sm font-semibold text-slate-400">of 4</span>
                     </p>
@@ -109,13 +117,13 @@
                 <div>
                     <label for="monitoring-reporting-date" class="text-sm font-semibold text-slate-800 dark:text-slate-100">Reporting Period</label>
                                             <select id="monitoring-reporting-date" name="reporting_date" required autocomplete="off" x-on:change="selectReportingPeriod($event)" :aria-busy="switchingPeriod" class="mt-2 block w-full rounded-xl border-slate-300 bg-white text-sm shadow-sm focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-900 dark:text-white">
-                                                                                            <option data-editor-url="http://localhost/research/1/monitoring-tool?reporting_date=2026-03-31" value="2026-03-31" selected>Q1 · Jan 1, 2026 – Mar 31, 2026</option>
-                                                                                            <option data-editor-url="http://localhost/research/1/monitoring-tool?reporting_date=2026-06-30" value="2026-06-30">Q2 · Apr 1, 2026 – Jun 30, 2026</option>
-                                                                                            <option data-editor-url="http://localhost/research/1/monitoring-tool?reporting_date=2026-09-30" value="2026-09-30">Q3 · Jul 1, 2026 – Sep 30, 2026</option>
-                                                                                            <option data-editor-url="http://localhost/research/1/monitoring-tool?reporting_date=2026-12-31" value="2026-12-31">Q4 · Oct 1, 2026 – Dec 31, 2026</option>
+                                                                                            <option data-editor-url="http://localhost/research/3745/monitoring-tool?reporting_date=2026-03-31" value="2026-03-31" selected>Q1 · Jan 1, 2026 – Mar 31, 2026</option>
+                                                                                            <option data-editor-url="http://localhost/research/3745/monitoring-tool?reporting_date=2026-06-30" value="2026-06-30">Q2 · Apr 1, 2026 – Jun 30, 2026</option>
+                                                                                            <option data-editor-url="http://localhost/research/3745/monitoring-tool?reporting_date=2026-09-30" value="2026-09-30">Q3 · Jul 1, 2026 – Sep 30, 2026</option>
+                                                                                            <option data-editor-url="http://localhost/research/3745/monitoring-tool?reporting_date=2026-12-31" value="2026-12-31">Q4 · Oct 1, 2026 – Dec 31, 2026</option>
                                                     </select>
                                     </div>
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100" x-show="hasApprovedEntries()">
+                <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-xs leading-5 text-slate-900 dark:border-gray-900 dark:bg-gray-950/40 dark:text-slate-100" x-show="hasApprovedEntries()">
                     <p class="font-bold">From your approved work plan</p>
                     <p>Evidence is required for reported accomplishments before submission. Submitted evidence appears in the project folder and the College Accomplishment Report supporting documentation. Progress is calculated against each approved target and its activity weight.</p>
                 </div>
@@ -133,35 +141,34 @@
 
             <div x-ref="activityList" class="space-y-5">
                 <template x-for="(entry, index) in entries" :key="`${currentPeriodKey}-${entry.source_work_plan_index ?? index}`">
-                    <article data-monitoring-activity class="grid scroll-mt-40 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 xl:grid-cols-2">
-                        <div class="border-b border-slate-200 bg-slate-50 p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-950/70 xl:border-b-0 xl:border-r">
+                    <article data-monitoring-activity class="min-w-0 scroll-mt-40 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+                        <div class="border-b border-slate-200 bg-slate-50 p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-950/70">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950">Activity <span x-text="index + 1"></span></span>
-                                        <span x-show="isApprovedEntry(entry)" class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">Approved plan</span>
+                                        <h3 class="text-sm font-semibold text-slate-950 dark:text-white">Activity <span x-text="index + 1"></span></h3>
                                         <span x-show="isApprovedEntry(entry)" class="text-xs font-semibold text-slate-500" x-text="monthLabel(entry.work_plan_months)"></span>
                                         <span data-monitoring-activity-overdue x-show="isEntryOverdue(entry)" x-cloak role="status" class="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">Past target date</span>
                                     </div>
                                     <template x-if="isApprovedEntry(entry)">
                                         <div class="mt-3 space-y-3">
                                             <div>
-                                                <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Objective</p>
-                                                <p class="mt-1 break-words text-sm font-bold leading-6 text-slate-950 dark:text-white" x-text="entry.objective"></p>
+                                                <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Objective</p>
+                                                <p class="mt-1 break-words text-sm font-semibold leading-6 text-slate-950 dark:text-white" x-text="entry.objective"></p>
                                             </div>
-                                            <div class="grid gap-3 sm:grid-cols-2">
+                                            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-x-5 gap-y-3">
                                                 <div>
-                                                    <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Activity</p>
+                                                    <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Activity</p>
                                                     <p class="mt-1 break-words text-sm leading-6 text-slate-700 dark:text-slate-200" x-text="entry.activity"></p>
                                                 </div>
                                                 <div>
-                                                    <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Expected Output</p>
+                                                    <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Expected Output</p>
                                                     <p class="mt-1 break-words text-sm leading-6 text-slate-700 dark:text-slate-200" x-text="entry.physical_target"></p>
                                                 </div>
                                             </div>
-                                            <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                                <span><span class="text-slate-400">Project Weight:</span> <span class="tabular-nums" x-text="`${entry.percent_weight}%`"></span></span>
-                                                <span><span class="text-slate-400">Target Date:</span> <span class="tabular-nums" x-text="formatPlanDate(entry.target_completion_date)"></span></span>
+                                            <div class="flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-200 pt-3 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400">
+                                                <span><span>Project weight</span> <span class="font-semibold tabular-nums text-slate-800 dark:text-slate-200" x-text="`${entry.percent_weight}%`"></span></span>
+                                                <span><span>Target date</span> <span class="font-semibold tabular-nums text-slate-800 dark:text-slate-200" x-text="formatPlanDate(entry.target_completion_date)"></span></span>
                                             </div>
 
                                             <input type="hidden" :name="`work_plan[${index}][source_work_plan_index]`" :value="entry.source_work_plan_index">
@@ -192,29 +199,25 @@
                                         </div>
                                     </template>
                                 </div>
-                                <button type="button" x-on:click="removeEntry(index)" x-show="!isApprovedEntry(entry) &amp;&amp; entries.length &gt; 1" class="rounded-lg px-2 py-1 text-xs font-bold text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 dark:text-red-300 dark:hover:bg-red-950/40">Remove</button>
+                                <button type="button" x-on:click="removeEntry(index)" x-show="!isApprovedEntry(entry) &amp;&amp; entries.length &gt; 1" class="secondary-action">Remove</button>
                             </div>
                         </div>
 
-                        <div class="grid content-start gap-4 p-4 sm:p-5 sm:grid-cols-2">
-                            <div class="sm:col-span-2">
-                                <h3 class="text-sm font-bold text-slate-950 dark:text-white">Progress this quarter</h3>
-                                <p class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">Describe the completed work and attach its evidence.</p>
-                            </div>
-                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-100 sm:col-span-2">Actual Accomplishment
-                                <textarea :name="`work_plan[${index}][actual_accomplishment]`" x-model="entry.actual_accomplishment" rows="3" maxlength="500" required autocomplete="off" placeholder="State the measurable result completed during this reporting period…" class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white"></textarea>
+                        <div class="grid gap-4 p-4 sm:p-5">
+                            <h4 class="text-sm font-semibold text-slate-950 dark:text-white">Progress this quarter</h4>
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-100">Actual accomplishment
+                                <textarea :name="`work_plan[${index}][actual_accomplishment]`" x-model="entry.actual_accomplishment" rows="3" maxlength="500" required autocomplete="off" placeholder="Describe what you completed this quarter" class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white"></textarea>
                             </label>
-                            <div class="space-y-3 sm:col-span-2" data-monitoring-evidence>
+                            <div class="min-w-0 space-y-3" data-monitoring-evidence>
                                 <input type="hidden" :name="`work_plan[${index}][activity_id]`" :value="entry.activity_id || ''">
-                                <label class="block text-sm font-semibold text-slate-800 dark:text-slate-100" :for="`activity-evidence-${index}`">Evidence of completed work (required before submission)</label>
+                                <label class="block text-sm font-semibold text-slate-800 dark:text-slate-100" :for="`activity-evidence-${index}`">Evidence <span class="font-normal text-slate-600 dark:text-slate-400">(required to submit progress)</span></label>
                                 <input :id="`activity-evidence-${index}`" :name="`activity_evidence[${evidenceKey(entry, index)}][]`" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" x-on:change="setEvidenceFiles(entry, $event)" class="block w-full rounded-lg border border-slate-300 text-sm text-slate-600 file:mr-3 file:cursor-pointer file:border-0 file:bg-slate-100 file:px-4 file:py-3 file:font-semibold file:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:border-slate-600 dark:text-slate-300 dark:file:bg-slate-800 dark:file:text-white">
-                                <p class="text-sm leading-6 text-slate-500 dark:text-slate-400" x-text="Number(entry.target_units || 1) &gt; 1 ? 'Enter the total completed quantity supported by these files. Extra files do not increase progress.' : 'Attach proof that this activity’s approved output is complete. The milestone is counted once, regardless of file count.'"></p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Up to 5 files per activity · PDF, Word, Excel, JPG or PNG · 10 MB each</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Up to 5 files · PDF, Word, Excel, JPG or PNG · 10 MB each</p>
                                 <p x-show="entry.evidenceError" x-text="entry.evidenceError" role="alert" class="text-sm font-semibold text-red-700 dark:text-red-300"></p>
                                 <template x-for="file in (entry.evidence || [])" :key="file.id">
                                     <div class="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-950">
                                         <input type="hidden" :name="`work_plan[${index}][evidence_ids][]`" :value="file.id">
-                                        <a :href="evidenceUrl(file.id)" x-text="file.name" class="min-w-0 flex-1 break-words text-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-red-700 dark:text-slate-200"></a>
+                                        <a :href="evidenceUrl(file.id)" class="min-w-0 flex-1 secondary-action justify-start text-left"><span class="min-w-0 [overflow-wrap:anywhere]" x-text="file.name"></span></a>
                                         <button type="button" x-on:click="removeEvidence(entry, file.id)" :aria-label="`Remove ${file.name}`" title="Remove evidence" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 hover:border-red-300 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"><svg class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="m6 6 12 12M6 18 18 6"></path></svg></button>
                                     </div>
                                 </template>
@@ -223,15 +226,16 @@
                                     <input :name="`work_plan[${index}][completed_units]`" type="number" inputmode="numeric" x-model="entry.completed_units" x-on:input="updateEntryProgress(entry)" min="0" :max="entry.target_units || 1" step="1" required autocomplete="off" class="mt-1 block w-full rounded-xl border-slate-300 text-base shadow-sm focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white">
                                 </label>
                                 <input type="hidden" :name="`work_plan[${index}][accomplished_percentage]`" :value="entry.accomplished_percentage">
-                                <div class="flex items-baseline justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-700" role="status" aria-live="polite">
-                                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Calculated completion</span>
-                                    <span class="text-xl font-bold tabular-nums text-slate-950 dark:text-white"><span x-text="Number(entry.completion || 0).toFixed(2)"></span>%</span>
-                                </div>
-                                <p class="text-sm text-slate-500 dark:text-slate-400"><span x-text="Number(entry.accomplished_percentage || 0).toFixed(2)"></span>% toward overall project progress</p>
                             </div>
-                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-100 sm:col-span-2">Findings or Challenges <span class="font-normal text-slate-400">(optional)</span>
-                                <textarea :name="`work_plan[${index}][findings]`" x-model="entry.findings" rows="2" maxlength="500" autocomplete="off" placeholder="Describe a blocker, variance, or finding that needs attention…" class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white"></textarea>
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-100">Findings or challenges <span class="font-normal text-slate-400">(optional)</span>
+                                <textarea :name="`work_plan[${index}][findings]`" x-model="entry.findings" rows="2" maxlength="500" autocomplete="off" placeholder="Note any blockers or significant findings" class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-red-600 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white"></textarea>
                             </label>
+                            <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-t border-slate-200 pt-3 text-sm dark:border-slate-700" role="status" aria-live="polite">
+                                <span class="font-medium text-slate-700 dark:text-slate-200">
+                                    Calculated completion <strong class="ml-1 tabular-nums text-slate-950 dark:text-white"><span x-text="Number(entry.completion || 0).toFixed(2)"></span>%</strong>
+                                </span>
+                                <span class="text-slate-600 dark:text-slate-400"><span x-text="Number(entry.accomplished_percentage || 0).toFixed(2)"></span>% toward overall project progress</span>
+                            </div>
                         </div>
                     </article>
                 </template>
@@ -239,12 +243,12 @@
 
             <div x-show="!hasApprovedEntries()" class="flex flex-wrap items-center justify-between gap-3">
                 <p role="status" aria-live="polite" class="text-sm text-slate-500 dark:text-slate-400"><span x-text="entries.length"></span> of 11 activities <span x-show="entries.length &gt;= 11">· Activity limit reached</span></p>
-                <button type="button" x-on:click="addEntry" :disabled="entries.length &gt;= 11" class="min-h-11 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">Add Activity</button>
+                <button type="button" x-on:click="addEntry" :disabled="entries.length &gt;= 11" class="min-h-11 rounded-xl border border-red-700 bg-white px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-500 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-red-200">Add Activity</button>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 dark:border-slate-700 dark:bg-slate-950">
                 <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Overall project progress, including earlier quarters</p>
-                <p class="text-lg font-black tabular-nums text-slate-950 dark:text-white"><span x-text="totalProjectProgress().toFixed(2)"></span>%</p>
+                <p class="text-lg font-semibold tabular-nums text-slate-950 dark:text-white"><span x-text="totalProjectProgress().toFixed(2)"></span>%</p>
             </div>
         </section>
 
@@ -337,7 +341,7 @@
 
     <div x-cloak x-show="isOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="translate-y-1 opacity-0" x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="translate-y-0 opacity-100" x-transition:leave-end="translate-y-1 opacity-0" x-bind:id="panelId" x-on:keydown.escape.prevent.stop="closeAndFocus" role="dialog" aria-label="Choose a date" class="absolute left-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-left rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl sm:w-80">
         <div class="flex items-center gap-2">
-            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
+            <button type="button" x-on:click="changeMonth(-1)" x-bind:disabled="!canChangeMonth(-1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Previous month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg>
             </button>
 
@@ -362,7 +366,7 @@
                 <input x-bind:id="yearInputId" x-model.number="viewYear" x-on:change="clampViewYear" type="number" inputmode="numeric" x-bind:min="minYear" x-bind:max="maxYear" class="min-w-0 rounded-xl border-gray-200 px-2 py-2 text-center text-sm font-bold text-gray-900 focus:border-red-600 focus:ring-red-600" aria-label="Calendar year">
             </div>
 
-            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
+            <button type="button" x-on:click="changeMonth(1)" x-bind:disabled="!canChangeMonth(1)" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-red-700 hover:bg-gray-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Next month">
                 <svg aria-hidden="true" class="h-4 w-4" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg>
             </button>
         </div>
@@ -379,7 +383,7 @@
             <template x-for="day in calendarDays" x-bind:key="day.iso">
                 <button type="button" x-on:click="selectDate(day.iso)" x-bind:disabled="!day.selectable" x-bind:aria-label="day.label" x-bind:title="day.referenceLabel || null" x-bind:aria-current="day.isToday ? 'date' : null" x-bind:aria-pressed="day.isSelected" x-bind:class="{
                         'bg-red-600 text-white shadow-sm hover:bg-red-700': day.isSelected,
-                        'text-gray-900 hover:bg-red-50 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
+                        'text-gray-900 hover:bg-gray-100 hover:text-red-700': day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'text-gray-300 hover:bg-gray-50': !day.isCurrentMonth &amp;&amp; !day.isSelected &amp;&amp; day.selectable,
                         'ring-1 ring-inset ring-red-300': day.isToday &amp;&amp; !day.isSelected,
                         'cursor-not-allowed text-gray-300 opacity-40': !day.selectable,
@@ -392,9 +396,9 @@
 
         
         <div class="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="rounded-lg px-2 py-1.5 text-xs font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500">Clear</button>
+            <button x-show="!required &amp;&amp; value" type="button" x-on:click="clear" class="secondary-action">Clear</button>
             <span x-show="required || !value" aria-hidden="true"></span>
-            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="rounded-lg px-2 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:cursor-not-allowed disabled:opacity-40">Today</button>
+            <button type="button" x-on:click="selectToday" x-bind:disabled="!todaySelectable" class="secondary-action">Today</button>
         </div>
     </div>
 </div>
@@ -407,20 +411,33 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-slate-200">Tracking Number<input name="tracking_number" maxlength="100" autocomplete="off" value="" class="mt-2 block w-full rounded-lg border-gray-300 text-sm focus:border-red-600 focus:ring-red-600 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Example: REC-2026-001…"></label>
         </details>
 
-        <p class="border-t border-gray-100 pt-5 text-sm text-gray-500">Your draft stays private until you prepare the PDF and submit it.</p>
+        <p class="border-t border-gray-100 pt-5 text-sm text-gray-500">Saved drafts are shared with your project team. Reports reach reviewers after submission.</p>
         <p x-show="!submissionOpen" class="text-sm font-semibold text-amber-900 dark:text-amber-200">Official PDF preparation opens <span x-text="submissionOpensAt">Mar 25, 2026</span>. Save or preview your draft now.</p>
 
     </form>
     </div>
     <aside x-show="previewPaneOpen" x-cloak class="proposal-preview-dock" :class="{ 'proposal-preview-dock-expanded': previewFullscreen }" aria-label="Monitoring Tool preview" x-on:keydown.escape.stop="returnToProposalPaperEditor()" x-on:keydown.stop="trapProposalPaperPreviewFocus($event)">
-    <section id="monitoring-preview-1" x-ref="previewPanel" :role="previewFullscreen ? 'dialog' : 'region'" :aria-modal="previewFullscreen ? 'true' : null" aria-labelledby="monitoring-preview-1-heading">
+    <section id="monitoring-preview-3745" x-ref="previewPanel" :role="previewFullscreen ? 'dialog' : 'region'" :aria-modal="previewFullscreen ? 'true' : null" aria-labelledby="monitoring-preview-3745-heading">
         <header class="proposal-preview-dock-heading">
-            <div><h3 id="monitoring-preview-1-heading" x-text="previewTitle">Paper preview</h3><p x-text="previewLoading ? 'Updating…' : previewReadOnly ? 'Read-only form' : previewError || validationMessage ? 'Check preview errors' : previewStale ? 'Updating soon…' : previewReady ? 'Up to date · Automatic' : 'Updates automatically'"></p></div>
-            <button type="button" x-ref="previewClose" x-on:click="previewFullscreen ? returnToProposalPaperEditor() : closeProposalPreview()" :aria-label="previewReadOnly ? 'Close preview' : previewFullscreen ? 'Minimize preview' : 'Collapse preview'"><span x-text="previewReadOnly ? 'Close preview' : previewFullscreen ? 'Minimize' : 'Hide'"></span></button>
+            <div>
+                <h3 id="monitoring-preview-3745-heading" x-text="previewTitle">Paper preview</h3>
+                <p x-show="previewLoading || previewReadOnly || (previewStale &amp;&amp; !previewError &amp;&amp; !validationMessage)" x-cloak role="status" x-text="!previewLoading &amp;&amp; previewReadOnly ? 'Read-only form' : 'Updating preview…'"></p>
+            </div>
+            <button type="button" class="proposal-preview-action proposal-preview-dismiss" x-ref="previewClose" x-on:click="previewFullscreen ? returnToProposalPaperEditor() : closeProposalPreview()" :aria-label="previewReadOnly ? 'Close preview' : previewFullscreen ? ($data.previewFullscreenReturnLabel || 'Minimize preview') : 'Collapse preview'">
+                <svg x-show="!previewReadOnly &amp;&amp; !(previewFullscreen &amp;&amp; $data.previewFullscreenReturnLabel)" class="proposal-preview-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                </svg>
+                <svg x-show="!previewReadOnly &amp;&amp; previewFullscreen &amp;&amp; $data.previewFullscreenReturnLabel" x-cloak class="proposal-preview-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5m6 6-6-6 6-6"></path>
+                </svg>
+                <svg x-show="previewReadOnly" x-cloak class="proposal-preview-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18"></path>
+                </svg>
+                <span x-text="previewReadOnly ? 'Close preview' : previewFullscreen ? ($data.previewFullscreenReturnLabel || 'Minimize') : 'Hide'"></span>
+            </button>
         </header>
         <div class="proposal-preview-dock-actions">
-            <button type="button" x-show="previewError || validationMessage" x-cloak x-on:click="$refs.previewClose.focus({ preventScroll: true }); generatePreview()" :disabled="previewLoading">Retry preview</button>
-            <button type="button" x-on:click="printPreview()" :disabled="!previewReady || previewStale || previewLoading">Print</button>
+            <button type="button" class="proposal-preview-action" x-show="previewError || validationMessage" x-cloak x-on:click="$refs.previewClose.focus({ preventScroll: true }); generatePreview()" :disabled="previewLoading">Retry preview</button>
             <output x-show="previewReady" x-cloak aria-label="Document pages" class="ml-auto inline-flex shrink-0 items-center gap-1 text-xs tabular-nums text-gray-600 dark:text-slate-300">
     Page <span x-text="previewPage"></span> of <span x-text="previewPageCount"></span>
 </output>

@@ -7,5 +7,5 @@
             <div><dt class="text-xs text-gray-500">{{ $label }}</dt><dd class="mt-1 text-sm font-semibold dark:text-white">{{ $signatorySelections[$key]['name'] ?? 'Not configured' }}</dd></div>
         @endforeach
     </dl>
-    <p class="mt-3 text-xs text-gray-500">Names are filled automatically from defaults managed by the Research Head or Research Office Secretary. Signature and date lines remain blank for signing.</p>
+    <p class="mt-3 text-sm text-gray-600 dark:text-slate-300">The Research Head or Research Office Secretary sets these names. Leave the signature and date lines blank during review. Once LREC clears the final version, download the papers for signing.</p>
 </section>

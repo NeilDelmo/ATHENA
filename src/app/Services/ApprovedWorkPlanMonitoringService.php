@@ -88,7 +88,10 @@ class ApprovedWorkPlanMonitoringService
                     : round((count($entry['months']) / $totalScheduledMonths) * 100, 2);
                 $allocatedWeight += $weight;
                 $targetMonth = max($entry['months']);
-                $targetDate = $window['start']->addMonthsNoOverflow($targetMonth)->subDay()->min($window['end']);
+                $targetDate = $window['start']->addMonthsNoOverflow($targetMonth)->subDay();
+                if ($window['end'] !== null) {
+                    $targetDate = $targetDate->min($window['end']);
+                }
 
                 return [
                     'source_work_plan_index' => $sourceIndex,

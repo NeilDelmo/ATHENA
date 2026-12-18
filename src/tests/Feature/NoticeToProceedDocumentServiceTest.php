@@ -107,6 +107,12 @@ test('it fills the official notice template with approved project details', func
     $footer = new DOMDocument;
     $footer->loadXML((string) $footerXml);
 
+    foreach ([$xpath->evaluate('string(/w:document/w:body)'), $previewXpath->evaluate('string(//main)')] as $noticeText) {
+        expect($noticeText)
+            ->toContain('For each project quarter, the project leader shall submit the Monitoring Tool and the Progress Report to the Research Office Secretary.')
+            ->not->toContain('monthly', 'assigned research monitoring personnel');
+    }
+
     expect(preg_replace('/\s+/u', '', $previewXpath->evaluate('string(//main)')))
         ->toBe(preg_replace('/\s+/u', '', $xpath->evaluate('string(/w:document/w:body)').$footer->documentElement->textContent));
 });

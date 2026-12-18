@@ -8,17 +8,19 @@
     <section @if ($expanded) role="dialog" aria-modal="true" @else role="region" @endif aria-labelledby="{{ $name }}-heading">
         <header class="{{ $expanded ? 'proposal-preview-dock-heading' : 'sr-only' }}">
             <div class="min-w-0">
-                <h3 id="{{ $name }}-heading" @if($titleExpression) x-text="{{ $titleExpression }}" @endif>{{ $title }}</h3>
+                <h3 id="{{ $name }}-heading" @isset($fileActions) class="line-clamp-2 [overflow-wrap:anywhere]" :title="{{ $titleExpression }}" @endisset @if($titleExpression) x-text="{{ $titleExpression }}" @endif>{{ $title }}</h3>
                 @if ($descriptionExpression)<p x-show="{{ $descriptionExpression }}" x-text="{{ $descriptionExpression }}"></p>@elseif ($description)<p>{{ $description }}</p>@endif
             </div>
-            @if ($expanded)
+            @if (isset($fileActions))
+                {{ $fileActions }}
+            @elseif ($expanded)
                 <button type="button" @click="$dispatch('close')" aria-label="Close PDF preview" class="shrink-0">
                     <svg class="proposal-preview-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" /></svg>
                     <span>Close preview</span>
                 </button>
             @endif
         </header>
-        @if ($expanded)
+        @if ($expanded && ! isset($fileActions))
             <div class="proposal-preview-dock-actions" @if ($searchable) role="search" aria-label="{{ $searchLabel }}" x-id="['pdf-find', 'pdf-page']" @endif>
                 <a @if($downloadUrlExpression) :href="{{ $downloadUrlExpression }}" @else href="{{ $downloadUrl }}" @endif class="proposal-preview-download">
                     <svg class="proposal-preview-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg>
@@ -52,7 +54,9 @@
                 <div class="mt-3 flex flex-wrap gap-2">
                     <button x-show="viewerRefreshRequired" type="button" @click="window.location.reload()">Reload page</button>
                     <button x-show="!viewerRefreshRequired" type="button" @click="loadPdf()">Try again</button>
-                    <a @if($downloadUrlExpression) :href="{{ $downloadUrlExpression }}" @else href="{{ $downloadUrl }}" @endif class="proposal-preview-download">Download PDF</a>
+                    @unless (isset($fileActions))
+                        <a @if($downloadUrlExpression) :href="{{ $downloadUrlExpression }}" @else href="{{ $downloadUrl }}" @endif class="proposal-preview-download">Download PDF</a>
+                    @endunless
                 </div>
             </div>
             <div x-ref="viewer" tabindex="{{ $expanded ? '0' : '-1' }}" @if (! $expanded) aria-hidden="true" @endif aria-label="{{ $viewerLabel }}" class="pdf-annotation-viewer revision-pdf-pages"></div>

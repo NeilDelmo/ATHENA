@@ -21,7 +21,7 @@
     $objectivesFromWorkPlan = (bool) ($defaults['objectives_from_work_plan'] ?? false);
     $schedule = app(\App\Services\MonitoringQuarterService::class);
     $submissionOpen = $schedule->canSubmitTerminal($topic);
-    $submissionOpensAt = $schedule->terminalOpensAt($topic)->format('M j, Y');
+    $submissionOpensAt = $schedule->terminalOpensAt($topic)?->format('M j, Y');
 @endphp
 
 <section
@@ -75,7 +75,9 @@
         <input type="hidden" name="draft_id" value="{{ $draftId }}">
         <input type="hidden" name="recovery_scope" value="{{ $draftRecoveryState['scope'] ?? '' }}">
         <x-assistant-report-editor :context="['report_type' => 'terminal-report', 'topic_id' => $topic->id]" />
-        <p data-report-submission-lock x-show="!submissionOpen" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Fill and save this draft now. PDF preparation and submission open {{ $submissionOpensAt }}.</p>
+        <p data-report-submission-lock x-show="!submissionOpen" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            {{ $submissionOpensAt ? 'Fill and save this draft now. PDF preparation and submission open '.$submissionOpensAt.'.' : 'Contact the Research Office Secretary to confirm the approved project dates before submitting.' }}
+        </p>
 
         @if ($errors->narrativeProgress->any())
             <div role="alert" class="rounded-2xl border border-red-600 bg-gray-50 p-5 text-red-900 dark:border-red-500 dark:bg-slate-800 dark:text-red-100">
@@ -220,33 +222,57 @@
         </section>
 
         <section id="terminal-accomplishments" data-approved-work-plan-objectives="{{ $objectivesFromWorkPlan ? 'true' : 'false' }}" class="scroll-mt-24 space-y-5" x-data="{ rows: @js($accomplishments) }" aria-labelledby="terminal-accomplishments-heading">
-            <div class="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between dark:border-slate-700">
-                <div>
-                    <h3 id="terminal-accomplishments-heading" class="mt-1 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Approved objectives and final outcomes</h3>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">{{ $objectivesFromWorkPlan ? 'Objectives and targets are locked to the approved Work Plan. Quarterly accomplishments are combined automatically; review and refine only the final outcome.' : 'No structured approved Work Plan was found, so objectives can be entered manually.' }}</p>
-                </div>
+            <div>
+                <h3 id="terminal-accomplishments-heading" class="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Approved objectives and final outcomes</h3>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    @if ($objectivesFromWorkPlan)
+                        Review the quarterly entries under each objective. Replace them with a brief summary of what the team achieved against the target.
+                    @else
+                        Enter each objective and target from the approved Work Plan. Describe what the team achieved by the end of the project.
+                    @endif
+                </p>
             </div>
             <template x-for="(row, index) in rows" :key="index">
-                <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-                    <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-700 dark:bg-slate-800">
-                        <p class="text-sm font-semibold text-slate-950 dark:text-white" x-text="'Objective ' + (index + 1)"></p>
+                <article :aria-labelledby="`terminal-objective-${index}`" class="min-w-0 rounded-lg border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
+                    <header class="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-lg bg-brand px-4 py-2 text-white sm:px-5">
+                        <h4 :id="`terminal-objective-${index}`" class="text-base font-bold" x-text="'Objective ' + (index + 1)"></h4>
+                        @if ($objectivesFromWorkPlan)
+                            <span class="inline-flex items-center gap-1.5 text-sm font-medium">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></svg>
+                                Approved Work Plan
+                            </span>
+                        @else
+                            <button type="button" x-cloak x-show="rows.length > 1" @click="rows.splice(index, 1); $dispatch('input')" class="min-h-10 rounded px-2 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Remove objective</button>
+                        @endif
+                    </header>
+                    <div class="space-y-4 p-4 sm:p-5">
+                        @if ($objectivesFromWorkPlan)
+                            <dl data-terminal-plan data-terminal-approved-plan class="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-6">
+                                @foreach (['objective' => 'Approved objective', 'target' => 'Target output'] as $field => $label)
+                                    <div class="min-w-0">
+                                        <dt class="text-sm font-semibold text-slate-600 dark:text-slate-300">{{ $label }}</dt>
+                                        <dd class="mt-1 whitespace-pre-line text-base leading-6 text-slate-950 [overflow-wrap:anywhere] dark:text-white" x-text="row.{{ $field }}"></dd>
+                                        <input type="hidden" :name="`accomplishments[${index}][{{ $field }}]`" :value="row.{{ $field }}">
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @else
+                            <div data-terminal-plan class="grid min-w-0 gap-4 sm:grid-cols-2">
+                                @foreach (['objective' => 'Approved objective', 'target' => 'Target output'] as $field => $label)
+                                    <label class="min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-200">{{ $label }}
+                                        <textarea :name="`accomplishments[${index}][{{ $field }}]`" x-model="row.{{ $field }}" maxlength="{{ $field === 'objective' ? 1000 : 2000 }}" required rows="2" class="mt-2 block max-h-60 min-h-20 w-full resize-y rounded-md border-slate-300 text-base font-normal leading-6 [field-sizing:content] focus:border-brand focus:ring-brand dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:focus:ring-white"></textarea>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endif
+                        <label class="block text-sm font-bold text-brand dark:text-white">Final result
+                            <textarea :name="`accomplishments[${index}][actual]`" x-model="row.actual" maxlength="{{ \App\Support\ProgressReportData::MAXIMUM_ACCOMPLISHMENT_LENGTH }}" required rows="2" placeholder="Summarize what the team achieved and explain any shortfall." class="mt-2 block max-h-72 min-h-20 w-full resize-y rounded-md border-slate-400 text-base font-normal leading-6 text-slate-950 [field-sizing:content] placeholder:text-slate-500 focus:border-brand focus:ring-brand dark:border-slate-500 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400 dark:focus:ring-white"></textarea>
+                        </label>
                     </div>
-                    <div class="grid gap-4 p-5" :class="{ 'lg:grid-cols-[1fr_1fr_1.25fr]': !previewPaneOpen }">
-                        <template x-for="field in ['objective','target','actual']" :key="field">
-                            <label class="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <span x-text="field === 'objective' ? 'Approved objective' : (field === 'target' ? 'Target output' : 'Final actual accomplishment')"></span>
-                                <textarea :name="`accomplishments[${index}][${field}]`" x-model="row[field]" :maxlength="field === 'objective' ? 1000 : 2000" :readonly="@js($objectivesFromWorkPlan) && field !== 'actual'" required rows="6" class="{{ $input }}" :class="@js($objectivesFromWorkPlan) && field !== 'actual' ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-600 shadow-none dark:bg-slate-800' : ''"></textarea>
-                                <span x-show="field === 'actual'" class="mt-1 block text-xs font-normal text-slate-500">Quarterly entries are prefilled with their reporting period. Edit this into the final concise result.</span>
-                            </label>
-                        </template>
-                    </div>
-                    @unless ($objectivesFromWorkPlan)
-                        <div class="border-t border-slate-100 px-5 py-3 dark:border-slate-800"><button type="button" @click="rows.splice(index, 1); $dispatch('input')" :disabled="rows.length === 1" class="min-h-10 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-gray-100 disabled:opacity-40 dark:border-slate-600 dark:text-red-300">Remove objective</button></div>
-                    @endunless
                 </article>
             </template>
             @unless ($objectivesFromWorkPlan)
-                <button type="button" @click="rows.push({objective:'',target:'',actual:''}); $dispatch('input')" :disabled="rows.length >= 30" class="min-h-12 rounded-xl bg-red-700 px-5 py-3 font-semibold text-white transition hover:bg-red-800 disabled:opacity-40">Add another objective</button>
+                <button type="button" @click="rows.push({objective:'',target:'',actual:''}); $dispatch('input')" :disabled="rows.length >= 30" class="secondary-action">Add another objective</button>
             @endunless
         </section>
 

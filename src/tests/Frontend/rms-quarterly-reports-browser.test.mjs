@@ -49,7 +49,8 @@ test('rendered RMS reports keep quarter downloads, editable categories and valid
                     const header = rendered.querySelector('[data-page-header-container]');
                     const workspace = rendered.querySelector('[data-rms-report-overview], [data-rms-quarterly-reports]');
                     if (!header || !workspace) throw new Error(`Missing RMS header or workspace in ${name} fixture.`);
-                    return [name, `${header.outerHTML}<main class="${rendered.querySelector('main').className}"><div class="athena-page-content w-full">${workspace.outerHTML}</div></main>`];
+                    const back = rendered.querySelector('[data-back-link]');
+                    return [name, `${header.outerHTML}<main class="${rendered.querySelector('main').className}"><div class="athena-page-content w-full">${back?.outerHTML ?? ''}${workspace.outerHTML}</div></main>`];
                 })), fixtures);
                 await page.route('**/*', route => {
                     if (new URL(route.request().url()).pathname.endsWith('/rms-quarterly-reports/preview')) return route.fulfill({ contentType: 'text/html', body: '<html><body><main>RMS report preview</main></body></html>' });
@@ -142,6 +143,24 @@ test('rendered RMS reports keep quarter downloads, editable categories and valid
                 await expect(download).toBeEnabled();
                 await expect(editor.locator('[data-rms-readiness]')).toHaveAttribute('data-rms-readiness', 'ready');
                 await expect(editor).toContainText('6 of 6 college reports received');
+                const summary = editor.locator('[data-rms-summary]');
+                const draft = summary.locator('section[aria-labelledby="rms-workbook-heading"]');
+                await expect(draft.getByRole('button', { name: 'Save and preview' })).toBeVisible();
+                await expect(summary.locator('[data-rms-readiness] button')).toHaveCount(1);
+                await expect(summary.locator('dl dd')).toHaveCount(2);
+                await expect(summary.locator('#rms-export-readiness')).toContainText('Excel download available');
+                const sources = summary.locator('details');
+                await expect(sources).toHaveJSProperty('open', false);
+                await sources.locator('summary').click();
+                await expect(sources.getByRole('listitem')).toHaveCount(6);
+                await expect(sources.getByRole('link')).toHaveCount(6);
+                await fits();
+                await sources.locator('summary').click();
+                const bounds = await summary.locator('section, details').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect()));
+                assert.equal(bounds.length, 3);
+                assert.ok(bounds.every((box, i) => box.left === bounds[0].left && box.width === bounds[0].width && (!i || box.top > bounds[i - 1].bottom)));
+                const values = await draft.locator('dd').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+                assert.equal(values[0], values[1]);
                 await active('presentations');
                 await expect(editor.locator('section').first()).toHaveCSS('background-color', dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
                 if (width === 390 && !dark) await page.screenshot({ path: resolve('storage/framework/testing/rms-editor-mobile.png'), fullPage: true });
@@ -193,6 +212,8 @@ test('rendered RMS reports keep quarter downloads, editable categories and valid
                 await expect(editor.locator('#rms-export-readiness')).toContainText('Waiting for all colleges to submit');
                 await expect(editor).toContainText('0 of 6 college reports received');
                 await expect(editor.locator('[data-rms-readiness]')).toHaveAttribute('data-rms-readiness', 'waiting');
+                await expect(summary.locator('details')).toHaveAttribute('open', '');
+                await expect(summary.locator('details summary')).toContainText('6 pending');
                 const pendingStatuses = editor.getByRole('list', { name: 'College submission status', exact: true }).getByRole('listitem');
                 await expect(pendingStatuses).toHaveCount(6);
                 for (const status of await pendingStatuses.all()) await expect(status).toContainText('Pending');

@@ -1,20 +1,22 @@
-@props(['status' => 'unsubmitted', 'label', 'description' => null, 'compact' => false])
+@props(['status' => 'unsubmitted', 'label', 'description' => null, 'compact' => false, 'actionLabel' => null])
 
 @php
     $displayLabel = $compact ? match ($label) {
-        'Reviewed' => 'Accepted',
-        'Awaiting Research Head review' => 'Head review',
-        'Awaiting Research Office Secretary review' => 'Office review',
+        'Reviewed', 'Accepted by Research Head', 'Reviewed by Research Head' => 'Accepted',
+        'Awaiting Research Head review', 'Pending Research Head review' => 'Head review',
+        'Awaiting Research Office Secretary review' => 'With Secretary',
         'Overdue' => 'Missing',
         'Targets completed' => 'Completed',
         'Targets still incomplete' => 'Incomplete',
-        'Corrections requested', 'Report corrections requested' => 'Corrections',
+        'Corrections requested', 'Report corrections requested',
+        'Corrections requested by Research Office Secretary', 'Corrections requested by Research Head' => 'Corrections',
         'Awaiting review', 'Pending review', 'Submitted', 'Submitted – awaiting review', 'Resubmitted – awaiting review' => 'Pending',
         'No tool on file', 'No report on file' => 'No file',
         'PDF prepared', 'PDF prepared · Overdue' => 'Prepared',
         'Not submitted' => 'Missing',
         default => str_starts_with($label, 'Due ') ? 'Missing' : $label,
     } : $label;
+    $displayLabel = $actionLabel ?? $displayLabel;
 @endphp
 
 <span {{ $attributes->class(['report-review-status']) }} data-status="{{ $status }}" data-overdue="{{ str_contains($label, 'Overdue') ? 'true' : 'false' }}" title="{{ $description ?? $label }}">

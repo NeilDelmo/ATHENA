@@ -282,6 +282,7 @@ PROMPT;
                 default => 'not available for the current proposal status',
             },
             'saved_details' => $canReadDetails ? $this->sanitizeContextValue($topic->notice_to_proceed_data ?? []) : [],
+            'reporting_requirement_for_new_notices' => NoticeToProceedDataService::QUARTERLY_REPORTING_REQUIREMENT,
             'signed_pdf_available' => $canReadDetails && filled($topic->notice_to_proceed_path),
             'issued_at' => $topic->notice_to_proceed_issued_at?->toISOString(),
             'issued_by' => $canReadDetails ? $topic->noticeIssuer?->name : null,
@@ -300,6 +301,8 @@ PROMPT;
     {
         $monitoringDrafts = $user->isUsingWorkspace(User::WORKSPACE_FACULTY_RESEARCHER) && $topic->isAccessibleTo($user)
             ? ProjectMonitoringDraft::query()->whereBelongsTo($topic, 'topic')
+                ->whereIn('user_id', $topic->collaborators()->whereNotNull('accepted_at')
+                    ->pluck('user_id')->push($topic->user_id, $user->id))
                 ->where('source_key', 'not like', 'archived:%')->latest()->limit(2)->get()
             : collect();
         $narrativeDraft = ProjectNarrativeReportDraft::query()
@@ -327,21 +330,26 @@ PROMPT;
         return [
             'report_review_workflow' => [
                 'applies_to' => ['Quarterly Monitoring Tool', 'Quarterly Progress Report'],
+                'reporting_frequency' => 'Once per project quarter',
+                'submission_instructions' => NoticeToProceedDataService::QUARTERLY_REPORTING_REQUIREMENT,
+                'schedule' => 'Use the project quarters shown in Monitoring & reports, starting from the approved project start date.',
                 'normal_route' => ['Faculty Researcher', 'Research Office Secretary', 'Research Head'],
                 'table_labels' => [
-                    'Awaiting Research Office Secretary review' => 'Office review',
+                    'Awaiting Research Office Secretary review' => 'With Secretary',
+                    'Corrections requested by Research Office Secretary' => 'Corrections',
                     'Awaiting Research Head review' => 'Head review',
                     'Accepted by Research Head' => 'Accepted',
                     'Reviewed' => 'Accepted',
                 ],
                 'status_meanings' => [
-                    'Office review' => 'Awaiting Research Office Secretary review: the office checks the report before forwarding it or requesting corrections.',
+                    'With Secretary' => 'The Research Office Secretary checks the report before forwarding it or requesting corrections.',
+                    'Corrections' => 'The project leader must address the requested changes and resubmit the report to the Research Office Secretary.',
                     'Head review' => 'The submitted report is waiting for the Research Head decision.',
                     'Accepted' => 'The Research Head accepted this report. Report acceptance is separate from project completion.',
                 ],
                 'head_review_actions' => [
                     'Accept report' => 'Accepted',
-                    'Return concerns to Research Office Secretary' => 'Office review',
+                    'Return concerns to Research Office Secretary' => 'With Secretary',
                 ],
                 'corrections_route' => 'The Research Office Secretary handles returned concerns and requests corrections from the Faculty Researcher when needed. The project secretary who helps with the budget is a separate team role.',
             ],

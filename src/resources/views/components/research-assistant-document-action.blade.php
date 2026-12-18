@@ -2,7 +2,7 @@
 
 <div x-show="$store.researchAssistant.canSelectDocuments()" x-cloak @keydown.escape.stop.prevent="$store.researchAssistant.closeDocumentPicker(); $refs.documentTrigger.focus()" x-data="{}" class="shrink-0">
     <button x-ref="documentTrigger" type="button" @click="$store.researchAssistant.toggleDocumentPicker()" :aria-expanded="$store.researchAssistant.documentPickerOpen" aria-controls="assistant-document-picker-{{ $id }}" aria-label="Analyze document" title="Analyze document" class="inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">
-        <x-assistant-icon class="h-5 w-5" />
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m20 11-8.8 8.8a5.66 5.66 0 0 1-8-8l9.1-9.1a3.95 3.95 0 0 1 5.6 5.6l-9 9a2.12 2.12 0 0 1-3-3L14 6.2"/></svg>
     </button>
     <div id="assistant-document-picker-{{ $id }}" x-show="$store.researchAssistant.documentPickerOpen" x-cloak @click.outside="$store.researchAssistant.closeDocumentPicker()" x-transition.opacity.duration.150ms class="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-2xl border border-gray-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900">
         <div class="mb-2 flex items-center justify-between gap-2">

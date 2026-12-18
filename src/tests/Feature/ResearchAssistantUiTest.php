@@ -191,6 +191,27 @@ test('assistant report context identifies secretary review and respects head for
     expect($service->promptContext($head, $topic, ['workflow_scope' => 'monitoring'], 'What needs revision?'))->toContain('OFFICE-REVIEW-ONLY-DETAIL', 'Awaiting Research Head review');
 });
 
+test('assistant monitoring context only includes shared drafts from current project members', function () {
+    $owner = User::factory()->create();
+    $owner->assignRole('faculty_researcher');
+    $this->actingAs($owner)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER]);
+    $topic = createAssistantTopicFor($owner, ['status' => 'approved']);
+    $member = User::factory()->create();
+    $collaborator = $topic->collaborators()->create([
+        'user_id' => $member->id, 'name' => $member->name, 'email' => $member->email, 'accepted_at' => now(),
+    ]);
+    ProjectMonitoringDraft::create([
+        'topic_id' => $topic->id, 'user_id' => $member->id, 'source_key' => 'new',
+        'source_data' => ['tracking_number' => 'SHARED-TOOL-DRAFT'],
+    ]);
+    $context = fn () => app(ResearchAssistantWorkflowContextService::class)
+        ->promptContext($owner, $topic, ['workflow_scope' => 'monitoring'], 'What have we drafted?');
+
+    expect($context())->toContain('SHARED-TOOL-DRAFT');
+    $collaborator->update(['accepted_at' => null]);
+    expect($context())->not->toContain('SHARED-TOOL-DRAFT');
+});
+
 test('assistant monitoring context supplies the displayed review labels and secretary return route', function () {
     $owner = User::factory()->create();
     $topic = createAssistantTopicFor($owner, ['status' => 'approved']);
@@ -201,12 +222,20 @@ test('assistant monitoring context supplies the displayed review labels and secr
     $context = json_decode($matches[0], true, flags: JSON_THROW_ON_ERROR);
     $workflow = $context['monitoring']['report_review_workflow'] ?? [];
 
+    $notice = app(ResearchAssistantWorkflowContextService::class)->promptContext(
+        $owner, $topic, ['workflow_scope' => 'notice'], 'What is the reporting schedule for a new notice?',
+    );
+    expect($notice)->toContain('For each project quarter, the project leader shall submit the Monitoring Tool and the Progress Report to the Research Office Secretary.');
+
     expect($workflow['normal_route'] ?? null)->toBe(['Faculty Researcher', 'Research Office Secretary', 'Research Head'])
+        ->and($workflow['reporting_frequency'] ?? null)->toBe('Once per project quarter')
+        ->and($workflow['table_labels']['Awaiting Research Office Secretary review'] ?? null)->toBe('With Secretary')
+        ->and($workflow['status_meanings']['With Secretary'] ?? null)->toContain('Research Office Secretary')
         ->and($workflow['table_labels']['Awaiting Research Head review'] ?? null)->toBe('Head review')
         ->and($workflow['table_labels']['Accepted by Research Head'] ?? null)->toBe('Accepted')
         ->and($workflow['head_review_actions'] ?? null)->toBe([
             'Accept report' => 'Accepted',
-            'Return concerns to Research Office Secretary' => 'Office review',
+            'Return concerns to Research Office Secretary' => 'With Secretary',
         ]);
 });
 
@@ -536,6 +565,15 @@ test('assistant project selection includes older accessible projects beyond eigh
     foreach (range(1, 11) as $number) {
         $topics->push(createAssistantTopicFor($user, ['title' => "Recent project {$number}", 'status' => $status]));
     }
+    if ($role === 'faculty_researcher') {
+        foreach ($topics as $topic) {
+            $topic->forceFill([
+                'notice_to_proceed_issued_at' => $topic->created_at,
+                'project_status' => TopicProposal::PROJECT_STATUS_ONGOING,
+            ])->saveQuietly();
+        }
+    }
+
     $otherUser = User::factory()->create();
     $otherUser->assignRole('faculty');
     $otherTopic = createAssistantTopicFor($otherUser);
@@ -1363,6 +1401,8 @@ test('assistant receives Notice to Proceed and post-approval reporting context',
     Http::assertSent(function ($request): bool {
         $prompt = collect($request['messages'])->pluck('content')->join("\n");
 
+        expect($prompt)->not->toContain('OTHER-USERS-PRIVATE-DRAFT');
+
         return str_contains($prompt, 'LREC-2026-014')
             && str_contains($prompt, 'LREC-2026-015 unsaved correction')
             && str_contains($prompt, 'Dr. Issuing Officer')
@@ -1378,8 +1418,7 @@ test('assistant receives Notice to Proceed and post-approval reporting context',
             && str_contains($prompt, 'Continue documenting the rescheduled visits.')
             && str_contains($prompt, 'Connect the results to the approved objectives.')
             && str_contains($prompt, 'PRIVATE-MONITORING-DRAFT')
-            && str_contains($prompt, 'PRIVATE-NARRATIVE-DRAFT')
-            && ! str_contains($prompt, 'OTHER-USERS-PRIVATE-DRAFT');
+            && str_contains($prompt, 'PRIVATE-NARRATIVE-DRAFT');
     });
 });
 

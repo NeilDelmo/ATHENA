@@ -14,7 +14,6 @@
         'url' => route('research_coordinator.reports.evidence', ['report' => $report, 'index' => $index]),
         'preview_url' => route('research_coordinator.reports.evidence', ['report' => $report, 'index' => $index, 'preview' => 1]),
     ])->values()->all();
-    $nextQuarter = $period['end']->addDay()->startOfDay();
     $inputClass = 'w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand dark:border-slate-700 dark:bg-slate-950 dark:text-white';
 @endphp
 
@@ -60,25 +59,77 @@
             </div>
         @endif
 
-        <section aria-label="Reporting quarters" class="space-y-4">
-            <form method="GET" action="{{ route('research_coordinator.reports.index') }}" class="flex flex-wrap items-end gap-3">
-                <div>
-                    <x-input-label for="report-year" value="Reporting year" />
-                    <input id="report-year" name="year" type="number" min="2000" max="2100" value="{{ $year }}" required class="mt-1 w-32 rounded-lg border-gray-300 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+        <section aria-label="Reporting quarters" class="quarter-picker dashboard-panel">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-5">
+                <form method="GET" action="{{ route('research_coordinator.reports.index') }}" class="flex flex-wrap items-center gap-3">
+                    <label for="report-year" class="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                        <x-report-library-icon name="calendar" class="!h-5 !w-5 text-slate-500 dark:text-slate-400" />
+                        <span class="sr-only sm:not-sr-only">Reporting year</span>
+                    </label>
+                    <select id="report-year" name="year" class="workspace-input h-[46px] w-24 cursor-pointer font-semibold tabular-nums" onchange="this.form.requestSubmit()">
+                        @foreach (range(2000, 2100) as $reportYear)
+                            <option value="{{ $reportYear }}" @selected($reportYear === $year)>{{ $reportYear }}</option>
+                        @endforeach
+                    </select>
+                    <input type="hidden" name="quarter" value="{{ $quarter }}">
+                    <noscript><button type="submit" class="workspace-secondary">Go</button></noscript>
+                </form>
+                <div class="flex divide-x divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+                    @foreach (['previous' => $period['start']->subDay(), 'next' => $period['end']->addDay()] as $direction => $adjacent)
+                        @if ($adjacent->year >= 2000 && $adjacent->year <= 2100)
+                            <a wire:navigate href="{{ route('research_coordinator.reports.index', ['year' => $adjacent->year, 'quarter' => $adjacent->quarter]) }}"
+                                class="workspace-icon first:rounded-r-none last:rounded-l-none only:rounded-lg focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:focus-visible:outline-white"
+                                title="Open {{ $direction }} quarter (Q{{ $adjacent->quarter }} {{ $adjacent->year }})">
+                                <x-report-library-icon name="open" class="!h-5 !w-5 {{ $direction === 'previous' ? 'rotate-180' : '' }}" />
+                                <span class="sr-only">Open {{ $direction }} quarter (Q{{ $adjacent->quarter }} {{ $adjacent->year }})</span>
+                            </a>
+                        @endif
+                    @endforeach
                 </div>
-                <input type="hidden" name="quarter" value="{{ $quarter }}">
-                <button type="submit" class="dashboard-action">View year</button>
-                @if ($nextQuarter->year <= 2100)
-                    <a href="{{ route('research_coordinator.reports.index', ['year' => $nextQuarter->year, 'quarter' => $nextQuarter->quarter]) }}" class="dashboard-action">Open next quarter (Q{{ $nextQuarter->quarter }} {{ $nextQuarter->year }})</a>
-                @endif
-            </form>
-            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            </div>
+            <div class="quarter-picker-options grid gap-px border-t border-slate-200 bg-slate-200 dark:border-slate-700 dark:bg-slate-700">
                 @foreach ($quarters as $quarterRow)
-                    <a wire:navigate href="{{ route('research_coordinator.reports.index', ['year' => $year, 'quarter' => $quarterRow['quarter']]) }}"
-                        @if ($quarterRow['quarter'] === $quarter) aria-current="page" @endif
-                        @class(['dashboard-panel block border p-4 transition hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand', 'border-brand ring-1 ring-brand' => $quarterRow['quarter'] === $quarter])>
-                        <span class="flex items-center justify-between gap-2"><span class="font-bold text-gray-950 dark:text-white">Q{{ $quarterRow['quarter'] }}</span><span class="text-xs font-semibold text-brand dark:text-rose-300">{{ $quarterRow['status'] }}</span></span>
-                        <span class="mt-2 block text-sm text-slate-500 dark:text-slate-400">{{ $quarterRow['start']->format('M') }} – {{ $quarterRow['end']->format('M Y') }}</span>
+                    @php
+                        $active = $quarterRow['quarter'] === $quarter;
+                        $status = $quarterRow['status'];
+                    @endphp
+                    <a wire:navigate data-quarter="{{ $quarterRow['quarter'] }}" href="{{ route('research_coordinator.reports.index', ['year' => $year, 'quarter' => $quarterRow['quarter']]) }}"
+                        @if ($active) aria-current="page" @endif
+                        @class([
+                            'quarter-picker-link grid items-center gap-x-2.5 px-3 py-3.5 text-slate-900 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand dark:text-white dark:focus-visible:outline-white',
+                            'bg-slate-100 dark:bg-slate-800' => $active,
+                            'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800' => ! $active,
+                        ])>
+                        <span @class([
+                            'quarter-picker-number grid h-9 w-9 place-items-center rounded-lg text-sm font-bold',
+                            'bg-brand text-white' => $active,
+                            'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' => ! $active,
+                        ])>{{ $quarterRow['label'] }}</span>
+                        <span class="font-semibold">{{ $quarterRow['start']->format('M') }} – {{ $quarterRow['end']->format('M') }}</span>
+                        <span @class([
+                            'flex items-center gap-1 text-sm',
+                            'text-emerald-700 dark:text-emerald-300' => $status === 'Submitted',
+                            'text-amber-800 dark:text-amber-300' => $status === 'Overdue',
+                            'text-slate-600 dark:text-slate-300' => ! in_array($status, ['Submitted', 'Overdue']),
+                        ])>
+                            @if ($status === 'Draft')
+                                <x-report-library-icon name="rename" class="!h-4 !w-4" />
+                            @else
+                                <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9" />
+                                    @if ($status === 'Submitted')
+                                        <path d="m8 12 3 3 5-6" />
+                                    @elseif ($status === 'Upcoming')
+                                        <path d="M12 7v5l3 2" />
+                                    @elseif ($status === 'Overdue')
+                                        <path d="M12 7v6m0 4h.01" />
+                                    @else
+                                        <path d="M8 12h8" />
+                                    @endif
+                                </svg>
+                            @endif
+                            {{ $status }}
+                        </span>
                     </a>
                 @endforeach
             </div>

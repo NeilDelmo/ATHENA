@@ -445,9 +445,11 @@ test('the shared component renders editable review and source content as plain t
 test('both assistant surfaces render the shared literature flow and pass starter prompt actions', async () => {
     for (const surface of ['workspace', 'drawer']) {
         const view = await readFile(new URL(`../../resources/views/components/research-assistant-${surface}.blade.php`, import.meta.url), 'utf8');
-        assert.match(view, /<x-research-assistant-literature\s*\/>/);
+        assert.ok(view.includes('<x-research-assistant-thread'));
         assert.match(view, /<x-research-assistant-welcome(?: compact)?\s*\/>/);
     }
+    const thread = await readFile(new URL('../../resources/views/components/research-assistant-thread.blade.php', import.meta.url), 'utf8');
+    assert.ok(thread.includes('<x-research-assistant-literature />'));
     const welcome = await readFile(new URL('../../resources/views/components/research-assistant-welcome.blade.php', import.meta.url), 'utf8');
     assert.match(welcome, /sendPrompt\(item\.prompt, item\.action \|\| null\)/);
 });

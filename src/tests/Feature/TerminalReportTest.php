@@ -386,6 +386,9 @@ test('terminal form and preview use final report sections without mandatory imag
         ->assertDontSee('How the final report is assembled')
         ->assertDontSee('Terminal report workspace')
         ->assertSee('Approved objectives and final outcomes')
+        ->assertSee('Final result')
+        ->assertSee('Add another objective')
+        ->assertDontSee('Final actual accomplishment')
         ->assertSee('Earlier monitoring reports')
         ->assertSee('Cover image')
         ->assertSee('Final total expenditure')
@@ -681,6 +684,17 @@ test('terminal defaults carry approved proposal information and work plan target
 
     $terminalData = app(TerminalReportData::class);
     $defaults = $terminalData->defaults($this->topic->fresh());
+    $form = $this->actingAs($this->researcher)
+        ->get(route('project-narrative-reports.create', ['topic' => $this->topic, 'report_type' => 'terminal']))
+        ->assertOk()
+        ->assertSee('data-approved-work-plan-objectives="true"', false)
+        ->assertSee('data-terminal-approved-plan', false)
+        ->assertSee('Final result')
+        ->assertDontSee('Add another objective')
+        ->assertDontSee('Remove objective');
+    if ($path = getenv('TERMINAL_REPORT_QA_PATH')) {
+        file_put_contents($path.'-approved.html', $form->getContent());
+    }
     $normalized = $terminalData->normalize($this->topic->fresh(), [
         'report_type' => 'terminal',
         'accomplishments' => [[

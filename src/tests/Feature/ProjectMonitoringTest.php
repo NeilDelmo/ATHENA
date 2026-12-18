@@ -946,7 +946,7 @@ test('progress quarter rows keep reviewed reports and revision actions in their 
     foreach ([1, 2, 3] as $quarter) {
         expect($xpath->query('//*[@data-reporting-quarter="'.$quarter.'"]//*[@data-quarter-overdue]')->length)->toBe(1);
     }
-    expect($xpath->query('//*[@data-progress-quarter="3"]//*[@data-narrative-report-status]/span[@aria-hidden="true"]')->item(0)?->textContent)->toBe('Missing');
+    expect($xpath->query('//*[@data-progress-quarter="3"]//*[@data-narrative-report-status]/span[@aria-hidden="true"]')->item(0)?->textContent)->toBe('Start report');
 
     if (getenv('ATHENA_EXPORT_MONITORING_LAYOUT') === '1') {
         file_put_contents(storage_path('framework/testing/monitoring-active.html'), $response->getContent());
@@ -1021,6 +1021,31 @@ test('report schedule blocks early submissions and opens terminal after project 
     $this->get(route('project-narrative-reports.create', ['topic' => $this->topic, 'report_type' => 'terminal']))->assertOk()->assertSee('Terminal report')->assertSee('value="terminal"', false);
 });
 
+test('quarterly schedule shows the secretary review and the remaining report action in the correct quarter', function () {
+    $this->withoutVite();
+    $this->travelTo(CarbonImmutable::parse('2026-12-18'));
+    $this->topic->update(['notice_to_proceed_issued_at' => '2026-09-18']);
+    $tool = $this->topic->progressReports()->create([
+        'submitted_by' => $this->researcher->id, 'reporting_date' => '2026-12-17',
+        'progress_percentage' => 25, 'accomplishments' => 'First-quarter activities.',
+        'review_status' => 'pending', 'review_stage' => 'secretary', 'submission_status' => 'submitted',
+    ]);
+    $response = $this->actingAs($this->researcher)->get(route('topics.show', $this->topic))->assertOk();
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+    $row = $xpath->query('//*[@data-reporting-quarter="1"]')->item(0);
+    expect($xpath->query('//*[@id="quarterly-reports"]')->item(0)->textContent)
+        ->toContain('Each quarter, the project leader submits both documents to the Research Office Secretary for review.')
+        ->and($xpath->query('//*[@data-reporting-quarter]')->length)->toBe(4)
+        ->and($xpath->query('//*[@data-quarter-targets]')->length)->toBe(0)
+        ->and($xpath->query('//*[@id="monitoring-tool-'.$tool->id.'"]/td')->item(0)->getAttribute('colspan'))->toBe('4')
+        ->and($xpath->query('.//button[@aria-controls="monitoring-tool-'.$tool->id.'"]', $row)->item(0)->textContent)->toContain('With Secretary')
+        ->and($xpath->query('.//*[@data-progress-quarter="1"]//a', $row)->item(0)->textContent)->toContain('Start report')
+        ->and($xpath->query('.//*[@data-quarter-overdue]', $row)->length)->toBe(1)
+        ->and($xpath->query('//*[@data-reporting-quarter="2"]')->item(0)->textContent)->toContain('Draft tool', 'Draft report', 'Opens Mar 11');
+});
+
 test('quarterly report rows show the deadline and distinguish due reports from overdue reports', function (string $today, string $status, bool $prepared = false, bool $correction = false) {
     $this->withoutVite();
     $this->travelTo(CarbonImmutable::parse($today));
@@ -1059,7 +1084,8 @@ test('quarterly report rows show the deadline and distinguish due reports from o
     expect($xpath->query('//*[@data-reporting-quarter="1"]//*[@data-reporting-deadline]')->item(0)->textContent)->toBe('Deadline Mar 31, 2026');
     foreach (['data-monitoring-quarter', 'data-progress-quarter'] as $attribute) {
         expect($xpath->query('//*[@'.$attribute.'="1"]')->item(0)->textContent)->toContain($status);
-        expect($xpath->query('//*[@'.$attribute.'="1"]//*[contains(@class, "report-review-status")]/span[@aria-hidden="true"]')->item(0)?->textContent)->toBe($prepared ? 'Prepared' : 'Missing');
+        $action = $attribute === 'data-monitoring-quarter' ? 'Start tool' : 'Start report';
+        expect($xpath->query('//*[@'.$attribute.'="1"]//*[contains(@class, "report-review-status")]/span[@aria-hidden="true"]')->item(0)?->textContent)->toBe($prepared ? 'Prepared' : $action);
         if ($correction) {
             expect($xpath->query('//*[@'.$attribute.'="1"]')->item(0)->textContent)->not->toContain('Overdue');
         }
@@ -1239,7 +1265,7 @@ test('the faculty project page opens the monitoring tool in a focused form page'
             'data-project-monitoring-details', 'Monitoring starts', 'Project ends', 'Next submission',
         ], false)
         ->assertSee('Monitoring Tool')
-        ->assertSee('Submit both documents each quarter.')
+        ->assertSee('Each quarter, the project leader submits both documents to the Research Office Secretary for review.')
         ->assertSee('Progress Report')
         ->assertDontSee('Quarterly progress reports.')
         ->assertSee('Start tool')

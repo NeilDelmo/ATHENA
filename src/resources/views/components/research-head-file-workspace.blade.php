@@ -352,8 +352,8 @@
 
     @if ($requiredSignatureFiles->isNotEmpty() && ($isSigningStage || $topic->status === 'approved'))
         @php
-            $assessmentTypes = [\App\Models\ProposalVersionFile::TYPE_GAD_CHECKLIST, \App\Models\ProposalVersionFile::TYPE_INITIAL_SCREENING_FORM];
-            $finalSigningFiles = $requiredSignatureFiles->whereNotIn('document_type', $assessmentTypes);
+            $assessmentTypes = \App\Models\ProposalVersionFile::GENERATED_ASSESSMENT_FORM_TYPES;
+            $finalSigningFiles = $requiredSignatureFiles->whereIn('document_type', \App\Services\ProposalSignatureWorkflow::FACULTY_DOCUMENT_TYPES);
             $signedFileCount = $finalSigningFiles->filter(fn ($file) => $signedSourceFileIds->contains($file->id))->count();
             $assessmentsComplete = $requiredSignatureFiles->whereIn('document_type', $assessmentTypes)->count() === 2
                 && $missingSignatureFiles->whereIn('document_type', $assessmentTypes)->isEmpty();

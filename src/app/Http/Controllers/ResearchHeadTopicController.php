@@ -336,7 +336,7 @@ class ResearchHeadTopicController extends Controller
             TopicProposal::STATUS_LREC_REVIEW => ['LREC review started', 'The research office is recording the LREC outcome for “'.$topic->title.'”. Any revisions will be shared in one Comment-Response Form.', 'info'],
             TopicProposal::STATUS_READY_FOR_SIGNATURE => [
                 'Proposal ready for signature',
-                'The review of “'.$topic->title.'” is complete. The Research Office Secretary will prepare the Notice to Proceed and upload the required signed documents.',
+                'LREC cleared “'.$topic->title.'”. Open Papers for signing, print all three PDFs and obtain the required signatures. Give the signed originals to the Research Office Secretary for verification and upload.',
                 'info',
             ],
             'revision_requested' => [
@@ -380,7 +380,7 @@ class ResearchHeadTopicController extends Controller
 
             $releaseNotification = new ProposalActivityNotification(
                 'Notice to Proceed ready to prepare',
-                'The Research Head cleared “'.$topic->title.'”. Prepare the Notice to Proceed and upload the signed documents for release.',
+                'LREC cleared “'.$topic->title.'”. When faculty return the signed originals, check them against the cleared version and verify all signatures. Upload the three scans and prepare the Notice to Proceed.',
                 route('topics.show', $topic).'#notice-to-proceed',
                 'info',
                 $topic->id,
@@ -410,7 +410,7 @@ class ResearchHeadTopicController extends Controller
             TopicProposal::STATUS_GAD_REVIEW => 'Research Head review cleared. The proposal is now available for GAD Office assessment.',
             TopicProposal::STATUS_LREC_QUEUED => 'GAD assessment and co-evaluator review cleared. The proposal is queued for LREC presentation.',
             TopicProposal::STATUS_LREC_REVIEW => 'LREC review opened. Record committee comments or confirm clearance.',
-            TopicProposal::STATUS_READY_FOR_SIGNATURE => 'LREC cleared. The Research Office Secretary will prepare and release the signed documents and Notice to Proceed.',
+            TopicProposal::STATUS_READY_FOR_SIGNATURE => 'LREC cleared. Faculty can now download the papers for signing and return them to the Research Office Secretary.',
             'revision_requested' => $returningFromSigning
                 ? 'Revision requested. Final signing is paused and existing signed copies were retained as superseded records.'
                 : 'Revision requested. The faculty member can review the feedback in ATHENA.',

@@ -50,18 +50,24 @@ test('live topic status is private and follows current workspace project access'
 
 test('live report status hides unforwarded reports from the head and invalidates obsolete actions', function () {
     $key = 'monitoring:'.$this->report->id;
+    $this->actingAs($this->researcher)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER]);
+    $office = $this->getJson($this->url)->assertSuccessful()->json('reports.'.$key);
+    expect($office['compact_html'])->toContain('>With Secretary<', 'Awaiting Research Office Secretary review');
     $this->actingAs($this->head)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_RESEARCH_HEAD]);
     expect($this->getJson($this->url)->assertSuccessful()->json('reports'))->toBeEmpty();
     $this->report->update(['review_stage' => 'head']);
     $current = $this->getJson($this->url)->assertSuccessful()->json('reports.'.$key);
     expect($current['current'])->toBeTrue()->and($current['label'])->toBe('Awaiting Research Head review')
+        ->and($current['compact_html'])->toContain('>Head review<')
         ->and($current['actions'][0]['label'])->toBe('Review Monitoring Tool');
     $this->report->update(['review_status' => 'reviewed']);
     $reviewed = $this->getJson($this->url)->assertSuccessful()->json('reports.'.$key);
-    expect($reviewed['scope'])->not->toBe($current['scope'])->and($reviewed['actions'])->toBeEmpty();
+    expect($reviewed['scope'])->not->toBe($current['scope'])->and($reviewed['actions'])->toBeEmpty()
+        ->and($reviewed['compact_html'])->toContain('>Accepted<');
     $this->report->update(['review_status' => 'revision_requested']);
     $this->actingAs($this->researcher)->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER]);
     $correction = $this->getJson($this->url)->assertSuccessful()->json('reports.'.$key);
+    expect($correction['compact_html'])->toContain('>Corrections<');
     expect($correction['actions'][0]['url'])->toBe(route('project-progress.create', ['topic' => $this->topic, 'revise_monitoring_report' => $this->report->id]));
     $this->topic->update(['project_status' => 'completed']);
     expect($this->getJson($this->url)->assertSuccessful()->json('reports.'.$key.'.actions'))->toBeEmpty();
@@ -91,6 +97,10 @@ test('office secretary live status and snapshots include terminal reports', func
 
     $this->withSession([User::ACTIVE_WORKSPACE_SESSION_KEY => User::WORKSPACE_FACULTY_RESEARCHER]);
     expect($this->getJson($this->url)->assertSuccessful()->json('reports'))->toHaveKey('terminal:'.$terminal->id);
+    $terminal->update(['review_stage' => 'head', 'review_status' => ProjectNarrativeReport::STATUS_REVISION_REQUESTED]);
+    $correction = $this->getJson($this->url)->assertSuccessful()->json('reports.terminal:'.$terminal->id);
+    expect($correction['label'])->toBe('Corrections requested by Research Head')
+        ->and($correction['compact_html'])->toContain('>Corrections<');
 });
 
 test('the project leader can open a members prepared monitoring tool from live status', function () {

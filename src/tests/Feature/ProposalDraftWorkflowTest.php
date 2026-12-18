@@ -3005,7 +3005,7 @@ test('Turn in is blocked until the complete proposal has a prepared PDF package'
         ->and(TopicProposal::query()->count())->toBe(0);
 });
 
-test('faculty reviews five proposal papers while two generated assessment forms remain read only', function () {
+test('faculty reviews unsigned papers and the completed GAD checklist while the screening form stays read only', function () {
     Process::fake(['*pdf-section-coordinates*' => Process::result(output: '<document/>')]);
 
     $draft = ($this->completeDraft)(($this->createDraft)());
@@ -3023,12 +3023,13 @@ test('faculty reviews five proposal papers while two generated assessment forms 
 
     $this->get(route('faculty.proposal-drafts.review', $draft))
         ->assertOk()
+        ->assertSee('Submit the Detailed Proposal, Work Plan and Line-Item Budget unsigned.')
         ->assertSee('Prepared PDF ready')
         ->assertSee('Download prepared PDF')
         ->assertSee('Choose replacement PDF')
-        ->assertSee('Five proposal papers and two automatic assessment forms are ready')
+        ->assertSee('All seven PDFs are ready to send to the Research Head.')
         ->assertSee('data-review-assessment-forms', false)
-        ->assertSee('no faculty answers or replacement uploads are needed');
+        ->assertSee('ATHENA creates the blank screening form from Project Details for the reviewer.');
 
     $workspace = $this->actingAs($this->faculty)
         ->get(route('faculty.proposal-drafts.review', $draft));
@@ -3870,6 +3871,7 @@ test('a proposal completes repeated highlighted revisions co evaluator and LREC 
     $this->post(route('research_secretary.topics.lrec-feedback.store', $topic), [
         'committee_comments' => [['location' => 'Detailed Proposal, Summary', 'comment' => 'Clarify the expected community benefits.']],
     ])->assertSessionHasNoErrors();
+    $previousDownload = route('topics.versions.files.signing-copy', [$topic, $version(), $paper('work_plan')]);
     $submitRevision(4, TopicProposal::STATUS_LREC_REVIEW);
     expect($version()->hasPassingGadAssessment())->toBeTrue();
     expect(app(ProposalSignatureWorkflow::class)->signedCopiesBySource($version()))->toHaveCount(2);
@@ -3878,6 +3880,11 @@ test('a proposal completes repeated highlighted revisions co evaluator and LREC 
             'status' => TopicProposal::STATUS_READY_FOR_SIGNATURE, 'lrec_clearance_confirmed' => true,
         ])->assertSessionHasNoErrors();
     expect($topic->fresh()->isMonitoringAvailable())->toBeFalse();
+    $clearedDownload = route('topics.versions.files.signing-copy', [$topic, $version(), $paper('work_plan')]);
+    $as($this->faculty, User::WORKSPACE_FACULTY)->get(route('topics.show', $topic))->assertOk()
+        ->assertSee('LREC cleared version 5')->assertSee($clearedDownload, false)->assertDontSee($previousDownload, false);
+    $this->get($previousDownload)->assertNotFound();
+    $this->get($clearedDownload)->assertDownload("proposal-{$topic->id}-v5-work_plan-for-signing.pdf");
     $as($office, User::WORKSPACE_RESEARCH_SECRETARY)->get(route('topics.show', $topic))->assertOk()->assertSee('Upload the required signed PDFs');
     foreach (['detailed_proposal', 'work_plan', 'line_item_budget'] as $type) {
         $extractedText = 'Research Project Title: '.$topic->title.' '.match ($type) {
@@ -3905,6 +3912,7 @@ test('a proposal completes repeated highlighted revisions co evaluator and LREC 
         ->and($topic->isMonitoringAvailable())->toBeTrue()
         ->and($topic->reviews()->where('decision', 'documents_released')->count())->toBe(1)
         ->and($this->faculty->fresh()->hasRole('faculty_researcher'))->toBeTrue();
+    $as($this->faculty, User::WORKSPACE_FACULTY)->get($clearedDownload)->assertForbidden();
     $as($this->faculty, User::WORKSPACE_FACULTY_RESEARCHER)
         ->get(route('topics.notice-to-proceed.download', $topic))->assertOk();
     foreach (app(ProposalSignatureWorkflow::class)->signedCopiesBySource($version()) as $signed) {

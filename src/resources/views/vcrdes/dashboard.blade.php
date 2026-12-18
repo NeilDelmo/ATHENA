@@ -20,7 +20,7 @@
         $statusStyles = [
             'ongoing' => 'bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200',
             'delayed' => 'bg-gray-100 text-rose-800 dark:bg-slate-800 dark:text-rose-200',
-            'awaiting' => 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200',
+            'awaiting' => 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-600',
             'completed' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
         ];
     @endphp
@@ -98,11 +98,11 @@
                         <label for="portfolio-college" class="sr-only">College</label><select id="portfolio-college" name="college" class="rh-control min-w-0 max-w-full !rounded-lg"><option value="">All colleges</option>@foreach (\App\Models\User::COLLEGES as $code => $name)<option value="{{ $code }}" @selected(($filters['college'] ?? '') === $code)>{{ $code }}</option>@endforeach</select>
                         <label for="portfolio-status" class="sr-only">Project status</label><select id="portfolio-status" name="status" class="rh-control min-w-0 max-w-full !rounded-lg"><option value="">All statuses</option>@foreach ($statusLabels as $key => $label)<option value="{{ $key }}" @selected(($filters['status'] ?? '') === $key)>{{ $label }}</option>@endforeach</select>
                     </div>
-                    <button type="submit" aria-label="Apply project filters" class="dashboard-action">
+                    <button type="submit" aria-label="Apply project filters" class="dashboard-action enabled:!bg-brand enabled:hover:!bg-[#590013] focus-visible:!outline-brand dark:ring-1 dark:ring-inset dark:ring-slate-500 dark:focus-visible:!outline-slate-200">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></svg> Apply filters
                     </button>
                     @if (array_filter($filters))
-                        <a href="{{ route('vcrdes.dashboard') }}#projects" aria-label="Clear project filters" class="secondary-action">
+                        <a href="{{ route('vcrdes.dashboard') }}#projects" aria-label="Clear project filters" class="secondary-action text-brand hover:border-brand focus-visible:outline-brand dark:text-slate-200 dark:hover:border-slate-300">
                             <x-report-library-icon name="undo" class="!h-4 !w-4" /> Reset
                         </a>
                     @endif
@@ -117,13 +117,13 @@
                             <span class="hidden w-fit rounded-md px-2 py-1.5 text-xs font-semibold sm:block {{ $statusStyles[$project['status']] }}">{{ $statusLabels[$project['status']] }}</span>
                             <div class="hidden lg:block"><span class="text-sm font-bold tabular-nums">{{ $project['progress'] !== null ? $project['progress'].'%' : 'Not reported' }}</span><div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700" aria-hidden="true"><div class="h-full rounded-full {{ $project['status'] === 'delayed' ? 'bg-rose-500' : 'bg-[#7A0019] dark:bg-red-400' }}" style="width: {{ max(0, min(100, $project['progress'] ?? 0)) }}%"></div></div></div>
                             <span class="hidden text-sm tabular-nums text-slate-500 dark:text-slate-400 lg:block">{{ $project['deadline'] ? \Carbon\Carbon::parse($project['deadline'])->format('M j, Y') : 'No schedule' }}</span>
-                            <span class="secondary-action px-2">Details <x-report-library-icon name="open" class="!h-4 !w-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" /></span>
+                            <span class="secondary-action px-2 text-brand hover:border-brand dark:text-slate-200 dark:hover:border-slate-300">Details <x-report-library-icon name="open" class="!h-4 !w-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" /></span>
                         </summary>
                         <div class="grid gap-4 border-t border-dashed border-slate-200 p-5 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-700">
                             @foreach ([['calendar', 'Deadline', $project['deadline'] ?: 'No schedule recorded'], ['presentation', 'Approved / estimated budget', $project['budget'] !== null ? '₱'.number_format($project['budget'], 2) : 'Not recorded'], ['export', 'Reported utilization', $project['utilized'] !== null ? '₱'.number_format($project['utilized'], 2) : 'Not reported'], ['history', 'Latest forwarded progress', $project['progress'] !== null ? $project['progress'].'% · '.$project['report_date'] : 'Not reported']] as [$icon, $label, $value])
                                 <div class="flex gap-2.5"><x-report-library-icon :name="$icon" class="mt-0.5 h-4 w-4 text-slate-400" /><div><p class="text-sm text-slate-500 dark:text-slate-400">{{ $label }}</p><p class="mt-1 text-sm font-semibold">{{ $value }}</p></div></div>
                             @endforeach
-                            @if ($project['issues']->isNotEmpty())<ul class="space-y-1 text-sm leading-5 text-amber-800 dark:text-amber-200 sm:col-span-2 lg:col-span-4">@foreach ($project['issues'] as $issue)<li>{{ $issue['issue'] }}</li>@endforeach</ul>@endif
+                            @if ($project['issues']->isNotEmpty())<ul class="space-y-1 text-sm leading-5 text-slate-700 dark:text-slate-200 sm:col-span-2 lg:col-span-4">@foreach ($project['issues'] as $issue)<li>{{ $issue['issue'] }}</li>@endforeach</ul>@endif
                         </div>
                     </details>
                 @empty

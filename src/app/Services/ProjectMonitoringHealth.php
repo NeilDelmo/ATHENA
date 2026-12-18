@@ -21,8 +21,8 @@ class ProjectMonitoringHealth
     {
         $attention = collect();
         $completed = $topic->project_status === TopicProposal::PROJECT_STATUS_COMPLETED;
-        $hasSchedule = $this->hasSchedule($topic);
-        $window = $hasSchedule ? $this->quarters->reportingWindow($topic) : null;
+        $window = $this->quarters->reportingWindow($topic);
+        $hasSchedule = $window['end'] !== null;
         $submittedReports = $topic->progressReports->filter(fn (ProjectProgressReport $report): bool => $report->isSubmitted());
         $visibleReports = $forResearchHead
             ? $submittedReports->filter(fn (ProjectProgressReport $report): bool => $report->isAvailableToResearchHead())
@@ -34,7 +34,7 @@ class ProjectMonitoringHealth
             ? $visibleReports->sortByDesc(fn (ProjectProgressReport $report): string => $report->reporting_date->format('Y-m-d').sprintf('-%010d', $report->id))->first()
             : $topic->latestProgressReport;
         $completionPending = ! $completed && ((int) $latest?->progress_percentage >= 100 || $topic->project_status === TopicProposal::PROJECT_STATUS_COMPLETION_PENDING);
-        $ended = $window && $window['end']->isPast();
+        $ended = $hasSchedule && $window['end']->isPast();
         $delaySince = $ended ? $window['end']->addDay()->startOfDay() : null;
         $milestones = $visibleReports->sortBy(fn ($report): string => $report->reporting_date->format('Y-m-d').sprintf('-%05d-%010d', $report->version_number, $report->id))->flatMap(fn ($report) => collect($report->work_plan ?? [])
             ->filter(fn ($row): bool => is_array($row) && isset($row['source_work_plan_index'])))->keyBy('source_work_plan_index');
@@ -136,7 +136,7 @@ class ProjectMonitoringHealth
         return [
             'status' => $status,
             'delayed' => $delayed, 'has_schedule' => $hasSchedule,
-            'progress' => $latest?->progress_percentage, 'deadline' => $window ? $window['end']->toDateString() : null,
+            'progress' => $latest?->progress_percentage, 'deadline' => $window['end']?->toDateString(),
             'delay_reason' => $delayIssue['issue'] ?? null, 'delay_days' => $delayIssue['days'] ?? null,
             'report_id' => $latest?->id, 'report_date' => $latest?->reporting_date?->toDateString(),
             'budget' => $budget, 'utilized' => $entries->isNotEmpty() ? $utilized : null,
@@ -147,20 +147,7 @@ class ProjectMonitoringHealth
 
     public function hasSchedule(TopicProposal $topic): bool
     {
-        $start = data_get($topic->notice_to_proceed_data, 'approved_start_date');
-        $end = data_get($topic->notice_to_proceed_data, 'approved_end_date');
-        if (filled($start) && $this->recordedDate($start) === null) {
-            return false;
-        }
-        if (filled($end)) {
-            $endDate = $this->recordedDate($end);
-
-            $effectiveStart = ($this->recordedDate($start) ?? CarbonImmutable::instance($topic->notice_to_proceed_issued_at))->max(CarbonImmutable::instance($topic->notice_to_proceed_issued_at));
-
-            return $endDate !== null && $endDate->endOfDay()->gte($effectiveStart);
-        }
-
-        return (int) (data_get($topic->notice_to_proceed_data, 'approved_duration_months') ?: $topic->estimated_duration_months) > 0;
+        return $this->quarters->reportingWindow($topic)['end'] !== null;
     }
 
     private function recordedDate(mixed $date): ?CarbonImmutable
